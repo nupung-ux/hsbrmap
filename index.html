@@ -197,7 +197,7 @@ DATA.floors.forEach((F,f)=>{
     if(o.n==='EPS'&&r[0]===42.5&&r[1]===23)r[1]=24.5;
     if(o.n==='AI 꿈터'){o.cust=1;o.dz=48.6;}});
   F.fill.push([38,3,42.5,14.5]);F.cor.push([42.5,20,47,24.5]);
-  DATA.floors[2].rooms.forEach(o=>{if(o.n==='음악실')o.d2=11;if(o.n==='별다방')o.d2=12;});}
+  DATA.floors[2].rooms.forEach(o=>{if(o.n==='음악실'){o.d2=13;o.f2=1;}if(o.n==='별다방')o.d2=11;});}
 /* ===== 바깥 지형 ===== */
 const SITE_WALK=[[86.3,-31,90.7,-24],[60,-33.5,112,-31],[-6,-24,112,138],[112,46,120,50],[120,14,128,96]];
 const CARS=[[22,-7,24,-2.5],[25,-7,27,-2.5],[28,-7,30,-2.5],[31,-7,33,-2.5],[34,-7,36,-2.5],[60,-7,62,-2.5],[63,-7,65,-2.5],[66,-7,68,-2.5]];
@@ -418,7 +418,7 @@ function edgeCode(a,b,open){ // a: 좌표가 작은 쪽, b: 큰 쪽
 const TINTC=[null,'#f7e296','#c3e283','#cdeed6','#c9d9ec','#c0674f'];
 const REGT={0:[{r:[38,51.5,45.5,61.5],t:1},{r:[45.5,51.5,51,55],t:1},{r:[33.5,51.5,38,55],t:1}],1:[{r:[42.5,55,45.5,66.5],t:5}]};
 function tintOf(o,f){if(o.k==='elev')return f===0?1:(f===1?2:4);if(o.k==='wc')return(o.green&&f===1)?2:(f===0?1:4);if(/도서관/.test(o.n))return 6;if(/체육관|시청각|무대/.test(o.n))return 3;return 0;}
-function doorType(o){const n=o.n;if(n==='부속실')return 0;if(n==='스쿨버스 대기실')return 15;if(n==='음악실')return 10;if(n==='별다방')return 13;if(o.k==='elev')return 4;if(o.k==='wc')return n==='양치실'?5:((o.green&&!o.acc)?1:(n.includes('여')?3:2));if(n.includes('체육관'))return 6;if(n.includes('시청각'))return 7;
+function doorType(o){const n=o.n;if(n==='부속실')return 0;if(n==='스쿨버스 대기실')return 15;if(n==='음악실')return 12;if(n==='별다방')return 10;if(o.k==='elev')return 4;if(o.k==='wc')return n==='양치실'?5:((o.green&&!o.acc)?1:(n.includes('여')?3:2));if(n.includes('체육관'))return 6;if(n.includes('시청각'))return 7;
   if(n==='급식실'||n==='택배 보관실'||n.includes('도서관')||n==='행정실'||n==='교무실')return 1;if(o.k==='support')return n==='준비실'?14:5;return 0;}
 const DSIZE=[[1.8,2.7],[2.2,2.7],[1.5,2.7],[1.5,2.7],[1.3,2.3],[0.95,2.1],[2.0,2.4],[2.0,2.4],[2,2.4],[2,2.4],[2.0,2.4],[1.05,2.35],[1.05,2.35],[2.0,2.4],[1.05,2.7],[4.0,2.7]];
 const SR=96/2048;
@@ -486,11 +486,11 @@ function buildFloor(f){
     const at=t=>best.horiz?[t,fixedW]:[fixedW,t];
     pts.forEach((t,ix)=>{const q=at(t),px=q[0],pz=q[1];
       const g2=gym&&ix===1,t2=(o.d2&&ix===1)?o.d2:0;if(!o.cust)plate(doorB,px,pz,n[0],n[1],t2?DSIZE[t2][0]:dw,y0,y0+(t2?DSIZE[t2][1]:dh),0.03,g2?[9/16,0,10/16,1]:(t2?[t2/16,0,(t2+1)/16,1]:duv));
-      const ns=g2||(two&&ix===1)||o.n==='부속실'||(caf&&ix>0)||o.cust;const sw=ns?0:Math.min(1.33,best.len),sh=sw*0.375;
+      const ns=g2||(two&&ix===(o.f2?0:1))||o.n==='부속실'||(caf&&ix>0)||o.cust;const sw=ns?0:Math.min(1.33,best.len),sh=sw*0.375;
       plate(signB,px,pz,n[0],n[1],sw,y0+2.78,y0+2.78+sh,0.04,uv);
       if(best.len>=2.2&&!ns){const dx=n[1],dz=-n[0],bx=px+dx*(dw/2+0.22)+n[0]*0.52,bz=pz+dz*(dw/2+0.22)+n[1]*0.52;
         plate(signB,bx,bz,dx,dz,1.0,y0+2.3,y0+2.675,0.01,uv);plate(signB,bx,bz,-dx,-dz,1.0,y0+2.3,y0+2.675,0.01,uv);}
-      const d={x:px+n[0]*0.75,z:pz+n[1]*0.75,nx:n[0],nz:n[1],room:o};if(o.n!=='부속실')doors.push(d);if(ix===0)o.door=d;});
+      const d={x:px+n[0]*0.75,z:pz+n[1]*0.75,nx:n[0],nz:n[1],room:o};if(o.n!=='부속실')doors.push(d);if(ix===(o.f2?1:0))o.door=d;});
     if(two&&!o.d2){const mw=Math.min(2.4,best.len-2.6-dw-0.3);if(mw>1.2){const q=at((along0+along1)/2);plate(doorB,q[0],q[1],n[0],n[1],mw,y0,y0+2.7,0.03,[8/16,0,9/16,1]);}}
     o.f=f;if(LISTED.includes(o.k))roomsFlat.push(o);
   });
