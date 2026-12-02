@@ -45,6 +45,8 @@ button:disabled{opacity:.4;cursor:default}
 #bottom{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;align-items:center;width:min(92vw,520px);pointer-events:none}
 #bottom>*{pointer-events:auto}
 #near{background:var(--paper);border:4px solid var(--yellow);border-radius:999px;padding:8px 20px;font-family:var(--display);font-size:22px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+#near{cursor:default}#near.ph{cursor:pointer}#near.ph::after{content:'사진 보기';margin-left:10px;font-size:15px;background:var(--navy);color:#fff;border-radius:999px;padding:3px 10px;vertical-align:middle}
+#photoPanel .sheet{width:min(100%,760px)}#photoImg{width:100%;max-height:68vh;object-fit:contain;border-radius:12px;background:#e9e6da;min-height:120px}#photoNav{display:flex;gap:10px;align-items:center;justify-content:center}
 #stairBox,#destCard{background:var(--paper);border:2px solid var(--ink);border-radius:16px;padding:10px 12px;box-shadow:3px 3px 0 var(--ink);display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
 #stairBox b,#destCard b{font-family:var(--display);font-weight:400;font-size:19px}
 #destCard small{color:var(--brick)}
@@ -114,13 +116,16 @@ button:disabled{opacity:.4;cursor:default}
 <div id="bottom">
   <div id="near" hidden></div>
   <div id="stairBox" hidden><b id="stairName">계단</b><button type="button" id="btnUp" class="primary">▲ 위층으로</button><button type="button" id="btnDown" class="primary">▼ 아래층으로</button></div>
-  <div id="destCard" hidden><div><b id="destName"></b> <small id="destKind"></small></div><button type="button" id="btnGuide" class="primary">길 안내</button><button type="button" id="btnAuto">자동으로 걸어가기</button><button type="button" id="btnGo">바로 가기</button><button type="button" id="btnDestX">닫기</button></div>
+  <div id="destCard" hidden><div><b id="destName"></b> <small id="destKind"></small></div><button type="button" id="btnGuide" class="primary">길 안내</button><button type="button" id="btnAuto">자동으로 걸어가기</button><button type="button" id="btnGo">바로 가기</button><button type="button" id="btnPhoto" hidden>사진 보기</button><button type="button" id="btnDestX">닫기</button></div>
 </div>
 <div id="toast" hidden></div>
 <div id="fade"></div>
 <div id="findPanel" class="panel" hidden><div class="sheet"><header><h2>어디를 찾나요?</h2><button type="button" data-close>닫기</button></header>
   <input id="q" type="search" placeholder="예: 1-2반, 보건실, 도서관, 화장실" autocomplete="off">
   <ul id="list"></ul></div></div>
+<div id="photoPanel" class="panel" hidden><div class="sheet"><header><h2 id="photoTitle"></h2><button type="button" data-close>닫기</button></header>
+  <img id="photoImg" alt="">
+  <div id="photoNav"><button type="button" id="photoPrev">◀ 이전</button><span id="photoCount"></span><button type="button" id="photoNext">다음 ▶</button></div><p class="hint" id="photoHint"></p></div></div>
 <div id="mapPanel" class="panel" hidden><div class="sheet"><header><h2>전체 지도</h2><button type="button" data-close>닫기</button></header>
   <div id="mapTabs"></div><div id="bigWrap"><canvas id="big"></canvas></div><p class="hint">교실을 누르면 그곳까지 길을 안내해요. 남색 화살표가 지금 내 위치예요.</p></div></div>
 <div id="start" class="panel"><div class="sheet">
@@ -774,7 +779,13 @@ function computePath(){if(!guide||!dest)return[];const S=shaftAt(P.x,P.z);
   return lift(a,P.f).concat(shaftRoute(S2,P.f,dest.f),lift(tracePath(guide.Dd,up?S2.xl:S2.xr,S2.zN+0.6),dest.f));}
 function updateGuideUI(){const el=$('guide');if(!dest||!guide){el.hidden=true;dots.count=0;pin.visible=false;return;}
   el.hidden=false;$('guideText').textContent=P.f===dest.f?('분홍 점을 따라가면 '+dest.n+'에 도착해요'):('분홍 점을 따라 계단으로 '+(dest.f+1)+'층까지 '+(dest.f>P.f?'올라가요':'내려가요'));}
-function setDest(o,auto){dest=o;$('destName').textContent=(o.f+1)+'층 '+o.n;$('destKind').textContent=KNAME[o.k]||'';$('destCard').hidden=false;closePanels();if(auto)startGuide();}
+/* 실제 사진: 저장소의 photos 폴더에서 볼 때만 불러온다 */
+const PHOTOS={'AI 꿈터':['ai'],'과학실2(4·6학년)':['science2'],'급식실':['cafeteria','cafeteria-door'],'놀이체육실1':['play1'],'놀이체육실2':['play2'],'다목적실':['multi'],'바른숲도서관':['library1','library2'],'방송실':['broadcast'],'별다방':['byeol'],'시청각실':['auditorium'],'음악실':['music'],'체육관':['gym']};
+function photosOf(o){return o?(PHOTOS[o.n]||(o.k==='class'?['classroom']:null)):null;}
+let phList=[],phIx=0,phRoom=null,nearRoom=null;
+function showPhoto(){$('photoImg').src='photos/'+phList[phIx]+'.jpg';$('photoNav').hidden=phList.length<2;$('photoCount').textContent=(phIx+1)+' / '+phList.length;}
+function openPhoto(o){const l=photosOf(o);if(!l)return;phList=l;phIx=0;phRoom=o;$('photoTitle').textContent=(o.f!=null?(o.f+1)+'층 ':'')+o.n;$('photoImg').alt=o.n+' 실제 사진';$('photoHint').textContent=PHOTOS[o.n]?'실제 모습이에요.':'교실은 이런 모습이에요. 반마다 조금씩 달라요.';showPhoto();$('photoPanel').hidden=false;}
+function setDest(o,auto){dest=o;$('btnPhoto').hidden=!photosOf(o);$('destName').textContent=(o.f+1)+'층 '+o.n;$('destKind').textContent=KNAME[o.k]||'';$('destCard').hidden=false;closePanels();if(auto)startGuide();}
 function startGuide(){if(!dest)return;$('destCard').hidden=true;refreshGuide();}
 function stopGuide(){setAuto(false);dest=null;guide=null;updateGuideUI();$('destCard').hidden=true;}
 let toastT=0;function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,2600);}
@@ -817,7 +828,7 @@ $('big').addEventListener('click',e=>{if(!bigView)return;const r=$('big').getBou
   const o=DATA.floors[bigF].rooms.find(o=>o.door&&LISTED.concat(['stair','elev','support']).includes(o.k)&&x>=o.r[0]&&x<o.r[2]&&z>=o.r[1]&&z<o.r[3]);if(o)setDest(o);});
 
 /* ===== 화면 조작 ===== */
-function closePanels(){$('findPanel').hidden=true;$('mapPanel').hidden=true;}
+function closePanels(){$('findPanel').hidden=true;$('mapPanel').hidden=true;$('photoPanel').hidden=true;}
 function openMap(){closePanels();bigF=P.f;$('mapPanel').hidden=false;drawBig();}
 function openFind(){closePanels();$('findPanel').hidden=false;renderList('');const q=$('q');q.value='';if(!matchMedia('(pointer:coarse)').matches)q.focus();}
 function renderList(q){const ul=$('list');ul.innerHTML='';q=q.replace(/\s/g,'');
@@ -830,6 +841,7 @@ $('q').addEventListener('input',e=>renderList(e.target.value));
 $('btnFind').onclick=openFind;$('btnMap').onclick=openMap;mini.onclick=openMap;
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closePanels);
 $('btnGuide').onclick=startGuide;$('btnGo').onclick=()=>{const o=dest;fade(()=>{teleport(o.door.x,o.door.z,o.f,Math.atan2(o.door.nx,o.door.nz));stopGuide();toast((o.f+1)+'층 '+o.n+' 앞이에요');});};
+$('btnPhoto').onclick=()=>openPhoto(dest);$('near').onclick=()=>{if(nearRoom)openPhoto(nearRoom);};$('photoPrev').onclick=()=>{phIx=(phIx+phList.length-1)%phList.length;showPhoto();};$('photoNext').onclick=()=>{phIx=(phIx+1)%phList.length;showPhoto();};
 $('btnDestX').onclick=stopGuide;$('btnGuideX').onclick=stopGuide;
 $('btnHome').onclick=()=>{$('start').hidden=false;};
 $('btnView').onclick=()=>setView((viewMode+1)%3);
@@ -895,7 +907,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(0.05,(now-las
     let near=null,nd=2.6;doorsByFloor[P.f].forEach(d=>{const dd=Math.hypot(d.x-P.x,d.z-P.z);if(dd<nd){nd=dd;near=d;}});
     const st=near&&near.room.k==='elev';
     $('stairBox').hidden=!st;if(st){$('btnUp').disabled=P.f>=NF-1;$('btnDown').disabled=P.f<=0;$('stairName').textContent=near.room.k==='elev'?'엘리베이터':'계단';}
-    const nb=$('near');if(near&&!st){nb.hidden=false;nb.textContent='여기는 '+near.room.n;nb.style.borderColor=KC[near.room.k]||'#e3d6b0';}else nb.hidden=true;
+    const nb=$('near');if(near&&!st){nb.hidden=false;nb.textContent='여기는 '+near.room.n;nb.style.borderColor=KC[near.room.k]||'#e3d6b0';nearRoom=photosOf(near.room)?near.room:null;nb.classList.toggle('ph',!!nearRoom);}else{nb.hidden=true;nearRoom=null;}
     if(guide){
       if(P.f===dest.f&&!shaftAt(P.x,P.z)&&Math.hypot(P.x-dest.door.x,P.z-dest.door.z)<1.2){const n=dest.n,d0=dest.door;if(autoWalk)P.yaw=Math.atan2(d0.nx,d0.nz);stopGuide();toast(n+'에 도착했어요!');pathPts=[];}
       else{pathPts=computePath();let n=0,acc=0.9,px=P.x,pz=P.z,py=P.y;for(let i=0;i<pathPts.length&&n<160;i++){const p=pathPts[i];acc+=Math.hypot(p[0]-px,p[1]-pz,p[2]-py);px=p[0];pz=p[1];py=p[2];if(acc<1.3)continue;acc=0;tmpM.compose(new THREE.Vector3(p[0],p[2]+0.08,p[1]),tmpQ,one);dots.setMatrixAt(n++,tmpM);}
