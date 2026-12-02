@@ -223,6 +223,7 @@ DATA.floors.forEach((F,f)=>{
   grids.push(g);
 });
 /* 주출입구는 네 짝 중 한 짝(z 53~55)만 열린다: 나머지 짝 자리는 지나갈 수 없다 */
+fillR(grids[0],[37.5,25.6,38,28.6],2);
 const BLK=new Uint8Array(NX*NZ);[[51,51.5,51.5,53],[51,55,51.5,58],[45.5,51.5,46,53],[45.5,55,46,58]].forEach(r=>fillR(BLK,r,1));
 function cell(f,x,z){const i=gi(x),j=gj(z);if(i<0||j<0||i>=NX||j>=NZ)return 0;if(f===0&&BLK[j*NX+i])return 0;return grids[f][j*NX+i];}
 function canStand(f,x,z){const r=0.28;return isWalk(cell(f,x-r,z-r))&&isWalk(cell(f,x+r,z-r))&&isWalk(cell(f,x-r,z+r))&&isWalk(cell(f,x+r,z+r));}
@@ -416,7 +417,7 @@ function edgeCode(a,b,open){ // a: 좌표가 작은 쪽, b: 큰 쪽
   if((a===3&&isVoid(b))||(b===3&&isVoid(a)))return'dd';
   return null;}
 const TINTC=[null,'#f7e296','#c3e283','#cdeed6','#c9d9ec','#c0674f'];
-const REGT={0:[{r:[38,51.5,45.5,61.5],t:1},{r:[45.5,51.5,51,55],t:1},{r:[33.5,51.5,38,55],t:1}],1:[{r:[42.5,55,45.5,66.5],t:5}]};
+const REGT={0:[{r:[37,19.5,38,46.5],t:1},{r:[38,51.5,45.5,61.5],t:1},{r:[45.5,51.5,51,55],t:1},{r:[33.5,51.5,38,55],t:1}],1:[{r:[42.5,55,45.5,66.5],t:5}]};
 function tintOf(o,f){if(o.k==='elev')return f===0?1:(f===1?2:4);if(o.k==='wc')return(o.green&&f===1)?2:(f===0?1:4);if(/도서관/.test(o.n))return 6;if(/체육관|시청각|무대/.test(o.n))return 3;return 0;}
 function doorType(o){const n=o.n;if(n==='부속실')return 0;if(n==='스쿨버스 대기실')return 15;if(n==='음악실')return 12;if(n==='별다방')return 10;if(o.k==='elev')return 4;if(o.k==='wc')return n==='양치실'?5:((o.green&&!o.acc)?1:(n.includes('여')?3:2));if(n.includes('체육관'))return 6;if(n.includes('시청각'))return 7;
   if(n==='급식실'||n==='택배 보관실'||n.includes('도서관')||n==='행정실'||n==='교무실')return 1;if(o.k==='support')return n==='준비실'?14:5;return 0;}
@@ -507,6 +508,10 @@ function buildFloor(f){
     hquad(flatB,42.5,20,51,27,y1-0.27,false,0,rgb('#1d2026'));for(let z=21.2;z<26;z+=2.6)for(let x=44;x<50;x+=3)hquad(flatB,x,z,x+1.1,z+1.1,y1-0.29,false,0,[3,3,3]);
     /* 화장실 앞 음수대 */
     box(flatB,50.55,y0,14.55,51.45,y0+1.15,15.0,'#c9ccd1');box(flatB,50.6,y0+0.55,15.0,51.4,y0+1.0,15.02,'#8ed08a');}
+  if(f===2){const yc=y1-0.25,pu=[15/16,0,(15+170/256)/16,1],gp=(z0,z1)=>plate(doorB,42.5,(z0+z1)/2,-1,0,z1-z0,y0,yc,0.03,pu);
+    /* 음악실 맞은편: 컴퓨터실 앞까지 유리 칸막이, 쓰지 않는 유리문 */
+    gp(40,43);gp(43,46);gp(46.7,49.3);plate(doorB,42.5,50.4,-1,0,2.2,y0,yc,0.03,pu);plate(doorB,42.5,50.4,-1,0,2.2,y0,y0+2.7,0.045,[1/16,0,2/16,1]);
+    box(flatB,42.1,y0,46,42.5,yc,46.7,'#f1efe4');}
   const aiB=new Batch();
   if(f===0){
     /* AI 꿈터 복도 벽: 나무 벽, 큰 유리창, 긴 의자, 유리문 */
@@ -514,6 +519,10 @@ function buildFloor(f){
     box(flatB,51,0,19.04,56.2,0.36,19.5,'#d6b98f');for(let i=0;i<3;i++)box(flatB,51.1+i*1.72,0.36,19.08,52.7+i*1.72,0.45,19.5,'#f2e6a6');
     /* 후관 계단 앞 홀: 작은 문, 검은 격자 천장 */
     plate(sdoorB,41.95,14.5,0,1,0.9,0,2.1,0.03,[5/16,0,6/16,1]);
+    /* 급식실 문 옆 세면대: 거울과 수도꼭지 세 개 */
+    box(flatB,37.5,0.72,25.7,38.05,0.88,28.5,'#e9e7e0');box(flatB,37.52,1.05,25.9,37.55,1.85,28.3,'#bcd3d6');box(flatB,37.6,0.3,27,37.7,0.72,27.1,'#f1efe4');
+    [26.3,27.1,27.9].forEach(z=>{box(flatB,37.62,0.88,z-0.03,37.68,1.02,z+0.03,'#b9bec3');box(flatB,37.62,0.98,z-0.03,37.82,1.02,z+0.03,'#b9bec3');hquad(flatB,37.72,z-0.22,37.98,z+0.22,0.885,true,0,rgb('#c9ccd0'));});
+    box(flatB,37.5,0.95,25.72,37.62,1.25,25.9,'#8fa3b5');
     [[42.5,15.5,47.5,19.5],[42.5,19.5,47,24.5]].forEach(d=>hquad(flatB,d[0],d[1],d[2],d[3],y1-0.27,false,0,rgb('#1d2026')));for(let z=16.4;z<24;z+=2.6)hquad(flatB,44.6,z,45.7,z+1.1,y1-0.29,false,0,[3,3,3]);}
   doorsByFloor.push(doors);
   const atlas=ctex(2048,2048,(c)=>{names.forEach((o,sl)=>{const x=(sl%8)*256,y=Math.floor(sl/8)*96;
@@ -558,6 +567,7 @@ function buildLobby(){const G=interior[0],put=(tex,w,h,x,y,z,ry)=>{const m=new T
   {const o={r:[38,59,40.25,61.25],n:'배움터지킴이실',k:'admin',f:0};o.door={x:41.1,z:60.1,nx:1,nz:0,room:o};roomsFlat.push(o);doorsByFloor[0].push(o.door);}
   {const t=ctex(512,256,(g)=>{g.clearRect(0,0,512,256);g.fillStyle='#3f4650';g.textBaseline='middle';g.textAlign='left';g.font='800 84px sans-serif';g.fillText('FLOOR',14,150);g.font='800 250px sans-serif';g.fillText('1',350,136);});
     const m=new THREE.Mesh(new THREE.PlaneGeometry(1.6,0.8),new THREE.MeshBasicMaterial({map:t,transparent:true}));m.position.set(45.46,1.55,65.55);m.rotation.y=-Math.PI/2;G.add(m);}
+  {const sp=ctex(128,128,(g)=>{g.fillStyle='#f7e296';g.fillRect(0,0,128,128);g.strokeStyle='#3f4c66';g.lineWidth=9;g.beginPath();g.arc(64,64,52,0,7);g.stroke();g.fillStyle='#3f4c66';g.beginPath();g.ellipse(52,46,10,15,0,0,7);g.fill();g.fillRect(49,56,6,46);g.fillRect(70,28,5,74);g.fillRect(80,28,5,74);});put(sp,0.46,0.46,38.03,1.7,19.76,Math.PI/2);}
   put(guide,1.25,2.2,45.46,1.45,59.0,-Math.PI/2);put(news,4.2,1.58,45.46,1.6,62.6,-Math.PI/2);put(tv,1.3,0.73,44,2.35,51.54,0);}
 function buildShafts(){const N=12,c1='#fbf8ee',c2='#eeeade',RL=rgb('#cfc6ad'),HR=rgb('#e0895a'),WH=[1,1,1];
   SHAFTS.forEach(S=>{const run=(S.zN-S.zF)/N,rise=FH/2/N;
@@ -742,15 +752,20 @@ function buildSite(){
   /* 나무 */
   const trees=[];const TR=rnd(5);
   trees.push([95,43,1],[99.2,42.3,1],[107.6,43,1],[93.2,36,1],[97,44.3,2],[101.2,44.2,2],[109.3,42,2],[109.3,35,2],[110.2,104,1],[110.2,112,1],[110.2,120,1],[68.95,128,1],[68.95,133.5,1]);
-  for(let i=0;i<8;i++)trees.push([109.5,-18+i*8,0]);for(let i=0;i<5;i++)trees.push([111.2,58+i*9,2]);
+  for(let i=0;i<8;i++)trees.push([109.5,-18+i*8,i%2?1:0]);for(let i=0;i<5;i++)trees.push([111.2,58+i*9,i%2?1:2]);trees.push([-3.5,60,1],[-3.5,74,1],[87,-18,1],[110.5,36,1],[110.5,131,1],[103,131,1],[89,60,1]);
   for(let i=0;i<6;i++)trees.push([-3.5,-10+i*14,2]);trees.push([95.5,62,1],[97.5,66,2],[99,70,2],[96,72,2],[100,95,1],[108,84,2]);
   const trunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.14,0.2,1,6),L({color:0x6b4a32}),trees.length);
   const crown=new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,6),L({color:0xffffff}),trees.length);
   const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),col=new THREE.Color();
   trees.forEach((t,i)=>{const th=t[2]===1?4.2:2.6;M.compose(new THREE.Vector3(t[0],th/2,t[1]),Q,new THREE.Vector3(1,th,1));trunk.setMatrixAt(i,M);
-    const s=t[2]===1?[2.4,1.0,2.4]:[1.6,1.9,1.6];M.compose(new THREE.Vector3(t[0],th+s[1]*0.6,t[1]),Q,new THREE.Vector3(s[0],s[1],s[2]));crown.setMatrixAt(i,M);
-    crown.setColorAt(i,col.set(t[2]===1?0x2f6b3a:t[2]===2?0x9a5a3c:0x5e9a4a));});
+    const s=t[2]===1?[1.5,0.6,1.5]:[1.6,1.9,1.6];M.compose(new THREE.Vector3(t[0],th+s[1]*0.6,t[1]),Q,new THREE.Vector3(s[0],s[1],s[2]));crown.setMatrixAt(i,M);
+    crown.setColorAt(i,col.set(t[2]===1?0x2f7a3f:t[2]===2?0x7fbf55:0x5ea84a));});
   always.add(trunk,crown);
+  /* 소나무: 굽은 가지와 층층이 달린 짙은 초록 잎 뭉치 */
+  {const pn=trees.filter(t=>t[2]===1),pc=new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,6),L({color:0x2a6e3a}),pn.length*3),pb=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07,0.1,1.7,5),L({color:0x7a4a30}),pn.length*2),E=new THREE.Euler(),Q2=new THREE.Quaternion();
+    pn.forEach((t,i)=>{const a0=i*2.1;[[1.1,3.6,1.25],[-1.0,4.3,1.15],[0.5,5.2,1.0]].forEach((o,k)=>{const an=a0+k*2.2,px=t[0]+Math.cos(an)*Math.abs(o[0]),pz=t[1]+Math.sin(an)*Math.abs(o[0]);M.compose(new THREE.Vector3(px,o[1],pz),Q,new THREE.Vector3(o[2],o[2]*0.42,o[2]));pc.setMatrixAt(i*3+k,M);
+        if(k<2){Q2.setFromEuler(E.set(0,-an,-1.0,'YXZ'));M.compose(new THREE.Vector3(t[0]+Math.cos(an)*0.55,o[1]-0.45,t[1]+Math.sin(an)*0.55),Q2,new THREE.Vector3(1,0.8,1));pb.setMatrixAt(i*2+k,M);}});});
+    always.add(pc,pb);}
   /* 주출입구: 학생은 이 문으로만 드나든다 */
   putText('주출입구',51.14,3.15,54.75,1,0,3.4,0.8,{bg:'#f2c230',font:DFONT});
   box(flatB,51.05,FH-0.05,52,53.5,FH+0.2,58.3,'#d9dde2');
@@ -975,7 +990,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(0.05,(now-las
       const ox=P.x,oz=P.z;tryMove(P.x+dx,P.z);tryMove(P.x,P.z+dz);
       if(P.f===0){const l2=Math.hypot(dx,dz)||1,tx=P.x+dx/l2*0.8,tz=P.z+dz/l2*0.8;if(tx>-6&&((tx<84.5&&tz<0&&tz>-22.5)||(tx<11&&tz>=0&&tz<51))&&cell(0,tx,tz)===0&&now-warnT>2500){warnT=now;toast('차가 다니는 주차장이라 이쪽으로 다니면 안 돼요');}
         else if(now-warnT>2500&&BLK[gj(tz)*NX+gi(tx)]){warnT=now;toast('열리는 문은 오른쪽 문 하나예요');}
-        else if(now-warnT>2500&&!isWalk(cell(0,tx,tz))&&CLOSED.some(d=>Math.hypot(tx-d[0],tz-d[1])<1.7)){warnT=now;toast('주출입구로만 다닐 수 있어요');}}moving=(P.x!==ox||P.z!==oz);
+        else if(now-warnT>2500&&!isWalk(cell(0,tx,tz))&&CLOSED.some(d=>Math.hypot(tx-d[0],tz-d[1])<1.7)){warnT=now;toast('주출입구로만 다닐 수 있어요');}}if(P.f===2&&P.x>41.3&&P.z>48.6&&P.z<51.5&&dx>0.2&&now-warnT>2500){warnT=now;toast('이 문은 사용하지 않아요');}moving=(P.x!==ox||P.z!==oz);
       if(shaftAt(P.x,P.z)){const h=P.y/FH;let nf=P.f;if(h>P.f+0.52)nf=P.f+1;else if(h<P.f-0.52)nf=P.f-1;if(nf!==P.f){setFloor(nf);toast((nf+1)+'층으로 가는 계단이에요');}}}}
   updVis();
   autoDoors.forEach(d=>{const near=d.m!==2&&P.f===0&&Math.abs(P.x-d.c)<3.2&&P.z>d.t0-0.5&&P.z<d.t1+2;d.s+=((near?1:0)-d.s)*Math.min(1,dt*5);d.a.position.z=d.t0+d.w/2-(d.m?0:d.s)*(d.w-0.1);d.b.position.z=d.t1-d.w/2+(d.m===2?0:d.s)*(d.w-0.1);});
@@ -1008,7 +1023,7 @@ function init(){
   for(let f=0;f<NF;f++)buildFloor(f);
   buildShafts();buildLobby();
   buildSite();
-  fillR(grids[0],[43.5,19.75,44.5,20.75],1);fillR(grids[0],[51,19,56.5,19.5],1);fillR(grids[0],[41.25,57,42.25,58],1);fillR(grids[0],[41.25,64.75,42.25,65.75],1);fillR(grids[0],[38,59,40.25,61.25],1);fillR(grids[1],[43.75,64.25,44.75,65.25],1);
+  fillR(grids[0],[37.5,25.6,38,28.6],1);fillR(grids[0],[43.5,19.75,44.5,20.75],1);fillR(grids[0],[51,19,56.5,19.5],1);fillR(grids[0],[41.25,57,42.25,58],1);fillR(grids[0],[41.25,64.75,42.25,65.75],1);fillR(grids[0],[38,59,40.25,61.25],1);fillR(grids[1],[43.75,64.25,44.75,65.25],1);
   Object.keys(FB).forEach(k=>always.add(FB[k].mesh(MAT[k])));
   always.add(flatB.mesh(MAT.flat),floorB.mesh(MAT.floor),ceilB.mesh(MAT.ceil),paveB.mesh(MAT.pave),fenceB.mesh(MAT.fence));
   always.add(swallB.mesh(MAT.wall),swinB.mesh(MAT.winIn),gdB.mesh(MAT.gdoor),stoneB.mesh(MAT.stone),netB.mesh(MAT.net),numB.mesh(MAT.num),sdoorB.mesh(MAT.door),libB.mesh(MAT.lib));
