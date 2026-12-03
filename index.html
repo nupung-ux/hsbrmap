@@ -138,7 +138,7 @@ button:disabled{opacity:.4;cursor:default}
     <h1><span><em>화성바른초</em> 3D 탐방</span> <span>사이트입니다.</span></h1>
     <p>이 사이트는 화성바른초를 온라인으로 탐방해 볼 수 있으며, 정문과 후문에서 교실, 방과후 교실, 돌봄교실까지의 동선과 위치를 파악해 볼 수 있습니다.</p>
     <div class="keys"><b>움직이는 법</b><br>컴퓨터: 방향키나 W A S D로 걷고, 마우스를 끌어서 둘러봐요. Shift를 누르면 빨리 걸어요.<br>휴대폰, 태블릿: 왼쪽 아래 노란 동그라미로 걷고, 화면을 밀어서 둘러봐요.<br>계단: 앞으로 걸어가면 올라가요. 들어가서 오른쪽이 올라가는 길, 왼쪽이 내려가는 길이에요.<br>길 안내 중에 "자동 걷기"를 누르면 저절로 걸어가요.</div>
-    <p class="hint">2027학년도 배치도(안)을 바탕으로 만든 모형이라 실제 모습과 조금 다를 수 있어요.</p>
+    <p class="hint">2027학년도 배치도(안)을 바탕으로 만든 모형이라 실제 모습과 조금 다를 수 있어요. <span id="ver">버전 12.3-6</span></p>
     <div class="nav"><span></span><button type="button" class="primary" data-go="1">다음</button></div>
   </div>
   <div class="step" data-step="1" hidden>
@@ -1132,6 +1132,8 @@ document.querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>{const s=STAR
 const keys={};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(e.code==='Escape')closePanels();});
 addEventListener('keyup',e=>{keys[e.code]=false;});
+/* 창을 벗어나거나 키 떼는 신호를 놓치면 눌린 것으로 남아 화면이 계속 도는 일이 없게 모두 푼다 */
+const keysOff=()=>{for(const k in keys)keys[k]=false;jid=null;jv={x:0,y:0};knob.style.transform='';};addEventListener('blur',keysOff);document.addEventListener('visibilitychange',keysOff);addEventListener('contextmenu',keysOff);
 const view=$('view');let look=null;
 view.addEventListener('pointerdown',e=>{look={id:e.pointerId,x:e.clientX,y:e.clientY};try{view.setPointerCapture(e.pointerId);}catch(_){}});
 view.addEventListener('pointermove',e=>{if(!look||look.id!==e.pointerId)return;const k=e.pointerType==='touch'?0.006:0.004;P.yaw-=(e.clientX-look.x)*k;P.pitch=Math.max(-0.9,Math.min(0.9,P.pitch-(e.clientY-look.y)*k));look.x=e.clientX;look.y=e.clientY;});
