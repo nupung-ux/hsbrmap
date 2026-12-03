@@ -131,7 +131,7 @@ button:disabled{opacity:.4;cursor:default}
 <div id="start" class="panel"><div class="sheet">
   <h1><em>화성바른초</em> 3D 학교 탐방</h1>
   <p>우리 학교를 미리 걸어 보아요. 학생은 안뜰 쪽 주출입구로 들어가요. 가고 싶은 곳을 고르면 분홍 점이 길을 알려 줘요.</p>
-  <div class="pick"><b>어떻게 볼까요?</b><div class="seg" id="viewPick"><button type="button" aria-pressed="true">내 눈으로 보기</button><button type="button">남학생 캐릭터</button><button type="button">여학생 캐릭터</button></div></div>
+  <div class="pick"><b>어떻게 볼까요?</b><div class="seg" id="viewPick"><button type="button" aria-pressed="true">내 눈으로 보기</button><button type="button">남학생 캐릭터</button><button type="button">여학생 캐릭터</button><button type="button">리본 토끼</button><button type="button">꿀단지 곰</button><button type="button">새싹 개구리</button><button type="button">별빛 펭귄</button></div></div>
   <div class="starts">
     <button type="button" data-start="gate" data-dest="1-1반" class="primary"><b>정문에서 1학년 교실까지 길 안내</b><span>횡단보도를 건너 정문, 주출입구를 지나 2층 1학년 교실까지 가요</span></button>
     <button type="button" data-start="back" data-dest="1-1반" class="primary"><b>후문에서 1학년 교실까지 길 안내</b><span>후문 계단을 올라 주출입구를 지나 2층 1학년 교실까지 가요</span></button>
@@ -893,8 +893,61 @@ function mkHero(girl){const G=new THREE.Group(),M=c=>L({color:c}),skin=M(0xf3c9a
   else bx(0.3,0.05,0.14,M(0x1c2f5a),0,1.27,-0.2);
   bx(0.3,0.36,0.14,bag,0,0.78,0.18);
   G.userData={legL,legR,armL,armR};return G;}
+/* ===== 학교 탐방 친구들 (리본 토끼, 꿀단지 곰, 새싹 개구리, 별빛 펭귄) ===== */
+// 학교탐방 캐릭터 4종. 프로젝트에서 사용하는 THREE 객체를 전달하세요.
+const avatarNames = Object.freeze({"bunny": "리본 토끼", "bear": "꿀단지 곰", "frog": "새싹 개구리", "penguin": "별빛 펭귄"});
+const pivots = {"body": [0, 0, 0], "armL": [-0.294, 0.83, 0], "armR": [0.294, 0.83, 0], "legL": [-0.143, 0.41, 0], "legR": [0.143, 0.41, 0]};
+const designs = {"bunny":[["body","#be5280",[0,0.65,0],[0.32,0.35,0.235],0],["armL","#be5280",[0,-0.09,0],[0.105,0.16,0.105],0.12],["armL","#fcdfda",[-0.018,-0.23,0.018],[0.092,0.09,0.09],0],["legL","#fcdfda",[0,-0.11,0],[0.108,0.16,0.108],0],["legL","#fff3db",[0,-0.325,0.045],[0.134,0.085,0.16],0],["body","#a586cf",[-0.194,0.73,0.173],[0.037,0.19,0.039],-0.12],["armR","#be5280",[0,-0.09,0],[0.105,0.16,0.105],-0.12],["armR","#fcdfda",[0.018,-0.23,0.018],[0.092,0.09,0.09],0],["legR","#fcdfda",[0,-0.11,0],[0.108,0.16,0.108],0],["legR","#fff3db",[0,-0.325,0.045],[0.134,0.085,0.16],0],["body","#a586cf",[0.194,0.73,0.173],[0.037,0.19,0.039],0.12],["body","#fcdfda",[0,1.22,0],[0.419,0.362,0.327],0],["body","#fcdfda",[-0.18,1.63,0],[0.096,0.254,0.084],0.17],["body","#f49da0",[-0.18,1.65,0.061],[0.049,0.177,0.027],0.17],["body","#fcdfda",[0.18,1.63,0],[0.096,0.254,0.084],-0.17],["body","#f49da0",[0.18,1.65,0.061],[0.049,0.177,0.027],-0.17],["body","#be5280",[0.15,1.577,0.075],[0.082,0.052,0.042],-0.39],["body","#be5280",[0.27,1.577,0.075],[0.082,0.052,0.042],0.39],["body","#ffd387",[0.21,1.577,0.11],[0.035,0.037,0.03],0],["body","#372c37",[-0.15,1.245,0.304],[0.035,0.049,0.023],0],["body","#ffffff",[-0.159,1.262,0.323],[0.009,0.012,0.007],0],["body","#f49da0",[-0.235,1.159,0.255],[0.057,0.027,0.024],0],["body","#372c37",[0.15,1.245,0.304],[0.035,0.049,0.023],0],["body","#ffffff",[0.141,1.262,0.323],[0.009,0.012,0.007],0],["body","#f49da0",[0.235,1.159,0.255],[0.057,0.027,0.024],0],["body","#372c37",[0,1.18,0.322],[0.042,0.027,0.025],0],["body","#372c37",[-0.021,1.142,0.322],[0.028,0.009,0.009],-0.24],["body","#372c37",[0.021,1.142,0.322],[0.028,0.009,0.009],0.24],["body","#a586cf",[0,0.704,-0.209],[0.238,0.231,0.118],0],["body","#a586cf",[0,0.735,-0.298],[0.215,0.128,0.05],0],["body","#fff3db",[0,0.617,-0.311],[0.155,0.025,0.024],0],["body","#fff3db",[-0.051,0.754,-0.343],[0.073,0.046,0.021],-0.4],["body","#fff3db",[0.051,0.754,-0.343],[0.073,0.046,0.021],0.4],["body","#fad188",[0,0.752,-0.36],[0.028,0.033,0.012],0],["body","#fff3db",[0,0.425,-0.18],[0.099,0.091,0.107],0]],"bear":[["body","#4b8982",[0,0.65,0],[0.32,0.35,0.235],0],["armL","#4b8982",[0,-0.09,0],[0.105,0.16,0.105],0.12],["armL","#c38c59",[-0.018,-0.23,0.018],[0.092,0.09,0.09],0],["legL","#c38c59",[0,-0.11,0],[0.108,0.16,0.108],0],["legL","#fff3db",[0,-0.325,0.045],[0.134,0.085,0.16],0],["body","#f2b549",[-0.194,0.73,0.173],[0.037,0.19,0.039],-0.12],["armR","#4b8982",[0,-0.09,0],[0.105,0.16,0.105],-0.12],["armR","#c38c59",[0.018,-0.23,0.018],[0.092,0.09,0.09],0],["legR","#c38c59",[0,-0.11,0],[0.108,0.16,0.108],0],["legR","#fff3db",[0,-0.325,0.045],[0.134,0.085,0.16],0],["body","#f2b549",[0.194,0.73,0.173],[0.037,0.19,0.039],0.12],["body","#c38c59",[0,1.22,0],[0.419,0.362,0.327],0],["body","#c38c59",[-0.315,1.48,0.003],[0.136,0.136,0.084],0],["body","#eeb897",[-0.315,1.49,0.064],[0.079,0.078,0.032],0],["body","#c38c59",[0.315,1.48,0.003],[0.136,0.136,0.084],0],["body","#eeb897",[0.315,1.49,0.064],[0.079,0.078,0.032],0],["body","#372c37",[-0.15,1.245,0.304],[0.035,0.049,0.023],0],["body","#ffffff",[-0.159,1.262,0.323],[0.009,0.012,0.007],0],["body","#f49da0",[-0.235,1.159,0.255],[0.057,0.027,0.024],0],["body","#372c37",[0.15,1.245,0.304],[0.035,0.049,0.023],0],["body","#ffffff",[0.141,1.262,0.323],[0.009,0.012,0.007],0],["body","#f49da0",[0.235,1.159,0.255],[0.057,0.027,0.024],0],["body","#ffe0af",[0,1.15,0.294],[0.121,0.092,0.058],0],["body","#372c37",[0,1.18,0.353],[0.042,0.027,0.025],0],["body","#372c37",[-0.021,1.142,0.352],[0.028,0.009,0.009],-0.24],["body","#372c37",[0.021,1.142,0.352],[0.028,0.009,0.009],0.24],["body","#f2b549",[0,0.704,-0.209],[0.238,0.231,0.118],0],["body","#f2b549",[0,0.735,-0.298],[0.215,0.128,0.05],0],["body","#fff3db",[0,0.617,-0.311],[0.155,0.025,0.024],0],["body","#fff3db",[0.0,0.805,-0.344],[0.042,0.042,0.019],0],["body","#fff3db",[0.05230810839623345,0.7669959346906221,-0.344],[0.042,0.042,0.019],0],["body","#fff3db",[0.03232818887608603,0.7055040653093779,-0.344],[0.042,0.042,0.019],0],["body","#fff3db",[-0.03232818887608602,0.7055040653093779,-0.344],[0.042,0.042,0.019],0],["body","#fff3db",[-0.05230810839623345,0.7669959346906221,-0.344],[0.042,0.042,0.019],0],["body","#ad6942",[0,0.75,-0.365],[0.034,0.034,0.013],0],["body","#c38c59",[0,0.425,-0.18],[0.099,0.091,0.107],0]],"frog":[["body","#5683ae",[0,0.65,0],[0.32,0.35,0.235],0],["armL","#5683ae",[0,-0.09,0],[0.105,0.16,0.105],0.12],["armL","#99ca7e",[-0.018,-0.23,0.018],[0.092,0.09,0.09],0],["legL","#99ca7e",[0,-0.11,0],[0.108,0.16,0.108],0],["legL","#fff3db",[0,-0.325,0.045],[0.134,0.085,0.16],0],["body","#e58a51",[-0.194,0.73,0.173],[0.037,0.19,0.039],-0.12],["armR","#5683ae",[0,-0.09,0],[0.105,0.16,0.105],-0.12],["armR","#99ca7e",[0.018,-0.23,0.018],[0.092,0.09,0.09],0],["legR","#99ca7e",[0,-0.11,0],[0.108,0.16,0.108],0],["legR","#fff3db",[0,-0.325,0.045],[0.134,0.085,0.16],0],["body","#e58a51",[0.194,0.73,0.173],[0.037,0.19,0.039],0.12],["body","#99ca7e",[0,1.22,0],[0.419,0.362,0.327],0],["body","#99ca7e",[-0.225,1.48,0.07],[0.147,0.152,0.128],0],["body","#fff3db",[-0.225,1.49,0.164],[0.099,0.103,0.052],0],["body","#99ca7e",[0.225,1.48,0.07],[0.147,0.152,0.128],0],["body","#fff3db",[0.225,1.49,0.164],[0.099,0.103,0.052],0],["body","#5e9d62",[-0.055,1.585,-0.045],[0.046,0.1,0.035],0.72],["body","#5e9d62",[0.055,1.585,-0.045],[0.046,0.1,0.035],-0.72],["body","#372c37",[-0.225,1.49,0.214],[0.035,0.049,0.023],0],["body","#ffffff",[-0.234,1.507,0.23299999999999998],[0.009,0.012,0.007],0],["body","#f49da0",[-0.235,1.159,0.255],[0.057,0.027,0.024],0],["body","#372c37",[0.225,1.49,0.214],[0.035,0.049,0.023],0],["body","#ffffff",[0.216,1.507,0.23299999999999998],[0.009,0.012,0.007],0],["body","#f49da0",[0.235,1.159,0.255],[0.057,0.027,0.024],0],["body","#372c37",[-0.096,1.1854,0.3042],[0.017,0.009,0.008],0],["body","#372c37",[-0.07200000000000001,1.1756,0.3133],[0.017,0.009,0.008],0],["body","#372c37",[-0.048,1.1686,0.31980000000000003],[0.017,0.009,0.008],0],["body","#372c37",[-0.024,1.1644,0.3237],[0.017,0.009,0.008],0],["body","#372c37",[0.0,1.163,0.325],[0.017,0.009,0.008],0],["body","#372c37",[0.024,1.1644,0.3237],[0.017,0.009,0.008],0],["body","#372c37",[0.048,1.1686,0.31980000000000003],[0.017,0.009,0.008],0],["body","#372c37",[0.07200000000000001,1.1756,0.3133],[0.017,0.009,0.008],0],["body","#372c37",[0.096,1.1854,0.3042],[0.017,0.009,0.008],0],["body","#e58a51",[0,0.704,-0.209],[0.238,0.231,0.118],0],["body","#e58a51",[0,0.735,-0.298],[0.215,0.128,0.05],0],["body","#fff3db",[0,0.617,-0.311],[0.155,0.025,0.024],0],["body","#dcf3b8",[-0.04,0.76,-0.34],[0.039,0.07,0.022],0.72],["body","#dcf3b8",[0.04,0.76,-0.34],[0.039,0.07,0.022],-0.72],["body","#99ca7e",[0,0.425,-0.18],[0.099,0.091,0.107],0]],"penguin":[["body","#997eb7",[0,0.65,0],[0.32,0.35,0.235],0],["armL","#997eb7",[0,-0.09,0],[0.105,0.16,0.105],0.12],["armL","#53688c",[-0.018,-0.23,0.018],[0.092,0.09,0.09],0],["legL","#53688c",[0,-0.11,0],[0.108,0.16,0.108],0],["legL","#fff3db",[0,-0.325,0.045],[0.134,0.085,0.16],0],["body","#5caaac",[-0.194,0.73,0.173],[0.037,0.19,0.039],-0.12],["armR","#997eb7",[0,-0.09,0],[0.105,0.16,0.105],-0.12],["armR","#53688c",[0.018,-0.23,0.018],[0.092,0.09,0.09],0],["legR","#53688c",[0,-0.11,0],[0.108,0.16,0.108],0],["legR","#fff3db",[0,-0.325,0.045],[0.134,0.085,0.16],0],["body","#5caaac",[0.194,0.73,0.173],[0.037,0.19,0.039],0.12],["body","#53688c",[0,1.22,0],[0.419,0.362,0.327],0],["body","#fff3db",[0,1.19,0.151],[0.336,0.285,0.206],0],["body","#efb558",[-0.051,1.561,-0.02],[0.054,0.095,0.057],0.6],["body","#efb558",[0.051,1.561,-0.02],[0.054,0.095,0.057],-0.6],["body","#372c37",[-0.15,1.245,0.34],[0.035,0.049,0.023],0],["body","#ffffff",[-0.159,1.262,0.35900000000000004],[0.009,0.012,0.007],0],["body","#f49da0",[-0.235,1.159,0.286],[0.057,0.027,0.024],0],["body","#372c37",[0.15,1.245,0.34],[0.035,0.049,0.023],0],["body","#ffffff",[0.141,1.262,0.35900000000000004],[0.009,0.012,0.007],0],["body","#f49da0",[0.235,1.159,0.286],[0.057,0.027,0.024],0],["body","#efaf50",[0,1.166,0.36],[0.073,0.041,0.05],0],["body","#5caaac",[0,0.704,-0.209],[0.238,0.231,0.118],0],["body","#5caaac",[0,0.735,-0.298],[0.215,0.128,0.05],0],["body","#fff3db",[0,0.617,-0.311],[0.155,0.025,0.024],0],["body","#ffe194",[0.0,0.789,-0.345],[0.032,0.058,0.021],-0.0],["body","#ffe194",[0.03709120413551099,0.762051662780623,-0.345],[0.032,0.058,0.021],-1.2566370614359172],["body","#ffe194",[0.022923624839406458,0.7184483372193771,-0.345],[0.032,0.058,0.021],-2.5132741228718345],["body","#ffe194",[-0.022923624839406447,0.7184483372193771,-0.345],[0.032,0.058,0.021],-3.7699111843077517],["body","#ffe194",[-0.037091204135510994,0.762051662780623,-0.345],[0.032,0.058,0.021],-5.026548245743669]]};
+
+// 발바닥 원점, +Y 위, +Z 정면. 기본 키 약 1.6~1.9.
+function createSchoolAvatar(THREE, id) {
+  if (!Object.prototype.hasOwnProperty.call(designs,id)) throw new Error('Unknown avatar: ' + id);
+  const root = new THREE.Group();
+  const joints = {};
+  const geometry = new THREE.SphereGeometry(1, 24, 12);
+  const materials = new Map();
+  for (const [name, position] of Object.entries(pivots)) {
+    const joint = new THREE.Group();
+    joint.name = name;
+    joint.position.set(...position);
+    joints[name] = joint;
+    root.add(joint);
+  }
+  for (const [joint, color, position, scale, tilt] of designs[id]) {
+    if (!materials.has(color)) materials.set(color, new THREE.MeshStandardMaterial({ color, roughness: 0.91 }));
+    const mesh = new THREE.Mesh(geometry, materials.get(color));
+    mesh.position.set(...position);
+    mesh.scale.set(...scale);
+    mesh.rotation.z = tilt;
+    joints[joint].add(mesh);
+  }
+  let phase = 0, elapsed = 0, blend = 0;
+  return {
+    root,
+    update(deltaSeconds, moving) {
+      const dt = Math.max(0, Math.min(deltaSeconds, 0.1));
+      elapsed += dt;
+      phase += dt * Math.PI * 2 / 0.8;
+      blend += ((moving ? 1 : 0) - blend) * (1 - Math.exp(-dt * 14));
+      const swing = Math.sin(phase) * 0.46 * blend;
+      joints.armL.rotation.x = joints.legR.rotation.x = swing;
+      joints.armR.rotation.x = joints.legL.rotation.x = -swing;
+      joints.body.position.y = 0.011 * ((1 - Math.cos(2 * phase)) * blend + (1 - Math.cos(elapsed * Math.PI)) * (1 - blend));
+    },
+    dispose() {
+      if(root.parent)root.parent.remove(root);
+      geometry.dispose();
+      for (const material of materials.values()) material.dispose();
+    }
+  };
+}
+
+const AV_IDS=['bunny','bear','frog','penguin'],VIEW_NAMES=['내 눈','남학생','여학생'].concat(AV_IDS.map(k=>avatarNames[k]));let avatar=null;
 const hero=new THREE.Group(),heroB=mkHero(false),heroG=mkHero(true);hero.add(heroB,heroG);hero.visible=false;scene.add(hero);
-function setView(v){viewMode=v;heroB.visible=v===1;heroG.visible=v===2;$('btnView').textContent='보기: '+['내 눈','남학생','여학생'][v];
+function setView(v){viewMode=v;heroB.visible=v===1;heroG.visible=v===2;$('btnView').textContent='보기: '+VIEW_NAMES[v];
+  if(avatar){avatar.dispose();avatar=null;}
+  /* 새 친구들은 +Z가 정면이라 반 바퀴 돌려 붙이고, 머리 높이가 기존 캐릭터와 비슷하도록 크기를 맞춘다 */
+  if(v>=3){avatar=createSchoolAvatar(THREE,AV_IDS[v-3]);avatar.root.rotation.y=Math.PI;avatar.root.scale.setScalar(0.92);hero.add(avatar.root);}
   document.querySelectorAll('#viewPick button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===v)));}
 function setAuto(v){autoWalk=v;hd=null;$('btnAutoT').textContent=v?'멈춤':'자동 걷기';}
 function floorCheck(){if(shaftAt(P.x,P.z)){const h=P.y/FH;let nf=P.f;if(h>P.f+0.52)nf=P.f+1;else if(h<P.f-0.52)nf=P.f-1;if(nf!==P.f)setFloor(nf);}}
@@ -1004,7 +1057,7 @@ $('btnGuide').onclick=startGuide;$('btnGo').onclick=()=>{const o=dest;fade(()=>{
 $('btnPhoto').onclick=()=>openPhoto(dest);$('near').onclick=()=>{if(nearRoom)openPhoto(nearRoom);};$('photoPrev').onclick=()=>{phIx=(phIx+phList.length-1)%phList.length;showPhoto();};$('photoNext').onclick=()=>{phIx=(phIx+1)%phList.length;showPhoto();};
 $('btnDestX').onclick=stopGuide;$('btnGuideX').onclick=stopGuide;
 $('btnHome').onclick=()=>{$('start').hidden=false;};
-$('btnView').onclick=()=>setView((viewMode+1)%3);
+$('btnView').onclick=()=>setView((viewMode+1)%VIEW_NAMES.length);
 $('btnMenu').onclick=()=>{const on=document.body.classList.toggle('mopen');$('btnMenu').textContent=on?'메뉴 닫기':'메뉴';};
 ['menu','floorBtns'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target.closest('button')&&e.target.id!=='btnMenu'){document.body.classList.remove('mopen');$('btnMenu').textContent='메뉴';}}));
 $('btnAuto').onclick=()=>{startGuide();setAuto(true);};$('btnAutoT').onclick=()=>setAuto(!autoWalk);
@@ -1058,7 +1111,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(0.05,(now-las
     camD+=(d-camD)*Math.min(1,dt*8);
     const cy=Math.max(P.y+0.7,Math.min(P.y+2.7,P.y+1.75-P.pitch*camD*0.7));
     camera.position.set(P.x+s*camD,cy,P.z+c*camD);camera.lookAt(P.x,P.y+1.15+P.pitch*1.2,P.z);
-    hero.visible=camD>0.8;hero.position.set(P.x,P.y,P.z);hero.rotation.y=P.yaw;
+    hero.visible=camD>0.8;hero.position.set(P.x,P.y,P.z);hero.rotation.y=P.yaw;if(avatar)avatar.update(dt,moving);
     swing+=((moving?1:0)-swing)*Math.min(1,dt*10);if(moving)phase+=dt*9*Math.sqrt(speedMul);
     const a=Math.sin(phase)*0.75*swing;[heroB,heroG].forEach(h=>{const u=h.userData;u.legL.rotation.x=a;u.legR.rotation.x=-a;u.armL.rotation.x=-a*0.8;u.armR.rotation.x=a*0.8;});}
   else{hero.visible=false;camera.position.set(P.x,P.y+EYE,P.z);camera.rotation.set(P.pitch,P.yaw,0);}
