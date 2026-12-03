@@ -992,8 +992,8 @@ const AV_IDS=['boy','girl','bunny','bear','frog','penguin'],AV_NAMES={boy:'남�
 const hero=new THREE.Group();hero.visible=false;scene.add(hero);
 function setView(v){viewMode=v;$('btnView').textContent='보기: '+(v?AV_NAMES[AV_IDS[v-1]]:'내 눈');
   if(avatar){avatar.dispose();avatar=null;}
-  /* 플레이어 그룹은 등(-Z 쪽)이 카메라를 향하므로 모델을 반 바퀴 돌려 붙인다. 머리 높이는 예전 학생 캐릭터와 비슷하게 0.92배 */
-  if(v>0&&window.SchoolAvatars){avatar=window.SchoolAvatars.createSchoolAvatar(THREE,AV_IDS[v-1]);avatar.root.rotation.y=Math.PI;avatar.root.scale.setScalar(0.92);hero.add(avatar.root);}
+  /* 플레이어 그룹은 등(-Z 쪽)이 카메라를 향하므로 모델을 반 바퀴 돌려 붙인다. 크기는 0.76배 */
+  if(v>0&&window.SchoolAvatars){avatar=window.SchoolAvatars.createSchoolAvatar(THREE,AV_IDS[v-1]);avatar.root.rotation.y=Math.PI;avatar.root.scale.setScalar(0.76);hero.add(avatar.root);}
   document.querySelectorAll('#viewPick button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===v)));}
 window.addEventListener('schoolavatars',()=>{if(viewMode>0&&!avatar)setView(viewMode);if(typeof pvShow==='function')pvShow();});
 function setAuto(v){autoWalk=v;hd=null;$('btnAutoT').textContent=v?'멈춤':'자동 걷기';}
