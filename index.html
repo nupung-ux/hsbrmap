@@ -1132,7 +1132,7 @@ document.querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>{const s=STAR
 const keys={};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(e.code==='Escape')closePanels();});
 addEventListener('keyup',e=>{keys[e.code]=false;});
-const view=$('view');let look=null,wasSh=null,turnTo=null;
+const view=$('view');let look=null;
 view.addEventListener('pointerdown',e=>{look={id:e.pointerId,x:e.clientX,y:e.clientY};try{view.setPointerCapture(e.pointerId);}catch(_){}});
 view.addEventListener('pointermove',e=>{if(!look||look.id!==e.pointerId)return;const k=e.pointerType==='touch'?0.006:0.004;P.yaw-=(e.clientX-look.x)*k;P.pitch=Math.max(-0.9,Math.min(0.9,P.pitch-(e.clientY-look.y)*k));look.x=e.clientX;look.y=e.clientY;});
 const endLook=e=>{if(look&&look.id===e.pointerId)look=null;};view.addEventListener('pointerup',endLook);view.addEventListener('pointercancel',endLook);
@@ -1175,8 +1175,6 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(0.05,(now-las
   else{hero.visible=false;camera.position.set(P.x,P.y+EYE,P.z);camera.rotation.set(P.pitch,P.yaw,0);}
   slow+=dt;if(slow>0.2){slow=0;tick++;
     $('place').textContent=placeName();
-    {const sh=shaftAt(P.x,P.z);if(wasSh&&!sh&&!autoWalk)turnTo=(wasSh.xm<10||(!wasSh.front&&wasSh.xm<60))?-Math.PI/2:Math.PI/2;wasSh=sh||null;
-      if(turnTo!==null){if(look||autoWalk)turnTo=null;else{let d=turnTo-P.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));P.yaw+=d*Math.min(1,dt*4);P.pitch*=0.9;if(Math.abs(d)<0.04)turnTo=null;}}}
     let near=null,nd=2.6;doorsByFloor[P.f].forEach(d=>{const dd=Math.hypot(d.x-P.x,d.z-P.z);if(dd<nd){nd=dd;near=d;}});
     const st=near&&near.room.k==='elev';
     $('stairBox').hidden=!st;if(st){$('btnUp').disabled=P.f>=NF-1;$('btnDown').disabled=P.f<=0;$('stairName').textContent=near.room.k==='elev'?'엘리베이터':'계단';}
@@ -1204,7 +1202,7 @@ function init(){
 }
 const fontsReady=(document.fonts&&document.fonts.load)?Promise.all([document.fonts.load('700 40px "Jua"','가'),document.fonts.load('700 40px "Gowun Dodum"','가')]).catch(()=>{}):Promise.resolve();
 Promise.race([fontsReady,new Promise(r=>setTimeout(r,2500))]).then(init);
-window.__t={setAuto,setView,P,teleport,setDest,roomsFlat,changeFloor,tryMove,SHAFTS,setFloor};
+window.__t={cam:camera,setAuto,setView,P,teleport,setDest,roomsFlat,changeFloor,tryMove,SHAFTS,setFloor};
 
 </script>
 <script type="module">import {createSchoolAvatar,avatarNames} from "./school-avatars.js";window.SchoolAvatars={createSchoolAvatar,avatarNames};window.dispatchEvent(new Event("schoolavatars"));</script>
