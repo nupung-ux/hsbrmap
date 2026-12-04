@@ -138,7 +138,7 @@ button:disabled{opacity:.4;cursor:default}
     <h1><span><em>화성바른초</em> 3D 탐방</span> <span>사이트입니다.</span></h1>
     <p>이 사이트는 화성바른초를 온라인으로 탐방해 볼 수 있으며, 정문과 후문에서 교실, 방과후 교실, 돌봄교실까지의 동선과 위치를 파악해 볼 수 있습니다.</p>
     <div class="keys"><b>움직이는 법</b><br>컴퓨터: 방향키나 W A S D로 걷고, 마우스를 끌어서 둘러봐요. Shift를 누르면 빨리 걸어요.<br>휴대폰, 태블릿: 왼쪽 아래 노란 동그라미로 걷고, 화면을 밀어서 둘러봐요.<br>계단: 앞으로 걸어가면 올라가요. 들어가서 오른쪽이 올라가는 길, 왼쪽이 내려가는 길이에요.<br>길 안내 중에 "자동 걷기"를 누르면 저절로 걸어가요.</div>
-    <p class="hint">2027학년도 배치도(안)을 바탕으로 만든 모형이라 실제 모습과 조금 다를 수 있어요. <span id="ver">버전 12.4-2</span></p>
+    <p class="hint">2027학년도 배치도(안)을 바탕으로 만든 모형이라 실제 모습과 조금 다를 수 있어요. <span id="ver">버전 12.4-3</span></p>
     <div class="nav"><span></span><button type="button" class="primary" data-go="1">다음</button></div>
   </div>
   <div class="step" data-step="1" hidden>
@@ -923,7 +923,10 @@ function buildSite(){
     box(flatB,A,0,84.3,B,0.7,85.1,'#8b8480');hquad(flatB,A,84.3,B,85.1,0.705,true,0,C('#a09a94'));box(flatB,A,0,85.1,B,0.35,85.8,'#8b8480');hquad(flatB,A,85.1,B,85.8,0.355,true,0,C('#a09a94'));
     box(flatB,A-0.4,3.25,84.5,B+0.4,3.33,86.5,'#c9ccd1');box(flatB,A-0.4,3.1,83.8,B+0.4,3.18,84.5,'#b9bec3');box(flatB,A-0.4,3.1,86.5,B+0.4,3.18,87.2,'#b9bec3');
     const n=Math.round((B-A)/4),st=(B-A)/n;for(let i=0;i<=n;i++){const x=A+i*st;box(flatB,x-0.07,0,86.63,x+0.07,3.12,86.77,'#c9ccd1');cyl(x,0.1,86.7,0.17,0.17,1.5,0x2458c9,12);box(flatB,x-0.1,0.7,84.1,x+0.1,3.12,84.3,'#a8672f');}});
-  box(flatB,31,0,84.3,33.8,0.25,85.7,'#b9b6b0');[31.6,32.4,33.2].forEach((x,i)=>{cyl(x,0.25,85,0.05,0.07,9,0xd9dde2,8);box(flatB,x+0.05,8.2,84.98,x+1.25,9.0,85.02,i===1?'#f4f4f0':'#eef2f6');if(i===1){const c1=new THREE.Mesh(new THREE.CircleGeometry(0.22,16),new THREE.MeshBasicMaterial({color:0xcd2e3a,side:THREE.DoubleSide}));c1.position.set(x+0.65,8.6,85.03);always.add(c1);const c0=c1.clone();c0.position.z=84.97;always.add(c0);}});
+  box(flatB,31,0,84.3,33.8,0.25,85.7,'#b9b6b0');[31.6,32.4,33.2].forEach((x,i)=>{cyl(x,0.25,85,0.05,0.07,9,0xd9dde2,8);box(flatB,x+0.05,8.2,84.98,x+1.25,9.0,85.02,i===1?'#f4f4f0':'#eef2f6');if(i===1){const tg=ctex(480,320,(g,w,hh)=>{g.fillStyle='#ffffff';g.fillRect(0,0,w,hh);const R=80,th=Math.atan2(2,3);g.save();g.translate(w/2,hh/2);
+        g.save();g.rotate(th);g.fillStyle='#cd2e3a';g.beginPath();g.arc(0,0,R,Math.PI,0);g.fill();g.fillStyle='#0047a0';g.beginPath();g.arc(0,0,R,0,Math.PI);g.fill();g.fillStyle='#cd2e3a';g.beginPath();g.arc(-R/2,0,R/2,0,7);g.fill();g.fillStyle='#0047a0';g.beginPath();g.arc(R/2,0,R/2,0,7);g.fill();g.restore();
+        g.fillStyle='#111111';[[-3,-2,[1,1,1]],[3,2,[0,0,0]],[3,-2,[0,1,0]],[-3,2,[1,0,1]]].forEach(t=>{g.save();g.rotate(Math.atan2(t[1],t[0]));t[2].forEach((s,k)=>{const x=120+k*20;if(s)g.fillRect(x,-40,13.3,80);else{g.fillRect(x,-40,13.3,36.6);g.fillRect(x,3.4,13.3,36.6);}});g.restore();});g.restore();});
+      const fm=new THREE.Mesh(new THREE.PlaneGeometry(1.2,0.8),new THREE.MeshBasicMaterial({map:tg,side:THREE.DoubleSide}));fm.position.set(x+0.65,8.6,85.025);always.add(fm);}});
   box(flatB,35.2,0,84.9,35.32,5,85.02,'#c9ccd1');box(flatB,34.5,4.95,84.85,35.32,5.05,85.07,'#3a3d42');
   /* 운동장 가는 길 가운데 긴 화단 */
   box(flatB,75.25,0,84.3,82.75,0.18,86.8,'#b9b6b0');cyl(75.25,0,85.55,1.25,1.25,0.18,0xb9b6b0,20);cyl(82.75,0,85.55,1.25,1.25,0.18,0xb9b6b0,20);hquad(flatB,75.2,84.45,82.8,86.65,0.19,true,0,C('#8f9a5c'));cyl(75.25,0.18,85.55,1.1,1.1,0.012,0x8f9a5c,20);cyl(82.75,0.18,85.55,1.1,1.1,0.012,0x8f9a5c,20);
