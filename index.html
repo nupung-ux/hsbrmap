@@ -138,7 +138,7 @@ button:disabled{opacity:.4;cursor:default}
     <h1><span><em>화성바른초</em> 3D 탐방</span> <span>사이트입니다.</span></h1>
     <p>이 사이트는 화성바른초를 온라인으로 탐방해 볼 수 있으며, 정문과 후문에서 교실, 방과후 교실, 돌봄교실까지의 동선과 위치를 파악해 볼 수 있습니다.</p>
     <div class="keys"><b>움직이는 법</b><br>컴퓨터: 방향키나 W A S D로 걷고, 마우스를 끌어서 둘러봐요. Shift를 누르면 빨리 걸어요.<br>휴대폰, 태블릿: 왼쪽 아래 노란 동그라미로 걷고, 화면을 밀어서 둘러봐요.<br>계단: 앞으로 걸어가면 올라가요. 들어가서 오른쪽이 올라가는 길, 왼쪽이 내려가는 길이에요.<br>길 안내 중에 "자동 걷기"를 누르면 저절로 걸어가요.</div>
-    <p class="hint">2027학년도 배치도(안)을 바탕으로 만든 모형이라 실제 모습과 조금 다를 수 있어요. <span id="ver">버전 12.5-1</span></p>
+    <p class="hint">2027학년도 배치도(안)을 바탕으로 만든 모형이라 실제 모습과 조금 다를 수 있어요. <span id="ver">버전 12.5-2</span></p>
     <div class="nav"><span></span><button type="button" class="primary" data-go="1">다음</button></div>
   </div>
   <div class="step" data-step="1" hidden>
@@ -800,7 +800,12 @@ function buildSite(){
   const kb=new Batch();[[92,2,108,2,0,-1],[92,30,108,30,0,1],[92,2,92,30,-1,0],[108,2,108,30,1,0]].forEach(s=>vwall(kb,s[0],s[1],s[2],s[3],s[4],s[5],0,4.4,17));
   const km=kb.mesh(MAT.plain);always.add(km);hquad(flatB,91.6,1.6,108.4,30.4,4.4,true,0,C('#8c9096'));
   putText('병설유치원',91.9,3.2,20,-1,0,5,1.0,{bg:'#f6a13a',font:DFONT});putText('병설유치원',100,3.2,30.1,0,1,5,1.0,{bg:'#f6a13a',font:DFONT});
-  box(flatB,84.6,3.3,11,92,3.5,16,'#c9ccd1');[[84.8,11.2],[84.8,15.8],[91.8,11.2],[91.8,15.8]].forEach(p=>box(flatB,p[0]-0.1,0,p[1]-0.1,p[0]+0.1,3.3,p[1]+0.1,'#8a5a3a'));
+  /* 유치원과 학교를 잇는 지붕: 길 끝, 흰 원기둥과 문이 있는 필로티 쪽으로 이어진다. 검은 철골에 밝은 지붕, 갈색 기둥 */
+  {const Z0=22.7,Z1=26.3,X0=84.55,X1=92,D='#3a3d42';box(flatB,X0-0.1,3.42,Z0-0.1,X1,3.5,Z1+0.1,'#d5d9dd');
+    [Z0,Z1-0.12].forEach(z=>box(flatB,X0,3.2,z,X1,3.42,z+0.12,D));[X0,X1-0.12].forEach(x=>box(flatB,x,3.2,Z0,x+0.12,3.42,Z1,D));
+    for(let x=X0+0.93;x<X1-0.5;x+=0.93)box(flatB,x,3.3,Z0,x+0.05,3.42,Z1,D);box(flatB,X0,3.3,(Z0+Z1)/2-0.03,X1,3.42,(Z0+Z1)/2+0.03,D);
+    [[X0+0.2,Z0+0.1],[X0+0.2,Z1-0.1]].forEach(p=>box(flatB,p[0]-0.1,0,p[1]-0.1,p[0]+0.1,3.2,p[1]+0.1,'#8a5a3a'));
+    [[X1-0.15,Z0+0.1],[X1-0.15,Z1-0.1]].forEach(p=>box(flatB,p[0]-0.06,0,p[1]-0.06,p[0]+0.06,3.2,p[1]+0.06,D));}
   /* 노란 상자(안뜰 쪽 도서관·컴퓨터실·과학실) */
   const YT=FH*3.15,YN=YX(31);
   flatB.quad([51.05,YT,YS],[57,YT,YS],[YN,YT,31],[51.05,YT,31],null,C('#d9a81a'));flatB.quad([51.05,FH,YS],[51.05,FH,31],[YN,FH,31],[57,FH,YS],null,C('#55585e'));
