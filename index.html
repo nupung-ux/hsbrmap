@@ -138,7 +138,7 @@ button:disabled{opacity:.4;cursor:default}
     <h1><span><em>화성바른초</em> 3D 탐방</span></h1>
     <p>정문과 후문에서 교실, 방과후 교실, 돌봄교실까지 가는 길을 미리 걸어 보세요.</p>
     <div class="keys"><b>움직이는 법</b><br><b>컴퓨터</b> 방향키나 W A S D로 걷기, 마우스를 끌어 둘러보기, Shift로 빨리 걷기<br><b>휴대폰, 태블릿</b> 왼쪽 아래 노란 동그라미로 걷기, 화면을 밀어 둘러보기<br>길 안내 중 "자동 걷기"를 누르면 저절로 걸어요.</div>
-    <p class="hint">2027학년도 배치도(안) 기준, 실제 모습과 조금 다를 수 있어요. <span id="ver">버전 12.6-1</span></p>
+    <p class="hint">2027학년도 배치도(안) 기준, 실제 모습과 조금 다를 수 있어요. <span id="ver">버전 12.6-2</span></p>
     <div class="nav"><span></span><button type="button" class="primary" data-go="1">다음</button></div>
   </div>
   <div class="step" data-step="1" hidden>
@@ -1122,7 +1122,10 @@ function drawMaps(){for(let f=0;f<NF;f++){const c=document.createElement('canvas
   const gr=grids[f];g.fillStyle='#fffdf6';for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){if(isIn(gr[j*NX+i]))g.fillRect(i*CS*MS,j*CS*MS,CS*MS+0.5,CS*MS+0.5);}
   DATA.floors[f].fill.forEach(r=>R(r,'#d9dcdf'));if(f===0)R([38,59,40.25,61.25],KC.admin);
   DATA.floors[f].rooms.forEach(o=>{if(o.k==='open')return;const r=o.r;if(o.k==='door'){if(o.main)R(r,'#ffcf3f');return;}R(r,KC[o.k]||'#e3d6b0');g.strokeStyle='rgba(31,42,55,0.55)';g.lineWidth=1;g.strokeRect(X(r[0])+0.5,Z(r[1])+0.5,(r[2]-r[0])*MS-1,(r[3]-r[1])*MS-1);});
-  DATA.floors[f].rooms.forEach(o=>{if(o.k==='open'||o.k==='door'||o.k==='util')return;const r=o.r,w=(r[2]-r[0])*MS-4,h=(r[3]-r[1])*MS-2;let fs=13;const t=o.n;g.font='700 '+fs+'px '+FONT;
+  /* 스쿨버스 대기실은 좁은 두 칸이라 이름이 안 들어간다. 두 칸을 합쳐 두 줄로 쓴다 */
+  {const bs=DATA.floors[f].rooms.filter(o=>o.n==='스쿨버스 대기실');if(bs.length){const x0=Math.min(...bs.map(o=>o.r[0])),x1=Math.max(...bs.map(o=>o.r[2])),z0=Math.min(...bs.map(o=>o.r[1])),z1=Math.max(...bs.map(o=>o.r[3]));
+    g.fillStyle='#1f2a37';g.font='700 10px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('스쿨버스',X((x0+x1)/2),Z((z0+z1)/2)-6);g.fillText('대기실',X((x0+x1)/2),Z((z0+z1)/2)+7);}}
+  DATA.floors[f].rooms.forEach(o=>{if(o.k==='open'||o.k==='door'||o.k==='util'||o.n==='스쿨버스 대기실')return;const r=o.r,w=(r[2]-r[0])*MS-4,h=(r[3]-r[1])*MS-2;let fs=13;const t=o.n;g.font='700 '+fs+'px '+FONT;
     while(fs>7&&(g.measureText(t).width>w||fs>h)){fs--;g.font='700 '+fs+'px '+FONT;}
     g.fillStyle='#1f2a37';g.textAlign='center';g.textBaseline='middle';const mx=X((r[0]+r[2])/2),mz=Z((r[1]+r[3])/2);
     if(g.measureText(t).width<=w&&fs<=h){g.fillText(t,mx,mz+1);}
