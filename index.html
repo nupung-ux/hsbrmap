@@ -138,7 +138,7 @@ button:disabled{opacity:.4;cursor:default}
     <h1><span><em>화성바른초</em> 3D 탐방</span></h1>
     <p>정문과 후문에서 교실, 방과후 교실, 돌봄교실까지 가는 길을 미리 걸어 보세요.</p>
     <div class="keys"><b>움직이는 법</b><br><b>컴퓨터</b> 방향키나 W A S D로 걷기, 마우스를 끌어 둘러보기, Shift로 빨리 걷기<br><b>휴대폰, 태블릿</b> 왼쪽 아래 노란 동그라미로 걷기, 화면을 밀어 둘러보기<br>길 안내 중 "자동 걷기"를 누르면 저절로 걸어요.</div>
-    <p class="hint">2027학년도 배치도(안) 기준, 실제 모습과 조금 다를 수 있어요. <span id="ver">버전 12.6-2</span></p>
+    <p class="hint">2027학년도 배치도(안) 기준, 실제 모습과 조금 다를 수 있어요. <span id="ver">버전 12.7-1</span></p>
     <div class="nav"><span></span><button type="button" class="primary" data-go="1">다음</button></div>
   </div>
   <div class="step" data-step="1" hidden>
@@ -1054,7 +1054,12 @@ function setView(v){viewMode=v;$('btnView').textContent='보기: '+(v?AV_NAMES[A
   if(avatar){avatar.dispose();avatar=null;}
   /* 플레이어 그룹은 등(-Z 쪽)이 카메라를 향하므로 모델을 반 바퀴 돌려 붙인다. 크기는 0.76배 */
   if(v>0&&window.SchoolAvatars){avatar=window.SchoolAvatars.createSchoolAvatar(THREE,AV_IDS[v-1]);avatar.root.rotation.y=Math.PI;avatar.root.scale.setScalar(0.76);hero.add(avatar.root);}
+  heroShadow(!!avatar);
   document.querySelectorAll('#viewPick button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===v)));}
+/* 캐릭터 발밑 둥근 그림자: 가운데가 진하고 가장자리로 흐려지는 원 */
+let heroSh=null;function heroShadow(on){if(!heroSh){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,4,64,64,62);gr.addColorStop(0,'rgba(0,0,0,0.5)');gr.addColorStop(0.55,'rgba(0,0,0,0.3)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);
+    heroSh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));heroSh.rotation.x=-Math.PI/2;heroSh.position.y=0.035;heroSh.scale.set(0.8,0.68,1);heroSh.renderOrder=2;hero.add(heroSh);}
+  heroSh.visible=on;}
 window.addEventListener('schoolavatars',()=>{if(viewMode>0&&!avatar)setView(viewMode);if(typeof pvShow==='function')pvShow();});
 function setAuto(v){autoWalk=v;hd=null;$('btnAutoT').textContent=v?'멈춤':'자동 걷기';}
 function floorCheck(){if(shaftAt(P.x,P.z)){const h=P.y/FH;let nf=P.f;if(h>P.f+0.52)nf=P.f+1;else if(h<P.f-0.52)nf=P.f-1;if(nf!==P.f)setFloor(nf);}}
