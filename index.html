@@ -173,7 +173,7 @@ body.landing #info,body.landing #right,body.landing #guide,body.landing #notice,
     <button type="button" class="primary" id="btnEnter" data-go="1">입장하기 <span aria-hidden="true">→</span></button>
     <div class="chips pc"><span><kbd>W A S D</kbd>이동</span><span><kbd>마우스 끌기</kbd>둘러보기</span><span><kbd>Shift</kbd>빨리 걷기</span></div>
     <div class="chips mo"><span><kbd>노란 동그라미</kbd>이동</span><span><kbd>화면 밀기</kbd>둘러보기</span></div>
-    <p class="hint">2027학년도 배치도(안) 기준, 실제 모습과 조금 다를 수 있어요. <span id="ver">버전 13.1-2</span></p>
+    <p class="hint">2027학년도 배치도(안) 기준, 실제 모습과 조금 다를 수 있어요. <span id="ver">버전 13.1-3</span></p>
   </div>
   <div class="step" data-step="1" hidden>
     <h2>함께 걸을 친구를 골라요</h2>
@@ -266,7 +266,11 @@ DATA.floors.forEach((F,f)=>F.rooms.forEach(o=>{const n=o.n;
   if(n==='무용실'||n==='다목적실'){o.two2=1;o.win=1;}
   /* 놀이체육실: 교실과 같은 앞문과 뒷문, 창 세 칸은 뒷문 쪽으로 쏠려 있다. 두 실의 앞문이 가운데서 만난다 */
   /* 한마음반은 앞문과 신발장만(뒷문 없음), 어울림반은 두 문 사이가 벽, 자료실과 동아리실은 일반 교실과 같은 모습 */
-  if(n==='한마음반')o.nb=1;if(n==='어울림반')o.wm=1;if(n==='2·3학년 자료실'||n==='동아리실1'||n==='동아리실2')o.two2=1;
+  /* 3~5층 서쪽 화장실: 가운데 벽의 두 문을 양쪽으로 벌려 그 사이에 식수대가 들어간다 */
+  if(f>=2&&o.acc){if(o.r[0]===18.5)o.dz=19.3;if(o.r[0]===20.75)o.dz=22.2;}
+  if(n==='한마음반')o.nb=1;if(n==='어울림반')o.wm=1;if(/자료실$/.test(n)||n==='동아리실1'||n==='동아리실2'||n==='종이·책걸상 보관실'||n==='융합교육실')o.two2=1;
+  /* 4층 융합교육실은 빈 교실이라 이름표와 지도 표시를 뺀다 */
+  if(n==='융합교육실'){o.anon=1;o.n='';}
   if(/^놀이체육실/.test(n)){o.two2=1;o.win=1;o.play=1;o.side=[1,0];if(n==='놀이체육실2')o.f2=1;}
   if(f===1&&(n==='인쇄실'||n==='개별학생지도실'))o.dt=16;
   if(f===0&&(n==='교장실'||n==='회의실'))o.dt=15;}));
@@ -660,7 +664,8 @@ function buildFloor(f){
       box(flatB,tx-0.02,y0+0.9,zw+0.42,tx+0.02,y0+1.0,zw+0.46,'#eceff1');box(flatB,tx-0.025,y0+0.82,zw+0.56,tx+0.025,y0+0.86,zw+0.565,'#3d6be0');}
     [x0+0.08,x1-0.14].forEach(x=>box(flatB,x,y0,zw+0.06,x+0.06,y0+0.06,zw+0.46,'#2b2d31'));};
   /* 전관 2~5층: 양치실 왼쪽, 여자화장실 옆 벽. 2층 후관: 화장실 앞 */
-  if(f>=1&&f<=4)fountain(61.0,66.5);if(f===1){fountain(50.1,14.5);box(flatB,49.25,y0+0.3,14.5,50.95,y0+2.35,14.525,'#ece3c2');box(flatB,50.08,y0+0.3,14.5,50.1,y0+2.35,14.53,'#d6cca8');box(flatB,49.36,y0+1.25,14.525,49.72,y0+1.5,14.53,'#2f4f9a');}
+  /* 식수대: 2층은 여학생 화장실 시작 쪽 벽, 3~5층은 서쪽(3학년, 5학년, 영어실 쪽) 남녀 화장실 사이 */
+  if(f===1)fountain(61.0,66.5);if(f>=2&&f<=4)fountain(20.75,66.5);if(f===1){fountain(50.1,14.5);box(flatB,49.25,y0+0.3,14.5,50.95,y0+2.35,14.525,'#ece3c2');box(flatB,50.08,y0+0.3,14.5,50.1,y0+2.35,14.53,'#d6cca8');box(flatB,49.36,y0+1.25,14.525,49.72,y0+1.5,14.53,'#2f4f9a');}
   if(f===1){const yc=y1-0.25,wu=DUV(0);
     /* 도서관 옆 의자 보관실: 이름표 없이 나무 두 짝 문 */
     plate(doorB,42.5,28.5,-1,0,1.0,y0,y0+2.25,0.03,wu);plate(doorB,42.5,29.5,-1,0,1.0,y0,y0+2.25,0.03,[wu[2],wu[1],wu[0],wu[3]]);
@@ -1444,7 +1449,7 @@ function init(){
   for(let f=0;f<NF;f++)buildFloor(f);
   buildShafts();buildLobby();
   buildSite();
-  grids.forEach((g,f)=>DATA.floors[f].rooms.forEach(o=>{if(o.openA){fillR(g,[o.openA[0],o.openA[1],o.openA[0]+0.5,o.openA[3]],1);fillR(g,[o.openA[2]-0.5,o.openA[1],o.openA[2],o.openA[3]],1);}}));for(let f=1;f<=4;f++)fillR(grids[f],[60,66.5,62,67],1);fillR(grids[1],[49.5,14.5,51,15],1);fillR(grids[1],[42,31.5,42.5,32],1);fillR(grids[0],[37.5,25.6,38,28.6],1);fillR(grids[0],[43.5,19.75,44.5,20.75],1);fillR(grids[0],[51,19,56.5,19.5],1);fillR(grids[0],[41.25,57,42.25,58],1);fillR(grids[0],[41.25,64.75,42.25,65.75],1);fillR(grids[0],[38,59,39.5,61.25],1);fillR(grids[1],[43.75,64.25,44.75,65.25],1);
+  grids.forEach((g,f)=>DATA.floors[f].rooms.forEach(o=>{if(o.openA){fillR(g,[o.openA[0],o.openA[1],o.openA[0]+0.5,o.openA[3]],1);fillR(g,[o.openA[2]-0.5,o.openA[1],o.openA[2],o.openA[3]],1);}}));fillR(grids[1],[60,66.5,62,67],1);for(let f=2;f<=4;f++)fillR(grids[f],[20,66.5,22,67],1);fillR(grids[1],[49.5,14.5,51,15],1);fillR(grids[1],[42,31.5,42.5,32],1);fillR(grids[0],[37.5,25.6,38,28.6],1);fillR(grids[0],[43.5,19.75,44.5,20.75],1);fillR(grids[0],[51,19,56.5,19.5],1);fillR(grids[0],[41.25,57,42.25,58],1);fillR(grids[0],[41.25,64.75,42.25,65.75],1);fillR(grids[0],[38,59,39.5,61.25],1);fillR(grids[1],[43.75,64.25,44.75,65.25],1);
   Object.keys(FB).forEach(k=>always.add(FB[k].mesh(MAT[k])));Object.keys(FBP).forEach(k=>always.add(FBP[k].mesh(L({map:TEX[k+'P']}))));
   always.add(flatB.mesh(MAT.flat),floorB.mesh(MAT.floor),ceilB.mesh(MAT.ceil),paveB.mesh(MAT.pave),fenceB.mesh(MAT.fence));
   always.add(swallB.mesh(MAT.wall),swinB.mesh(MAT.winIn),gdB.mesh(MAT.gdoor),stoneB.mesh(MAT.stone),netB.mesh(MAT.net),numB.mesh(MAT.num),sdoorB.mesh(MAT.door),libB.mesh(MAT.lib));
