@@ -173,7 +173,7 @@ body.landing #info,body.landing #right,body.landing #guide,body.landing #notice,
     <button type="button" class="primary" id="btnEnter" data-go="1">입장하기 <span aria-hidden="true">→</span></button>
     <div class="chips pc"><span><kbd>W A S D</kbd>이동</span><span><kbd>마우스 끌기</kbd>둘러보기</span><span><kbd>Shift</kbd>빨리 걷기</span></div>
     <div class="chips mo"><span><kbd>노란 동그라미</kbd>이동</span><span><kbd>화면 밀기</kbd>둘러보기</span></div>
-    <p class="hint">2027학년도 배치도(안) 기준, 실제 모습과 조금 다를 수 있어요. <span id="ver">버전 12.8-4</span></p>
+    <p class="hint">2027학년도 배치도(안) 기준, 실제 모습과 조금 다를 수 있어요. <span id="ver">버전 12.9-1</span></p>
   </div>
   <div class="step" data-step="1" hidden>
     <h2>함께 걸을 친구를 골라요</h2>
@@ -257,6 +257,8 @@ DATA.floors.forEach((F,f)=>F.rooms.forEach(o=>{const n=o.n;
   if(/직원 휴게실/.test(n)){o.anon=1;o.n='';o.k='room';}
   if(f===1&&n==='교무실'){o.two2=1;o.f2=1;o.win=1;}
   if(/^과학실/.test(n)){o.two2=1;o.win=1;if(/과학실1/.test(n))o.f2=1;}
+  /* 무용실과 다목적실: 교실처럼 앞문과 뒷문, 가운데는 신발장 없이 창문 */
+  if(n==='무용실'||n==='다목적실'){o.two2=1;o.win=1;}
   if(f===1&&(n==='인쇄실'||n==='개별학생지도실'))o.dt=16;
   if(f===0&&(n==='교장실'||n==='회의실'))o.dt=15;}));
 /* ===== 바깥 지형 ===== */
