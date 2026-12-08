@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>화성바른초 3D 학교 탐방</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 /* 배치: 화면 가득 3D, 그 위에 네 모서리 조작판. 학교 외벽의 노랑, 벽돌, 울타리 초록을 그대로 씀 */
 :root{--ink:#1f2a37;--paper:#fffdf6;--yellow:#f2c230;--brick:#a8553e;--leaf:#2f8f4a;--navy:#1c2f5a;--line:rgba(31,42,55,.18);
@@ -101,9 +101,38 @@ button:disabled{opacity:.4;cursor:default}
   #guide{top:132px;left:8px;right:8px;transform:none;max-width:none;font-size:13px;padding:5px 8px}
   .starts button{padding:8px 12px}.starts b{font-size:18px}.starts span{font-size:13px}
 }
+
+/* 메인 화면: 3D 학교를 배경으로 왼쪽 아래에 제목과 입장 버튼 */
+#view{transition:opacity .45s}
+body.landing{background:#0d162c}
+body.landing #info,body.landing #right,body.landing #guide,body.landing #notice,body.landing #joy,body.landing #bottom,body.landing #toast{visibility:hidden}
+#start.land{padding:0;align-items:stretch;justify-content:flex-start;background:linear-gradient(90deg,rgba(11,19,40,.9) 0%,rgba(11,19,40,.62) 34%,rgba(11,19,40,.12) 62%,rgba(11,19,40,0) 80%),linear-gradient(0deg,rgba(11,19,40,.55) 0%,rgba(11,19,40,0) 34%)}
+#start.land .sheet{background:none;border:0;box-shadow:none;border-radius:0;width:100%;height:100%;padding:0;color:#fff;overflow:hidden}
+#start.land .step{position:relative;height:100%;box-sizing:border-box;justify-content:flex-end;align-items:flex-start;gap:14px;padding:clamp(20px,3.4vw,44px);font-family:"Noto Sans KR",var(--body)}
+#landTop{position:absolute;top:clamp(18px,3vw,36px);left:clamp(20px,3.4vw,44px);display:flex;flex-direction:column;gap:2px;padding-left:14px;border-left:4px solid var(--yellow)}
+#landTop b{font-weight:900;font-size:clamp(18px,2vw,26px);letter-spacing:-.01em}#landTop span{font-weight:700;font-size:clamp(13px,1.2vw,16px);color:#d5dcec}
+#landNow{position:absolute;top:clamp(18px,3vw,36px);right:clamp(20px,3.4vw,44px);display:flex;align-items:center;gap:7px;background:rgba(11,19,40,.72);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:7px 14px;font-size:13px;color:#cdd5e6}
+#landNow i{width:6px;height:6px;border-radius:50%;background:var(--yellow)}#landNow b{color:#fff;font-weight:700}
+#start.land .eyebrow{color:var(--yellow);font-weight:700;font-size:clamp(14px,1.3vw,18px);letter-spacing:.02em}
+#start.land h1{font-family:"Noto Sans KR",var(--body);font-weight:900;font-size:clamp(40px,6.2vw,84px);line-height:1.08;letter-spacing:-.02em;text-shadow:0 2px 18px rgba(0,0,0,.35)}
+#start.land h1 em{background:none;padding:0;border-radius:0;color:var(--yellow)}
+#start.land .lead{text-shadow:0 1px 8px rgba(0,0,0,.5);font-weight:500;font-size:clamp(15px,1.35vw,19px);line-height:1.6;color:#eef1f8}
+#btnEnter{border:0;border-radius:14px;box-shadow:none;font-family:"Noto Sans KR",var(--body);font-weight:900;font-size:19px;padding:15px 28px;min-height:56px;margin-top:6px;color:#1f2a37;display:inline-flex;align-items:center;gap:10px;cursor:pointer;transition:transform .15s}
+#btnEnter:hover{transform:translateY(-2px)}#btnEnter:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#start.land .chips{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:10px;padding-top:16px;border-top:1px solid rgba(255,255,255,.22);width:min(100%,620px);font-size:13px;font-weight:700;color:#e3e8f3}
+.chips span{display:inline-flex;align-items:center;gap:8px}.chips kbd{font:inherit;font-weight:900;font-size:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);border-radius:6px;padding:3px 8px;letter-spacing:.06em}
+.chips.mo{display:none!important}
+@media (hover:none),(pointer:coarse){#start.land .chips.pc{display:none}#start.land .chips.mo{display:flex!important}}
+#start.land .hint{color:#b9c2d6;font-size:12px}
+@media (max-width:640px){
+  #start.land{background:linear-gradient(180deg,rgba(11,19,40,.6) 0%,rgba(11,19,40,.05) 26%,rgba(11,19,40,.35) 46%,rgba(11,19,40,.93) 78%)}
+  #landNow{top:auto;right:auto;position:static;order:-1;font-size:12px;padding:5px 12px}
+  #start.land .lead br{display:none}#btnEnter{width:100%;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){#view{transition:none}}
 </style>
 </head>
-<body>
+<body class="landing">
 <canvas id="view" aria-label="3D 학교 화면"></canvas>
 <div id="info">
   <div id="where"><small>지금 있는 곳</small><b><span id="floorNow">1층</span><span id="place">정문</span></b></div>
@@ -133,13 +162,17 @@ button:disabled{opacity:.4;cursor:default}
   <div id="photoNav"><button type="button" id="photoPrev">◀ 이전</button><span id="photoCount"></span><button type="button" id="photoNext">다음 ▶</button></div><p class="hint" id="photoHint"></p></div></div>
 <div id="mapPanel" class="panel" hidden><div class="sheet"><header><h2>전체 지도</h2><button type="button" data-close>닫기</button></header>
   <div id="mapTabs"></div><div id="bigWrap"><canvas id="big"></canvas></div><p class="hint">교실을 누르면 그곳까지 길을 안내해요. 남색 화살표가 지금 내 위치예요.</p></div></div>
-<div id="start" class="panel"><div class="sheet">
+<div id="start" class="panel land"><div class="sheet">
   <div class="step" data-step="0">
-    <h1><span><em>화성바른초</em> 3D 탐방</span></h1>
-    <p>정문과 후문에서 교실, 방과후 교실, 돌봄교실까지 가는 길을 미리 걸어 보세요.</p>
-    <div class="keys"><b>움직이는 법</b><br><b>컴퓨터</b> 방향키나 W A S D로 걷기, 마우스를 끌어 둘러보기, Shift로 빨리 걷기<br><b>휴대폰, 태블릿</b> 왼쪽 아래 노란 동그라미로 걷기, 화면을 밀어 둘러보기<br>길 안내 중 "자동 걷기"를 누르면 저절로 걸어요.</div>
-    <p class="hint">2027학년도 배치도(안) 기준, 실제 모습과 조금 다를 수 있어요. <span id="ver">버전 12.7-1</span></p>
-    <div class="nav"><span></span><button type="button" class="primary" data-go="1">다음</button></div>
+    <div id="landTop"><b>화성바른초등학교</b><span>3D 학교 탐방</span></div>
+    <div id="landNow"><i></i>지금 보이는 곳 <b id="landPlace">정문</b></div>
+    <p class="eyebrow">Play. Learn. Dream.</p>
+    <h1>화성바른초<br><em>3D 탐방</em></h1>
+    <p class="lead">정문과 후문에서 교실, 방과후 교실, 돌봄교실까지 <br>가는 길을 미리 걸어 보세요.</p>
+    <button type="button" class="primary" id="btnEnter" data-go="1">입장하기 <span aria-hidden="true">→</span></button>
+    <div class="chips pc"><span><kbd>W A S D</kbd>이동</span><span><kbd>마우스 끌기</kbd>둘러보기</span><span><kbd>Shift</kbd>빨리 걷기</span></div>
+    <div class="chips mo"><span><kbd>노란 동그라미</kbd>이동</span><span><kbd>화면 밀기</kbd>둘러보기</span></div>
+    <p class="hint">2027학년도 배치도(안) 기준, 실제 모습과 조금 다를 수 있어요. <span id="ver">버전 12.8-1</span></p>
   </div>
   <div class="step" data-step="1" hidden>
     <h2>함께 걸을 친구를 골라요</h2>
@@ -1183,7 +1216,7 @@ for(let f=0;f<NF;f++){const b=document.createElement('button');b.type='button';b
 $('btnUp').onclick=()=>changeFloor(P.f+1);$('btnDown').onclick=()=>changeFloor(P.f-1);
 $('btnOut').onclick=()=>{document.body.classList.remove('mopen');$('btnMenu').textContent='메뉴';fade(()=>{teleport(63,54.7,0,Math.PI/2);toast('건물 밖 주출입구 앞이에요');});};
 /* 처음 화면: 소개 → 캐릭터 고르기 → 탐방 고르기 */
-function startStep(n){document.querySelectorAll('#start .step').forEach(s=>s.hidden=+s.dataset.step!==n);if(n===1)pvShow();}
+function startStep(n){document.querySelectorAll('#start .step').forEach(s=>s.hidden=+s.dataset.step!==n);$('start').classList.toggle('land',n===0);if(n===1)pvShow();}
 document.querySelectorAll('#start [data-go]').forEach(b=>b.onclick=()=>startStep(+b.dataset.go));
 /* 고른 캐릭터를 작은 화면에 천천히 돌려서 보여 준다 */
 const pv={r:null,sc:null,cam:null,av:null,id:-1,t:0};
@@ -1194,7 +1227,7 @@ function pvShow(){const v=viewMode;$('avName').textContent=v?AV_NAMES[AV_IDS[v-1
     const loop=now=>{requestAnimationFrame(loop);if($('start').hidden||$('avCv').hidden||!pv.av)return;const dt=Math.min(0.1,(now-pv.t)/1000||0);pv.t=now;pv.av.root.rotation.y+=dt*0.9;pv.av.update(dt,true);pv.r.render(pv.sc,pv.cam);};requestAnimationFrame(loop);}
   if(pv.id!==v){if(pv.av)pv.av.dispose();pv.av=window.SchoolAvatars.createSchoolAvatar(THREE,AV_IDS[v-1]);pv.av.root.rotation.y=0.4;pv.sc.add(pv.av.root);pv.id=v;}}
 const STARTS={gate:[88.5,-32.3,0,Math.PI],back:[124,48,0,Math.PI/2],yard:[40.25,88,0,0]};
-document.querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>{const s=STARTS[b.dataset.start];teleport(s[0],s[1],s[2],s[3]);$('start').hidden=true;started=true;
+document.querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>{const s=STARTS[b.dataset.start];teleport(s[0],s[1],s[2],s[3]);$('start').hidden=true;view.style.opacity=1;started=true;
   if(b.dataset.dest){const o=roomsFlat.find(o=>o.n===b.dataset.dest);if(o)setDest(o,true);}});
 
 const keys={};
@@ -1221,6 +1254,23 @@ function placeName(){if(shaftAt(P.x,P.z))return'계단';const v=cell(P.f,P.x,P.z
 const tmpM=new THREE.Matrix4(),tmpQ=new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI/2,0,0)),one=new THREE.Vector3(1,1,1);
 let last=performance.now(),slow=0,tick=0;
 function resize(){const w=view.clientWidth,h=view.clientHeight;if(view.width!==Math.floor(w*renderer.getPixelRatio())||view.height!==Math.floor(h*renderer.getPixelRatio())){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}}
+/* 메인 화면 배경: 학교 곳곳을 천천히 지나가며 보여 준다. a에서 b로 움직이며 la에서 lb를 바라본다 */
+const TOUR=[
+  {n:'정문',f:0,a:[90.5,3.4,-37],b:[88.5,2.3,-27],la:[86,4,-5],lb:[86,3.5,0]},
+  {n:'정문에서 들어오는 길',f:0,a:[88.6,2.5,-19],b:[88.4,2.2,-6],la:[87.5,2.4,14],lb:[88,2.2,24]},
+  {n:'안뜰',f:0,a:[99,6.5,52],b:[93,5.6,47.5],la:[72,2.5,41],lb:[70,2.5,40]},
+  {n:'주출입구',f:0,a:[74,2.6,57.5],b:[66,1.9,55.2],la:[57,1.9,53.8],lb:[56,1.8,53.6]},
+  {n:'2층 1학년 교실',f:1,a:[45.5,FH+1.45,67.9],b:[54,FH+1.45,67.9],la:[76,FH+1.3,69.2],lb:[78,FH+1.3,69.2]},
+  {n:'운동장',f:0,a:[62,9,126],b:[44,8,123],la:[36,4,80],lb:[28,4,80]},
+  {n:'놀이 공간과 텃밭',f:0,a:[92,4.5,112],b:[86,3.6,106],la:[77,1,98],lb:[76,1,100]},
+  {n:'후문',f:0,a:[133,1.5,58],b:[127,0.6,52.5],la:[112,0.5,47.5],lb:[110,0.8,47.5]}];
+let tourI=0,tourT=0;const TOUR_D=9,tv1=new THREE.Vector3();
+function tourStep(dt){tourT+=dt;if(tourT>=TOUR_D){tourT=0;tourI=(tourI+1)%TOUR.length;}
+  const S=TOUR[tourI],k=tourT/TOUR_D,L=(a,b,i)=>a[i]+(b[i]-a[i])*k;
+  if(P.f!==S.f||P.y!==S.f*FH){P.f=S.f;P.y=S.f*FH;updVis();}
+  if($('landPlace').textContent!==S.n)$('landPlace').textContent=S.n;
+  view.style.opacity=(tourT<0.12||tourT>TOUR_D-0.5)?0:1;
+  camera.position.set(L(S.a,S.b,0),L(S.a,S.b,1),L(S.a,S.b,2));tv1.set(L(S.la,S.lb,0),L(S.la,S.lb,1),L(S.la,S.lb,2));camera.lookAt(tv1);}
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(0.05,(now-last)/1000);last=now;resize();
   moving=false;
   const modal=!$('start').hidden||!$('findPanel').hidden||!$('mapPanel').hidden;
@@ -1235,7 +1285,9 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(0.05,(now-las
       if(shaftAt(P.x,P.z)){const h=P.y/FH;let nf=P.f;if(h>P.f+0.52)nf=P.f+1;else if(h<P.f-0.52)nf=P.f-1;if(nf!==P.f){setFloor(nf);toast((nf+1)+'층으로 가는 계단이에요');}}}}
   updVis();
   autoDoors.forEach(d=>{const near=d.m!==2&&P.f===0&&Math.abs(P.x-d.c)<3.2&&P.z>d.t0-0.5&&P.z<d.t1+2;d.s+=((near?1:0)-d.s)*Math.min(1,dt*5);d.a.position.z=d.t0+d.w/2-(d.m?0:d.s)*(d.w-0.1);d.b.position.z=d.t1-d.w/2+(d.m===2?0:d.s)*(d.w-0.1);});
-  if(viewMode>0){const s=Math.sin(P.yaw),c=Math.cos(P.yaw);let d=0.3;
+  const stOn=!$('start').hidden;document.body.classList.toggle('landing',stOn);
+  if(stOn){hero.visible=false;tourStep(dt);}
+  else if(viewMode>0){const s=Math.sin(P.yaw),c=Math.cos(P.yaw);let d=0.3;
     for(let t=0.3;t<=3.31;t+=0.25){if(!isWalk(cell(P.f,P.x+s*(t+0.25),P.z+c*(t+0.25))))break;d=t;}
     camD+=(d-camD)*Math.min(1,dt*8);
     const cy=Math.max(P.y+0.7,Math.min(P.y+2.7,P.y+1.75-P.pitch*camD*0.7));
@@ -1272,7 +1324,7 @@ function init(){
 }
 const fontsReady=(document.fonts&&document.fonts.load)?Promise.all([document.fonts.load('700 40px "Jua"','가'),document.fonts.load('700 40px "Gowun Dodum"','가')]).catch(()=>{}):Promise.resolve();
 Promise.race([fontsReady,new Promise(r=>setTimeout(r,2500))]).then(init);
-window.__t={cam:camera,setAuto,setView,P,teleport,setDest,roomsFlat,changeFloor,tryMove,SHAFTS,setFloor};
+window.__t={tourGo:(i,t)=>{tourI=i;tourT=t;},cam:camera,setAuto,setView,P,teleport,setDest,roomsFlat,changeFloor,tryMove,SHAFTS,setFloor};
 
 </script>
 <script type="module">import {createSchoolAvatar,avatarNames} from "./school-avatars.js";window.SchoolAvatars={createSchoolAvatar,avatarNames};window.dispatchEvent(new Event("schoolavatars"));</script>
