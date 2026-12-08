@@ -173,7 +173,7 @@ body.landing #info,body.landing #right,body.landing #guide,body.landing #notice,
     <button type="button" class="primary" id="btnEnter" data-go="1">입장하기 <span aria-hidden="true">→</span></button>
     <div class="chips pc"><span><kbd>W A S D</kbd>이동</span><span><kbd>마우스 끌기</kbd>둘러보기</span><span><kbd>Shift</kbd>빨리 걷기</span></div>
     <div class="chips mo"><span><kbd>노란 동그라미</kbd>이동</span><span><kbd>화면 밀기</kbd>둘러보기</span></div>
-    <p class="hint">2027학년도 배치도(안) 기준, 실제 모습과 조금 다를 수 있어요. <span id="ver">버전 13.1-1</span></p>
+    <p class="hint">2027학년도 배치도(안) 기준, 실제 모습과 조금 다를 수 있어요. <span id="ver">버전 13.1-2</span></p>
   </div>
   <div class="step" data-step="1" hidden>
     <h2>함께 걸을 친구를 골라요</h2>
@@ -265,6 +265,8 @@ DATA.floors.forEach((F,f)=>F.rooms.forEach(o=>{const n=o.n;
   /* 무용실과 다목적실: 교실처럼 앞문과 뒷문, 가운데는 신발장 없이 창문 */
   if(n==='무용실'||n==='다목적실'){o.two2=1;o.win=1;}
   /* 놀이체육실: 교실과 같은 앞문과 뒷문, 창 세 칸은 뒷문 쪽으로 쏠려 있다. 두 실의 앞문이 가운데서 만난다 */
+  /* 한마음반은 앞문과 신발장만(뒷문 없음), 어울림반은 두 문 사이가 벽, 자료실과 동아리실은 일반 교실과 같은 모습 */
+  if(n==='한마음반')o.nb=1;if(n==='어울림반')o.wm=1;if(n==='2·3학년 자료실'||n==='동아리실1'||n==='동아리실2')o.two2=1;
   if(/^놀이체육실/.test(n)){o.two2=1;o.win=1;o.play=1;o.side=[1,0];if(n==='놀이체육실2')o.f2=1;}
   if(f===1&&(n==='인쇄실'||n==='개별학생지도실'))o.dt=16;
   if(f===0&&(n==='교장실'||n==='회의실'))o.dt=15;}));
@@ -601,19 +603,22 @@ function buildFloor(f){
     if(two&&dt===0&&!o.d2&&(!o.win||o.play)){const fi=o.f2?1:0,sgn=best.horiz?n[1]:-n[0];let wf=3.0,wb=1.8,fc,bc;
       if(o.play){wf=2.4;wb=1.6;fc=fi===0?along0+0.3+wf/2:along1-0.3-wf/2;bc=fi===0?along1-0.3-wb/2:along0+0.3+wb/2;const d=fi===0?-1:1,e=bc+d*wb/2;midS={ww:0.8,wins:[0,1,2].map(i=>e+d*(0.4+i*0.8))};}
       else{let wm=2.4;const sc=Math.min(1,(best.len-0.4)/(wf+wm+wb));wf*=sc;wm*=sc;wb*=sc;const st=mid-(wf+wm+wb)/2;
-        if(fi===0){fc=st+wf/2;bc=st+wf+wm+wb/2;midS={c:st+wf+wm/2,w:wm};}else{bc=st+wb/2;fc=st+wb+wm+wf/2;midS={c:st+wb+wm/2,w:wm};}}
-      pts=fi===0?[fc,bc]:[bc,fc];dws=fi===0?[wf,wb]:[wb,wf];mirs=pts.map(t=>((t<mid?-1:1)!==sgn));}
+        if(fi===0){fc=st+wf/2;bc=st+wf+wm+wb/2;midS={c:st+wf+wm/2,w:wm};}else{bc=st+wb/2;fc=st+wb+wm+wf/2;midS={c:st+wb+wm/2,w:wm};}
+        if(o.wm)midS={none:1};}
+      pts=fi===0?[fc,bc]:[bc,fc];dws=fi===0?[wf,wb]:[wb,wf];mirs=pts.map(t=>((t<mid?-1:1)!==sgn));
+      if(o.nb){const k=fi===0?0:1,s2=(fi===0?1:-1)*(dws[1-k]/2);pts=[pts[k]+s2];dws=[dws[k]];mirs=[mirs[k]];midS={c:midS.c+s2,w:midS.w};}}
     const at=t=>best.horiz?[t,fixedW]:[fixedW,t];
     pts.forEach((t,ix)=>{const q=at(t),px=q[0],pz=q[1];
       const g2=gym&&ix===1,t2=(o.d2&&ix===1)?o.d2:0,dwi=dws?dws[ix]:dw,uvi=(mirs&&mirs[ix])?[duv[2],duv[1],duv[0],duv[3]]:duv;
       if(o.n==='방송실'){const m=new THREE.Mesh(new THREE.PlaneGeometry(1.2,2.45),new THREE.MeshBasicMaterial({map:TEX.bcast}));m.position.set(px+n[0]*0.035,y0+1.225,pz+n[1]*0.035);m.rotation.y=Math.atan2(n[0],n[1]);xm.push(m);}
       else if(!o.cust&&!o.nod)plate(doorB,px,pz,n[0],n[1],t2?DSIZE[t2][0]:dwi,y0,y0+(t2?DSIZE[t2][1]:dh),0.03,g2?[9/16,0,10/16,1]:(t2?[t2/16,0,(t2+1)/16,1]:uvi));
-      const ns=g2||(two&&ix===(o.f2?0:1))||o.n==='부속실'||(caf&&ix>0)||o.cust||o.anon;const sw=ns?0:Math.min(1.33,best.len),sh=sw*0.375;
+      const ns=g2||(two&&!o.nb&&ix===(o.f2?0:1))||o.n==='부속실'||(caf&&ix>0)||o.cust||o.anon;const sw=ns?0:Math.min(1.33,best.len),sh=sw*0.375;
       plate(signB,px,pz,n[0],n[1],sw,y0+2.78,y0+2.78+sh,0.04,uv);
       if(best.len>=2.2&&!ns){const dx=n[1],dz=-n[0],sdd=(mirs&&mirs[ix])?-1:1,hwd=(o.n==='방송실'?1.2:(dws?dws[ix]:dw))/2,bx=px+sdd*dx*(hwd+0.22)+n[0]*0.52,bz=pz+sdd*dz*(hwd+0.22)+n[1]*0.52;
         plate(signB,bx,bz,dx,dz,1.0,y0+2.3,y0+2.675,0.01,uv);plate(signB,bx,bz,-dx,-dz,1.0,y0+2.3,y0+2.675,0.01,uv);}
-      const d={x:px+n[0]*0.75,z:pz+n[1]*0.75,nx:n[0],nz:n[1],room:o};if(o.n!=='부속실')doors.push(d);if(ix===(o.f2?1:0))o.door=d;});
+      const d={x:px+n[0]*0.75,z:pz+n[1]*0.75,nx:n[0],nz:n[1],room:o};if(o.n!=='부속실')doors.push(d);if(o.nb||ix===(o.f2?1:0))o.door=d;});
     if(midS&&midS.wins)midS.wins.forEach(c=>{const q=at(c);plate(doorB,q[0],q[1],n[0],n[1],midS.ww-0.03,y0+1.2,y0+2.7,0.03,[8/16,0.57,9/16,1]);});
+    else if(midS&&midS.none){}
     else if(midS){const q=at(midS.c);plate(doorB,q[0],q[1],n[0],n[1],midS.w,y0,y0+2.7,0.03,[8/16,0,9/16,1]);}
     else if(two&&o.win){const tot=best.len-2.6-dw-0.5,k=Math.max(1,Math.ceil(tot/2.4)),w1=tot/k,c0=(along0+along1)/2-tot/2;for(let i=0;i<k;i++){const q=at(c0+w1*(i+0.5));plate(doorB,q[0],q[1],n[0],n[1],w1-0.06,y0+1.25,y0+2.7,0.03,[8/16,0.57,9/16,1]);}}
     else if(two&&!o.d2){const mw=Math.min(2.4,best.len-2.6-dw-0.3);if(mw>1.2){const q=at((along0+along1)/2);plate(doorB,q[0],q[1],n[0],n[1],mw,y0,y0+2.7,0.03,[8/16,0,9/16,1]);}}
