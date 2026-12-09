@@ -274,8 +274,8 @@
     plane(1.5, 1.33, 0.03, 1.5, 0.95, Math.PI / 2, bas('#ffffff', { map: nt }));
     plane(0.9, 1.0, 0.03, 1.55, 6.75, Math.PI / 2, lam('#a8dcc0'));
     /* 이동식 TV와 교사 책상(창 쪽 앞) */
-    const tvT = tex(256, 144, (c, w, h) => { const gr = c.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#22344f'); gr.addColorStop(1, '#3d6a92'); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(255,255,255,0.9)'; c.font = '700 22px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('화성바른초등학교', w / 2, h / 2); });
-    const tv = new THREE.Group(); tv.position.set(0.75, 0, 6.35); tv.rotation.y = Math.PI / 2 - 0.45; g.add(tv);
+    const tvT = tex(512, 288, (c, w, h) => { const gr = c.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#22344f'); gr.addColorStop(1, '#3d6a92'); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(255,255,255,0.95)'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 54px sans-serif'; c.fillText('화성바른초등학교에', w / 2, h / 2 - 40); c.fillStyle = '#ffe28a'; c.font = '700 50px sans-serif'; c.fillText('오신 걸 환영합니다', w / 2, h / 2 + 40); });
+    const tv = new THREE.Group(); tv.position.set(0.75, 0, 6.35); tv.rotation.y = Math.PI / 2 + 0.45; g.add(tv);
     const tb = (x0, y0, z0, x1, y1, z1, c, mat) => { const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), mat || lam(c)); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); tv.add(m); };
     tb(-0.85, 1.35, -0.03, 0.85, 2.32, 0.03, '#15171a'); const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.62, 0.9), bas('#ffffff', { map: tvT })); scr.position.set(0, 1.835, 0.032); tv.add(scr);
     tb(-0.04, 0.08, -0.06, 0.04, 1.4, -0.02, '#8d9296'); tb(-0.5, 0.02, -0.3, 0.5, 0.08, 0.3, '#3a3d42'); blocks.push([0.2, 5.75, 1.3, 6.95]);
@@ -290,7 +290,7 @@
       mbox(x - 0.22, 0.655, z - 0.31, x + 0.22, 0.675, z + 0.31, DK); mbox(x - 0.205, 0.675, z - 0.295, x + 0.205, 0.685, z + 0.295, GT);
       mbox(x - 0.19, 0.56, z - 0.27, x + 0.19, 0.655, z + 0.27, '#4a4d52');
       [z - 0.29, z + 0.26].forEach(zz => { mbox(x - 0.02, 0.03, zz, x + 0.02, 0.6, zz + 0.03, LG); mbox(x - 0.22, 0, zz, x + 0.22, 0.035, zz + 0.03, LG); });
-      const cx = x + 0.48; mbox(cx - 0.18, 0.37, z - 0.19, cx + 0.18, 0.4, z + 0.19, GS); mbox(cx + 0.16, 0.5, z - 0.18, cx + 0.19, 0.78, z + 0.18, GS);
+      const cx = x + 0.24; mbox(cx - 0.18, 0.37, z - 0.19, cx + 0.18, 0.4, z + 0.19, GS); mbox(cx + 0.16, 0.5, z - 0.18, cx + 0.19, 0.78, z + 0.18, GS);
       [z - 0.18, z + 0.155].forEach(zz => { mbox(cx - 0.16, 0, zz, cx - 0.135, 0.37, zz + 0.025, LG); mbox(cx + 0.14, 0, zz, cx + 0.165, 0.55, zz + 0.025, LG); });
       blocks.push([x - 0.22, z - 0.31, cx + 0.19, z + 0.31]);
     }));
@@ -310,7 +310,7 @@
       const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#bfe0f1'); gr.addColorStop(0.62, '#e4f1f4'); gr.addColorStop(1, '#c9d8c2'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
       let sd = 21 + cols; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647; for (let x = 0; x < w; x += 26) { const bh = 40 + R() * 70; c.fillStyle = 'rgba(190,200,208,0.75)'; c.fillRect(x, 170 - bh, 20, bh); }
       c.fillStyle = '#a7adb1'; c.fillRect(0, 0, w, 8); c.fillRect(0, h - 8, w, 8); c.fillRect(0, 96, w, 10); for (let i = 0; i <= cols; i++) c.fillRect(Math.min(w - 8, i * 128 - (i ? 4 : 0)), 0, 8, h);
-      if (blind) { c.fillStyle = '#f1ecdc'; c.fillRect(0, 0, w * 0.62, 140); c.fillStyle = '#d9d2bd'; c.fillRect(0, 136, w * 0.62, 5); }
+      if (0) { c.fillStyle = '#f1ecdc'; c.fillRect(0, 0, w * 0.62, 140); c.fillStyle = '#d9d2bd'; c.fillRect(0, 136, w * 0.62, 5); }
     });
     const win = (x0, x1, t) => { plane(x1 - x0, 1.4, (x0 + x1) / 2, 1.65, D - 0.03, Math.PI, bas('#ffffff', { map: t })); mbox(x0 - 0.05, 0.9, D - 0.12, x1 + 0.05, 0.95, D, '#cfcdc6'); [1.14, 1.36].forEach(y => mbox(x0, y, D - 0.1, x1, y + 0.03, D - 0.07, '#d9dde0')); };
     win(5.0, 8.2, wt(4, false)); win(1.3, 3.9, wt(3, true));
