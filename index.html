@@ -173,7 +173,7 @@ body.landing #info,body.landing #right,body.landing #guide,body.landing #notice,
     <button type="button" class="primary" id="btnEnter" data-go="1">입장하기 <span aria-hidden="true">→</span></button>
     <div class="chips pc"><span><kbd>W A S D</kbd>이동</span><span><kbd>마우스 끌기</kbd>둘러보기</span><span><kbd>Shift</kbd>빨리 걷기</span></div>
     <div class="chips mo"><span><kbd>노란 동그라미</kbd>이동</span><span><kbd>화면 밀기</kbd>둘러보기</span></div>
-    <p class="hint">2027학년도 배치도(안) 기준, 실제 모습과 조금 다를 수 있어요. <span id="ver">버전 13.1-4</span></p>
+    <p class="hint">2027학년도 배치도(안) 기준, 실제 모습과 조금 다를 수 있어요. <span id="ver">버전 13.1-5</span></p>
   </div>
   <div class="step" data-step="1" hidden>
     <h2>함께 걸을 친구를 골라요</h2>
@@ -256,7 +256,7 @@ DATA.floors.forEach((F,f)=>{
   DATA.floors[2].rooms.forEach(o=>{if(o.n==='음악실'){o.d2=13;o.f2=1;}if(o.n==='별다방')o.d2=11;});}
 /* 문 모양이 다른 방, 문 없이 트인 양치실, 이름을 빼는 직원 휴게실 */
 DATA.floors.forEach((F,f)=>F.rooms.forEach(o=>{const n=o.n;
-  if(f===1&&n==='체육관')o.gz=[22,18];
+  if(f===1&&n==='체육관')o.gz=[21.5,18.5];
   if(n==='양치실'){o.openA=[o.r[0],o.r[3]-3,o.r[2],o.r[3]];o.nod=1;}
   if(n==='바른숲도서관')o.dz=36.25;
   if(/직원 휴게실/.test(n)){o.anon=1;o.n='';o.k='room';}
