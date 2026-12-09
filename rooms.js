@@ -856,7 +856,17 @@
     const cm = new THREE.Mesh(new THREE.CircleGeometry(0.17, 24), bas('#ffffff', { map: ck })); cm.rotation.y = -Math.PI / 2; cm.position.set(W - 0.31, 2.1, 3.3); g.add(cm);
     mbox(W - 0.32, 1.35, 3.1, W - 0.305, 1.65, 3.5, '#dfeaf2');
     [[3.75, 0], [4.35, 0]].forEach(q => { mbox(W - 0.45, 0, q[0], W - 0.42, 1.35, q[0] + 0.03, '#f4f4ef'); mbox(W - 0.08, 0, q[0], W - 0.05, 1.35, q[0] + 0.03, '#f4f4ef'); }); [0.42, 0.85, 1.33].forEach(y => mbox(W - 0.45, y, 3.75, W - 0.05, y + 0.025, 4.38, '#d9b684')); mbox(W - 0.45, 0.04, 3.77, W - 0.06, 0.42, 4.36, '#cfa873');
-    [0.47, 0.9, 1.36].forEach(y => mbox(W - 0.42, y, 3.82, W - 0.1, y + 0.1, 4.3, '#f4f4f0')); mbox(W - 0.36, 1.46, 3.9, W - 0.16, 1.52, 4.2, '#e6c21c'); blk(W - 0.5, 3.7, W, 4.42);
+    [0.47, 0.9, 1.36].forEach(y => mbox(W - 0.42, y, 3.82, W - 0.1, y + 0.1, 4.3, '#f4f4f0')); blk(W - 0.5, 3.7, W, 4.42);
+    /* 선반 바구니 속 노래방 꾸미기 소품: 가발, 선글라스, 고깔모자, 탬버린, 머리띠 */
+    { const bx = W - 0.26, add = (geo, col, x, y, z, rx, rz, sy) => { const m = new THREE.Mesh(geo, K.M(col)); m.position.set(x, y, z); if (rx) m.rotation.x = rx; if (rz) m.rotation.z = rz; if (sy) m.scale.y = sy; g.add(m); return m; };
+      const wig = new THREE.SphereGeometry(0.09, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.62), cone = new THREE.ConeGeometry(0.055, 0.17, 12), disc = new THREE.CylinderGeometry(0.085, 0.085, 0.03, 16), lens = new THREE.CylinderGeometry(0.03, 0.03, 0.012, 12), band = new THREE.TorusGeometry(0.07, 0.012, 6, 14, Math.PI);
+      const glasses = (x, y, z, col) => { [-0.035, 0.035].forEach(o => add(lens, '#17181b', x, y, z + o, 0, Math.PI / 2 - 0.5)); mbox(x - 0.004, y - 0.004, z - 0.075, x + 0.004, y + 0.006, z + 0.075, col); };
+      /* 맨 위 바구니 */
+      add(wig, '#f06fa8', bx + 0.03, 1.47, 3.93, 0, 0, 1.15); add(wig, '#3f7fd9', bx - 0.02, 1.47, 4.2, 0, 0, 1.1); add(cone, '#e6c21c', bx + 0.02, 1.55, 4.06, 0, 0.25); add(cone, '#d8343f', bx - 0.06, 1.53, 4.0, 0.3, -0.3); glasses(bx - 0.13, 1.49, 4.12, '#f1c93a');
+      /* 가운데 바구니 */
+      add(wig, '#f1e05a', bx + 0.02, 1.01, 3.95, 0, 0, 1.1); add(wig, '#8a5bb0', bx, 1.01, 4.18, 0, 0, 1.2); add(band, '#e79bc0', bx - 0.02, 1.02, 4.06, 0, 0); glasses(bx - 0.13, 1.03, 3.98, '#d8343f'); glasses(bx - 0.13, 1.03, 4.2, '#2f9aa8');
+      /* 아래 바구니 */
+      add(disc, '#f1c93a', bx + 0.02, 0.6, 3.95, 0.5, 0); add(disc, '#d8343f', bx - 0.02, 0.6, 4.17, -0.4, 0.2); add(cone, '#4c9a52', bx, 0.66, 4.06, 0, -0.2); add(wig, '#f08a3c', bx - 0.08, 0.58, 4.06, 0, 0, 0.9); }
     const sofa = (k, a0, a1, col) => { const n = Math.round((a1 - a0) / 1.05), sw = (a1 - a0) / n; for (let i = 0; i < n; i++) { const s = a0 + i * sw, e = s + sw - 0.015;
         if (k === 'E') { mbox(W - 0.68, 0.16, s, W - 0.06, 0.42, e, col); mbox(W - 0.22, 0.42, s, W - 0.06, 0.74, e, col); [[W - 0.66, s + 0.02], [W - 0.12, s + 0.02], [W - 0.66, e - 0.05], [W - 0.12, e - 0.05]].forEach(q => mbox(q[0], 0, q[1], q[0] + 0.03, 0.16, q[1] + 0.03, '#b9bec2')); }
         else if (k === 'W') { mbox(0.06, 0.16, s, 0.68, 0.42, e, col); mbox(0.06, 0.42, s, 0.22, 0.74, e, col); [[0.09, s + 0.02], [0.63, s + 0.02], [0.09, e - 0.05], [0.63, e - 0.05]].forEach(q => mbox(q[0], 0, q[1], q[0] + 0.03, 0.16, q[1] + 0.03, '#b9bec2')); }
