@@ -388,8 +388,7 @@
 
     /* 앞쪽 벽(북): 스피커, 방송 장비 함, 책상, 분전함, 스위치 */
     [1.6, W - 1.6].forEach(x => { mbox(x - 0.24, 2.45, 0.12, x + 0.24, 3.15, 0.5, BLK); mbox(x - 0.05, 2.4, 0, x + 0.05, 2.5, 0.3, '#2b2d31'); });
-    mbox(0.95, 0, 0.1, 1.65, 1.5, 0.75, '#b5b2a0'); mbox(1.0, 0.08, 0.75, 1.6, 1.42, 0.765, '#23262b'); [0.3, 0.55, 0.8, 1.05].forEach(y => mbox(1.03, y, 0.765, 1.57, y + 0.14, 0.772, '#3b4048')); mbox(1.0, 1.5, 0.2, 1.3, 1.72, 0.55, BLK); mbox(1.35, 1.5, 0.2, 1.6, 1.68, 0.5, BLK);
-    mbox(0.12, 0.66, 0.18, 0.8, 0.7, 0.66, '#a9d27a'); mbox(0.15, 0.56, 0.2, 0.77, 0.66, 0.64, '#4a4d52'); [[0.16, 0.2], [0.74, 0.2], [0.16, 0.62], [0.74, 0.62]].forEach(q => mbox(q[0], 0, q[1], q[0] + 0.03, 0.56, q[1] + 0.03, '#d7dadb')); blocks.push([0.1, 0, 1.7, 0.8]);
+    mbox(0.05, 0, 0.45, 0.7, 1.5, 1.15, '#b5b2a0'); mbox(0.7, 0.08, 0.5, 0.715, 1.42, 1.1, '#23262b'); [0.3, 0.55, 0.8, 1.05].forEach(y => mbox(0.715, y, 0.53, 0.722, y + 0.14, 1.07, '#3b4048')); mbox(0.2, 1.5, 0.5, 0.55, 1.72, 0.8, BLK); mbox(0.2, 1.5, 0.85, 0.5, 1.68, 1.1, BLK); blocks.push([0, 0.4, 0.75, 1.2]);
     mbox(2.3, 1.3, 0, 2.95, 2.2, 0.03, '#c3c6c4'); mbox(2.36, 1.36, 0.03, 2.89, 2.14, 0.035, '#d2d5d3'); mbox(2.52, 1.75, 0.035, 2.72, 1.95, 0.04, '#e9e9e4'); mbox(2.57, 1.8, 0.04, 2.67, 1.86, 0.043, '#d7332b');
     mbox(3.15, 1.72, 0, 3.4, 1.9, 0.02, '#1d1f24'); mbox(1.78, 0.25, 0, 2.22, 0.85, 0.02, '#e9e2cc');
     mbox(W - 1.25, 2.05, 0, W - 1.13, 2.17, 0.04, '#d7332b'); [4.6, 5.0, 6.4, 6.6, 7.8, 8.0, 10.6].forEach(x => mbox(x, 0.28, 0, x + 0.08, 0.4, 0.015, '#f3f1ea'));
@@ -417,10 +416,6 @@
     const hiT = tex(512, 160, (c, w, h) => { view(c, w, h); c.fillStyle = '#b4623f'; c.fillRect(0, 70, w * 0.5, 90); c.fillStyle = '#8e99a3'; c.fillRect(w * 0.55, 30, w * 0.4, 130); c.fillStyle = '#a7adb1'; c.fillRect(0, 0, w, 8); c.fillRect(0, h - 8, w, 8); c.fillRect(0, 62, w, 8); for (let i = 0; i <= 4; i++) c.fillRect(Math.min(w - 8, i * 128 - (i ? 4 : 0)), 0, 8, h); c.fillStyle = '#d9dde0'; c.fillRect(0, 104, w, 5); c.fillRect(0, 128, w, 5); });
     plane(3.0, 0.95, 0.03, 2.75, 11.1, Math.PI / 2, bas('#ffffff', { map: hiT }));
 
-    /* 맨 위 단에 세워 둔 낮은 네트 */
-    [2.6, 9.4].forEach(x => { mbox(x - 0.02, TOPY, 14.28, x + 0.02, TOPY + 0.8, 14.32, '#f1f1ee'); mbox(x - 0.03, TOPY, 14.1, x + 0.03, TOPY + 0.03, 14.5, '#f1f1ee'); });
-    const netT = tex(256, 32, (c, w, h) => { c.clearRect(0, 0, w, h); c.strokeStyle = 'rgba(20,20,24,0.9)'; c.lineWidth = 1; for (let x = 0; x < w; x += 4) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); } for (let y = 0; y < h; y += 4) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); } c.fillStyle = '#f4f4f0'; c.fillRect(0, 0, w, 3); });
-    plane(6.8, 0.55, 6, TOPY + 0.5, 14.3, 0, new THREE.MeshBasicMaterial({ map: netT, transparent: true, side: THREE.DoubleSide })); blocks.push([2.5, 14.2, 9.5, 14.4]);
     /* 뒤쪽 벽 콘센트 */
     [5.4, 6.8, 9.2].forEach(x => mbox(x, TOPY + 0.75, D - 0.015, x + 0.08, TOPY + 0.87, D, '#f3f1ea'));
 
