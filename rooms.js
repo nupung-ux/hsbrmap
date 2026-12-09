@@ -908,5 +908,7 @@
   }
 
   const BUILDERS = { gym, classroom, auditorium, library, play1: T => playroom(T, 1), play2: T => playroom(T, 2), multi: T => playroom(T, 3), music, byeol };
-  window.SchoolRooms = { list: () => Object.keys(BUILDERS), names: { gym: '체육관', classroom: '일반 교실', auditorium: '시청각실', library: '바른숲도서관', play1: '놀이체육실1', play2: '놀이체육실2', multi: '다목적실', music: '음악실', byeol: '별다방' }, build: (id, THREE) => (BUILDERS[id] || BUILDERS.gym)(THREE) };
+  const NAMES = { gym: '체육관', classroom: '일반 교실', auditorium: '시청각실', library: '바른숲도서관', play1: '놀이체육실1', play2: '놀이체육실2', multi: '다목적실', music: '음악실', byeol: '별다방' };
+  /* 다른 파일에서 만든 실을 더할 때 쓴다: SchoolRooms.add('아이디', '이름', 만드는함수) */
+  window.SchoolRooms = { list: () => Object.keys(BUILDERS), names: NAMES, build: (id, THREE) => (BUILDERS[id] || BUILDERS.gym)(THREE), add: (id, name, fn) => { BUILDERS[id] = fn; NAMES[id] = name; } };
 })();

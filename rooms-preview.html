@@ -33,6 +33,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>const LOGO_URI='logo.png';</script>
 <script src="rooms.js"></script>
+<script src="rooms-aidream.js"></script>
 <script>
 (function(){
   const cv=document.getElementById('view');
@@ -65,7 +66,7 @@
     if(keys.ArrowLeft)P.yaw+=1.8*dt;if(keys.ArrowRight)P.yaw-=1.8*dt;if(turn)P.yaw+=0.25*dt;
     const sp=(keys.ShiftLeft||keys.ShiftRight?6:3.2)*dt,sn=Math.sin(P.yaw),cs=Math.cos(P.yaw);
     const dx=(-sn*f+cs*s)*sp,dz=(-cs*f-sn*s)*sp;
-    if(free(P.x+dx,P.z))P.x+=dx;if(free(P.x,P.z+dz))P.z+=dz;
+    if(free(P.x+dx,P.z))P.x+=dx;if(free(P.x,P.z+dz))P.z+=dz;if(room.update)room.update(dt,P);
     const ty=room.floorY?room.floorY(P.x,P.z):0;gy+=(ty-gy)*Math.min(1,dt*10);camera.position.set(P.x,EYE+gy,P.z);camera.rotation.set(P.pitch,P.yaw,0);renderer.render(scene,camera);requestAnimationFrame(frame);}
   window.__r={P,room,camera};requestAnimationFrame(frame);
 })();
