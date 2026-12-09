@@ -49,7 +49,7 @@
   const SPOTS=room.spots||[[room.spawn.x,room.spawn.z,room.spawn.yaw]];let si=0;
   document.getElementById('btnSpot').onclick=()=>{si=(si+1)%SPOTS.length;const s=SPOTS[si];P.x=s[0];P.z=s[1];P.yaw=s[2];P.pitch=0;};
   let turn=false;const bt=document.getElementById('btnTurn');bt.onclick=()=>{turn=!turn;bt.setAttribute('aria-pressed',turn);};
-  const PAD=room.pad||0.3;const free=(x,z)=>{const m=0.3;if(x<m||z<m||x>W-m||z>D-m)return false;return !room.blocks.some(b=>x>b[0]-PAD&&x<b[2]+PAD&&z>b[1]-PAD&&z<b[3]+PAD);};
+  const PAD=room.pad||0.3;const free=(x,z)=>{const m=0.3;if(x<m||z<m||x>W-m||z>D-m)return false;if(room.floorY&&room.floorY(x,z)-room.floorY(P.x,P.z)>0.4)return false;return !room.blocks.some(b=>x>b[0]-PAD&&x<b[2]+PAD&&z>b[1]-PAD&&z<b[3]+PAD);};let gy=room.floorY?room.floorY(P.x,P.z):0;
   const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code.startsWith('Arrow'))e.preventDefault();});addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
   let drag=null;cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,id:e.pointerId};cv.setPointerCapture(e.pointerId);});
   cv.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;P.yaw-=(e.clientX-drag.x)*0.005;P.pitch=Math.max(-1.1,Math.min(1.1,P.pitch-(e.clientY-drag.y)*0.004));drag.x=e.clientX;drag.y=e.clientY;});
@@ -66,7 +66,7 @@
     const sp=(keys.ShiftLeft||keys.ShiftRight?6:3.2)*dt,sn=Math.sin(P.yaw),cs=Math.cos(P.yaw);
     const dx=(-sn*f+cs*s)*sp,dz=(-cs*f-sn*s)*sp;
     if(free(P.x+dx,P.z))P.x+=dx;if(free(P.x,P.z+dz))P.z+=dz;
-    camera.position.set(P.x,EYE,P.z);camera.rotation.set(P.pitch,P.yaw,0);renderer.render(scene,camera);requestAnimationFrame(frame);}
+    const ty=room.floorY?room.floorY(P.x,P.z):0;gy+=(ty-gy)*Math.min(1,dt*10);camera.position.set(P.x,EYE+gy,P.z);camera.rotation.set(P.pitch,P.yaw,0);renderer.render(scene,camera);requestAnimationFrame(frame);}
   window.__r={P,room,camera};requestAnimationFrame(frame);
 })();
 </script>
