@@ -126,11 +126,9 @@
     wins('N', 0.9, 20.2, 1.86, 2.62, 1.75); wins('N', 0.8, 20.2, 7.35, 8.95, 2.4);
     pads('N', 1.6, 20.6, [], true); bench('N', 1.6, 6.6); bench('N', 15.4, 20.6);
     box(7.4, 0, 0, 14.6, 0.42, 0.62, '#e2453c'); [9.2, 11, 12.8].forEach(x => box(x, 0, 0.62, x + 0.02, 0.42, 0.625, '#b9352e')); blocks.push([7.4, 0, 14.6, 0.62]);
-    /* 남쪽 벽: 가운데 위 작은 창, 현수막, 보호대, 농구대 */
+    /* 남쪽 벽: 가운데 위 작은 창, 보호대, 농구대 */
     wins('S', 7.5, 13.5, 5.7, 6.35, 1.5); wins('S', 0.9, 6.4, 5.7, 6.35, 1.4);
     pads('S', 0.3, 20.7, [], true); bench('S', 0.3, 7.4); bench('S', 13.6, 20.7); box(7.6, 0, D - 0.62, 13.4, 0.42, D, '#e2453c'); blocks.push([7.6, D - 0.62, 13.4, D]);
-    const banT = tex(512, 128, (c, w, h) => { c.fillStyle = '#eef2f7'; c.fillRect(0, 0, w, h); c.fillStyle = '#2b56c9'; c.fillRect(0, 0, w, 10); c.fillRect(0, h - 10, w, 10); c.fillStyle = '#1c2f5a'; c.font = '700 27px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('바름을 품고 미래로 나아가는 화성바른교육', w / 2, 66); });
-    walls.S(15.2, 19.2, 2.9, 3.9, bas('#ffffff', { map: banT })).position.z -= 0.03;
 
     /* 농구대: 투명 백보드, 파란 보호대, 주황 림과 그물 */
     const hoop = (z, s) => {
