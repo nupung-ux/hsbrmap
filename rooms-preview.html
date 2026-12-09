@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>실 내부 미리 보기 - 화성바른초 3D 탐방</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#0d162c;font-family:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;color:#1f2a37}
+  canvas{display:block;width:100%;height:100%;touch-action:none}
+  #bar{position:fixed;left:12px;top:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
+  #bar>*{pointer-events:auto}
+  .pill{background:rgba(255,253,245,.94);border:2px solid #1f2a37;border-radius:14px;padding:8px 14px;font-weight:700;font-size:15px;box-shadow:0 3px 0 #1f2a37}
+  .pill small{display:block;font-weight:500;font-size:12px;color:#5b6675}
+  button.pill{cursor:pointer;font-family:inherit;min-height:44px}
+  button.pill:focus-visible{outline:3px solid #f2c12e;outline-offset:2px}
+  button.pill[aria-pressed="true"]{background:#1c2f5a;color:#fff}
+  #hint{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(13,22,44,.8);color:#fff;border-radius:999px;padding:8px 16px;font-size:13px;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+  #joy{position:fixed;left:18px;bottom:54px;width:116px;height:116px;border-radius:50%;border:3px solid #1f2a37;background:rgba(255,253,245,.55);display:none;touch-action:none}
+  #joy i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#f2c12e;border:3px solid #1f2a37}
+  @media (hover:none),(pointer:coarse){#joy{display:block}#hint{bottom:8px;font-size:12px}}
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="bar">
+  <div class="pill">실 내부 미리 보기<small id="roomName">체육관</small></div>
+  <button class="pill" id="btnSpot" type="button">다음 자리에서 보기</button>
+  <button class="pill" id="btnTurn" type="button" aria-pressed="false">천천히 둘러보기</button>
+</div>
+<div id="joy" aria-hidden="true"><i></i></div>
+<div id="hint">컴퓨터: 방향키나 W A S D로 걷고 마우스를 끌어 둘러봐요. 휴대폰: 노란 동그라미로 걷고 화면을 밀어요.</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>const LOGO_URI='logo.png';</script>
+<script src="rooms.js"></script>
+<script>
+(function(){
+  const cv=document.getElementById('view');
+  const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+  const scene=new THREE.Scene();scene.background=new THREE.Color('#bfe3f5');
+  const camera=new THREE.PerspectiveCamera(70,1,0.1,200);camera.rotation.order='YXZ';
+  const id=new URLSearchParams(location.search).get('room')||'gym';
+  const room=SchoolRooms.build(id,THREE);scene.add(room.group);document.getElementById('roomName').textContent=room.name;
+  const EYE=1.35,P={x:room.spawn.x,z:room.spawn.z,yaw:room.spawn.yaw,pitch:0};
+  /* 둘러보기 좋은 자리들: 문 앞, 가운데, 무대 앞, 양쪽 농구대 아래 */
+  const W=room.size.w,D=room.size.d;
+  const SPOTS=[[room.spawn.x,room.spawn.z,room.spawn.yaw],[W/2,D/2,Math.PI/2],[W/2,D-5,0],[W/2,5,Math.PI],[4,D/2,-Math.PI/2],[W/2,D/2,-Math.PI/2]];let si=0;
+  document.getElementById('btnSpot').onclick=()=>{si=(si+1)%SPOTS.length;const s=SPOTS[si];P.x=s[0];P.z=s[1];P.yaw=s[2];P.pitch=0;};
+  let turn=false;const bt=document.getElementById('btnTurn');bt.onclick=()=>{turn=!turn;bt.setAttribute('aria-pressed',turn);};
+  const free=(x,z)=>{const m=0.4;if(x<m||z<m||x>W-m||z>D-m)return false;return !room.blocks.some(b=>x>b[0]-0.3&&x<b[2]+0.3&&z>b[1]-0.3&&z<b[3]+0.3);};
+  const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code.startsWith('Arrow'))e.preventDefault();});addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
+  let drag=null;cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,id:e.pointerId};cv.setPointerCapture(e.pointerId);});
+  cv.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;P.yaw-=(e.clientX-drag.x)*0.005;P.pitch=Math.max(-1.1,Math.min(1.1,P.pitch-(e.clientY-drag.y)*0.004));drag.x=e.clientX;drag.y=e.clientY;});
+  const end=e=>{if(drag&&drag.id===e.pointerId)drag=null;};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  const joy=document.getElementById('joy'),knob=joy.firstElementChild;let jv={x:0,y:0},jid=null;
+  const jset=e=>{const r=joy.getBoundingClientRect();let dx=(e.clientX-r.left-r.width/2)/(r.width/2),dy=(e.clientY-r.top-r.height/2)/(r.height/2);const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l;}jv={x:dx,y:dy};knob.style.transform='translate('+dx*34+'px,'+dy*34+'px)';};
+  joy.addEventListener('pointerdown',e=>{jid=e.pointerId;joy.setPointerCapture(jid);jset(e);});joy.addEventListener('pointermove',e=>{if(e.pointerId===jid)jset(e);});
+  const jend=e=>{if(e.pointerId===jid){jid=null;jv={x:0,y:0};knob.style.transform='';}};joy.addEventListener('pointerup',jend);joy.addEventListener('pointercancel',jend);
+  function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}addEventListener('resize',resize);resize();
+  let last=performance.now();
+  function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
+    let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-jv.y,s=(keys.KeyD?1:0)-(keys.KeyA?1:0)+jv.x;
+    if(keys.ArrowLeft)P.yaw+=1.8*dt;if(keys.ArrowRight)P.yaw-=1.8*dt;if(turn)P.yaw+=0.25*dt;
+    const sp=(keys.ShiftLeft||keys.ShiftRight?6:3.2)*dt,sn=Math.sin(P.yaw),cs=Math.cos(P.yaw);
+    const dx=(-sn*f+cs*s)*sp,dz=(-cs*f-sn*s)*sp;
+    if(free(P.x+dx,P.z))P.x+=dx;if(free(P.x,P.z+dz))P.z+=dz;
+    camera.position.set(P.x,EYE,P.z);camera.rotation.set(P.pitch,P.yaw,0);renderer.render(scene,camera);requestAnimationFrame(frame);}
+  window.__r={P,room,camera};requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
