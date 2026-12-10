@@ -274,7 +274,8 @@
     plane(1.5, 1.33, 0.03, 1.5, 0.95, Math.PI / 2, bas('#ffffff', { map: nt }));
     plane(0.9, 1.0, 0.03, 1.55, 6.75, Math.PI / 2, lam('#a8dcc0'));
     /* 이동식 TV와 교사 책상(창 쪽 앞) */
-    const tvT = tex(512, 288, (c, w, h) => { const gr = c.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#22344f'); gr.addColorStop(1, '#3d6a92'); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(255,255,255,0.95)'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 54px sans-serif'; c.fillText('화성바른초등학교에', w / 2, h / 2 - 40); c.fillStyle = '#ffe28a'; c.font = '700 50px sans-serif'; c.fillText('오신 걸 환영합니다', w / 2, h / 2 + 40); });
+    const tvDraw = (c, w, h, label) => { const gr = c.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#22344f'); gr.addColorStop(1, '#3d6a92'); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.textAlign = 'center'; c.textBaseline = 'middle'; const dy = label ? 46 : 0; if (label) { c.fillStyle = '#ffffff'; c.font = '700 76px sans-serif'; c.fillText(label, w / 2, 74); c.fillStyle = 'rgba(255,255,255,0.5)'; c.fillRect(w / 2 - 150, 128, 300, 4); } c.fillStyle = 'rgba(255,255,255,0.95)'; c.font = '700 ' + (label ? 40 : 54) + 'px sans-serif'; c.fillText('화성바른초등학교에', w / 2, h / 2 - (label ? 30 : 40) + dy); c.fillStyle = '#ffe28a'; c.font = '700 ' + (label ? 38 : 50) + 'px sans-serif'; c.fillText('오신 걸 환영합니다', w / 2, h / 2 + (label ? 26 : 40) + dy); };
+    const tvT = tex(512, 288, (c, w, h) => tvDraw(c, w, h, ''));
     const tv = new THREE.Group(); tv.position.set(0.75, 0, 6.35); tv.rotation.y = Math.PI / 2 + 0.45; g.add(tv);
     const tb = (x0, y0, z0, x1, y1, z1, c, mat) => { const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), mat || lam(c)); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); tv.add(m); };
     tb(-0.85, 1.35, -0.03, 0.85, 2.32, 0.03, '#15171a'); const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.62, 0.9), bas('#ffffff', { map: tvT })); scr.position.set(0, 1.835, 0.032); tv.add(scr);
@@ -322,7 +323,7 @@
     mbox(4.0, H - 0.08, 3.3, 5.0, H, 4.3, '#f4f4f0'); mbox(4.2, H - 0.09, 3.5, 4.8, H - 0.08, 4.1, '#c9ccc8');
     mflush();
     g.add(new THREE.AmbientLight(0xffffff, 0.82)); const sun = new THREE.DirectionalLight(0xffffff, 0.3); sun.position.set(3, 6, 9); g.add(sun);
-    return {
+    return { setLabel(t) { const cv = tvT.image; tvDraw(cv.getContext('2d'), cv.width, cv.height, t || ''); tvT.needsUpdate = true; },
       name: '일반 교실', group: g, size: { w: W, d: D, h: H }, spawn: { x: 2.4, z: 0.9, yaw: Math.PI * 0.8 }, blocks, pad: 0.13,
       spots: [[2.4, 0.9, Math.PI * 0.8], [8.3, 1.9, Math.PI / 2], [2.6, 3.9, -Math.PI / 2], [4.6, 7.0, 0], [4.6, 0.75, Math.PI]],
       doors: [{ x: U0 + UF / 2, z: 0, n: '앞문' }, { x: U0 + UF + UM + UB / 2, z: 0, n: '뒷문' }], dispose: () => { }

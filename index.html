@@ -175,7 +175,7 @@ body.landing #info,body.landing #right,body.landing #guide,body.landing #notice,
     <button type="button" class="primary" id="btnEnter" data-go="1">입장하기 <span aria-hidden="true">→</span></button>
     <div class="chips pc"><span><kbd>W A S D</kbd>이동</span><span><kbd>마우스 끌기</kbd>둘러보기</span><span><kbd>Shift</kbd>빨리 걷기</span></div>
     <div class="chips mo"><span><kbd>노란 동그라미</kbd>이동</span><span><kbd>화면 밀기</kbd>둘러보기</span></div>
-    <p class="hint">2027학년도 배치도(안) 기준, 실제 모습과 조금 다를 수 있어요. <span id="ver">버전 13.4</span></p>
+    <p class="hint">2027학년도 배치도(안) 기준, 실제 모습과 조금 다를 수 있어요. <span id="ver">버전 13.5</span></p>
   </div>
   <div class="step" data-step="1" hidden>
     <h2>함께 걸을 친구를 골라요</h2>
@@ -257,6 +257,7 @@ DATA.floors.forEach((F,f)=>{
     if(o.n==='EPS'&&r[0]===42.5&&r[1]===23)r[1]=24.5;
     if(o.n==='AI 꿈터'){o.cust=1;o.dz=48.6;}});
   F.fill.push([38,3,42.5,14.5]);F.cor.push([42.5,20,47,24.5]);
+  DATA.floors[4].cor.push([42.5,20,51,23]);
   DATA.floors[2].rooms.forEach(o=>{if(o.n==='음악실'){o.d2=13;o.f2=1;}if(o.n==='별다방')o.d2=11;});}
 /* 문 모양이 다른 방, 문 없이 트인 양치실, 이름을 빼는 직원 휴게실 */
 DATA.floors.forEach((F,f)=>F.rooms.forEach(o=>{const n=o.n;
@@ -269,7 +270,7 @@ DATA.floors.forEach((F,f)=>F.rooms.forEach(o=>{const n=o.n;
   /* 실과실, 미술실도 과학실과 같은 구조: 앞문과 뒷문, 그 사이 창문 */
   if(n==='실과실'||n==='미술실'){o.two2=1;o.win=1;}
   /* 무용실과 다목적실: 교실처럼 앞문과 뒷문, 가운데는 신발장 없이 창문 */
-  if(n==='무용실'||n==='다목적실'){o.two2=1;o.win=1;}
+  if(n==='무용실'||n==='다목적실'||n==='위클래스'){o.two2=1;o.win=1;}
   /* 놀이체육실: 교실과 같은 앞문과 뒷문, 창 세 칸은 뒷문 쪽으로 쏠려 있다. 두 실의 앞문이 가운데서 만난다 */
   /* 한마음반은 앞문과 신발장만(뒷문 없음), 어울림반은 두 문 사이가 벽, 자료실과 동아리실은 일반 교실과 같은 모습 */
   /* 3~5층 서쪽 화장실: 가운데 벽의 두 문을 양쪽으로 벌려 그 사이에 식수대가 들어간다 */
@@ -402,8 +403,10 @@ const WTEX=(()=>{const FR='#c6cacc',FD='#a4a9ad';
   return{waist:waist(false),waistR:waist(true),end,fireS,fireB,exitS};})();
 /* 행정실, 교장실, 회의실: 스테인리스 틀에 젖빛 유리 세 쪽(오른쪽 한 쪽이 문) */
 const OFFTEX={};
-function officeTex(name){if(OFFTEX[name])return OFFTEX[name];const adm=name==='행정실';
-  return OFFTEX[name]=ctex(1024,692,(g,w,h)=>{const M=256,st=(x,y,ww,hh,vert)=>{const gr=vert?g.createLinearGradient(x,0,x+ww,0):g.createLinearGradient(0,y,0,y+hh);gr.addColorStop(0,'#9da2a6');gr.addColorStop(0.45,'#dfe2e4');gr.addColorStop(1,'#a7acb0');g.fillStyle=gr;g.fillRect(x,y,ww,hh);};
+const LOGO=new Image();LOGO.onload=()=>{Object.keys(OFFTEX).forEach(k=>stampLogo(OFFTEX[k]));};LOGO.src='logo.png';
+function stampLogo(t){if(!LOGO.complete||!LOGO.naturalWidth||!t._marks)return;const g=t.image.getContext('2d');t._marks.forEach(q=>{g.fillStyle='#fdfdfd';g.fillRect(q[0]-15,q[1]-13,30,26);g.drawImage(LOGO,q[0]-14,q[1]-14,28,28);});t.needsUpdate=true;}
+function officeTex(name){if(OFFTEX[name])return OFFTEX[name];const adm=name==='행정실',marks=[];
+  const T=OFFTEX[name]=ctex(1024,692,(g,w,h)=>{const M=256,st=(x,y,ww,hh,vert)=>{const gr=vert?g.createLinearGradient(x,0,x+ww,0):g.createLinearGradient(0,y,0,y+hh);gr.addColorStop(0,'#9da2a6');gr.addColorStop(0.45,'#dfe2e4');gr.addColorStop(1,'#a7acb0');g.fillStyle=gr;g.fillRect(x,y,ww,hh);};
     g.fillStyle='#b8bdc1';g.fillRect(0,0,w,h);const xs=[0,1.30*M,2.62*M,w],top=Math.round(0.56*M),F=14;
     for(let i=0;i<3;i++){const x0=xs[i],x1=xs[i+1],door=i===2;
       /* 위 투명 고창 */
@@ -411,7 +414,7 @@ function officeTex(name){if(OFFTEX[name])return OFFTEX[name];const adm=name==='�
       /* 아래 젖빛 유리 */
       const gy=top+(door?F+6:F-6),gx=x0+F+(door?10:0),gw=x1-x0-2*F-(door?20:0),gh=h-gy-F-(door?4:0);const gr=g.createLinearGradient(0,gy,0,gy+gh);gr.addColorStop(0,'#f3f5f1');gr.addColorStop(1,'#e6eae4');g.fillStyle=gr;g.fillRect(gx,gy,gw,gh);
       [h-1.56*M,h-0.63*M].forEach(by=>{g.fillStyle='#fdfdfd';g.fillRect(gx,by-17,gw,34);g.fillStyle='#2a3350';g.fillRect(gx,by-17,gw,3);g.fillRect(gx,by+14,gw,3);
-        const cx=gx+gw/2;g.fillStyle='#2f4a3a';g.beginPath();g.arc(cx-92,by,9,0,7);g.fill();g.fillStyle='#dfe8df';g.beginPath();g.arc(cx-92,by,4,0,7);g.fill();g.fillStyle='#2a3350';g.font='700 21px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('화성바른초등학교',cx+10,by+1);});}
+        const cx=gx+gw/2;marks.push([cx-94,by]);g.fillStyle='#2f4a3a';g.beginPath();g.arc(cx-94,by,9,0,7);g.fill();g.fillStyle='#2a3350';g.font='700 21px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('화성바른초등학교',cx+10,by+1);});}
     /* 틀 */
     st(0,0,w,F,false);st(0,top-F,w,F+2,false);st(0,h-F,w,F,false);[0,xs[1]-F/2,xs[2]-F/2,w-F].forEach(x=>st(x,0,F,h,true));
     const dx0=xs[2]+F/2,dx1=w-F;st(dx0,top+2,dx1-dx0,12,false);st(dx0,h-F-10,dx1-dx0,12,false);st(dx0,top+2,14,h-top-F,true);st(dx1-14,top+2,14,h-top-F,true);
@@ -421,7 +424,7 @@ function officeTex(name){if(OFFTEX[name])return OFFTEX[name];const adm=name==='�
     if(adm){/* 명패와 안내 종이(종이는 글자 없이 모양만) */
       const px=xs[2]-F/2-112,py=h-1.36*M;[['행정실',0],['발전기금접수처',40]].forEach(q=>{g.fillStyle='#6d7176';g.fillRect(px-2,py+q[1]-2,104,36);g.fillStyle='#d5d7d9';g.fillRect(px,py+q[1],100,32);g.fillStyle='#22262b';g.font='700 '+(q[1]?13:16)+'px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText(q[0],px+50,py+q[1]+17);});
       const nx0=dx0+44;g.fillStyle='#fff';g.fillRect(nx0,h-1.50*M,120,112);g.fillRect(nx0+4,h-1.03*M,128,104);g.fillStyle='#d2463f';g.fillRect(nx0+22,h-1.50*M+44,76,10);g.fillRect(nx0+20,h-1.03*M+44,96,10);g.fillStyle='#3b4a6b';g.fillRect(nx0+26,h-1.50*M+16,68,6);g.fillRect(nx0+30,h-1.50*M+72,60,5);g.fillRect(nx0+24,h-1.03*M+18,88,6);g.fillRect(nx0+34,h-1.03*M+72,68,5);
-      g.fillStyle='#fff';g.fillRect(xs[0]+118,h-1.12*M,74,104);g.fillStyle='#b9bec6';for(let i=0;i<6;i++)g.fillRect(xs[0]+126,h-1.12*M+22+i*12,58,3);}});}
+      g.fillStyle='#fff';g.fillRect(xs[0]+118,h-1.12*M,74,104);g.fillStyle='#b9bec6';for(let i=0;i<6;i++)g.fillRect(xs[0]+126,h-1.12*M+22+i*12,58,3);}});T._marks=marks;stampLogo(T);return T;}
 
 /* ===== 외벽 무늬 ===== */
 const PANEL=['#2d8fd6','#e3622b','#2e7d4f','#e2a878','#7a2e2a','#2d8fd6','#e2a878','#e3622b'];
@@ -612,7 +615,11 @@ function buildFloor(f){
           else if(len<=5.01&&len>=2.4){const at=(q,t)=>axis==='x'?cell(f,c+dir*q,t):cell(f,t,c+dir*q),mid=(t0+t1)/2;let run=0;for(let q=0.25;q<12;q+=0.5){if(!isIn(at(q,mid)))break;run=q;}
             if(run>=7.5&&!isIn(at(0.25,t0-0.25))&&!isIn(at(0.25,t1+0.25))&&!(f===0&&XDOORS.some(d=>Math.hypot(d[0]-mx,d[1]-mz)<3)))sp=1;}}
         if(sp){W(WB,0,-s,2,y0,y1,sh);if(sp===1){const mid=(t0+t1)/2,ww=Math.min(len-1.0,2.7),nn=nrm(dir);xm.push(wplane(WTEX.end,ww,2.94,axis==='x'?c:mid,y0+0.06+1.47,axis==='x'?mid:c,nn[0],nn[1],0.03));}}
-        else W(inS?swallB:NB,0,-s,inS?2:3,y0,y1,sh);WX(FB[m],0.05*s,s,FT[m],y0,y1);}}
+        else if(inS)W(swallB,0,-s,2,y0,y1,sh);
+        else{/* 창 무늬는 3m마다 되풀이된다. 구간 끝에 걸려 창이 잘리는 칸은 민벽으로 그린다 */
+          const nn=nrm(-s);for(let k=Math.floor(t0/3+1e-6);k*3<t1-1e-6;k++){const pa=Math.max(t0,k*3),pb=Math.min(t1,k*3+3);if(pb-pa<0.005)continue;const full=pa<=k*3+0.2&&pb>=k*3+2.8;
+            if(axis==='x')vwall(full?NB:WB,c,pa,c,pb,nn[0],nn[1],y0,y1,full?3:2,sh);else vwall(full?NB:WB,pa,c,pb,c,nn[0],nn[1],y0,y1,full?3:2,sh);}}
+        WX(FB[m],0.05*s,s,FT[m],y0,y1);}}
     else if(code==='fA')WX(FB[m],0.05,1,FT[m],y0,y1);
     else if(code==='fB')WX(FB[m],-0.05,-1,FT[m],y0,y1);
     else if(code==='dd'){W(flatB,0.06,1,4,y0+2.7,y1,DK);W(flatB,-0.06,-1,4,y0+2.7,y1,DK);
@@ -792,6 +799,22 @@ function buildLobby(){const G=interior[0],put=(tex,w,h,x,y,z,ry)=>{const m=new T
   const band=ctex(512,64,(g,w,h)=>{g.fillStyle='#c8373a';g.fillRect(0,0,w,h);g.fillStyle='#ffffff';g.font='700 34px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('화성바른초 배움터지킴이실',w/2,h/2+2);});
   put(face(1),2.25,2.45,39.51,1.225,60.125,Math.PI/2);put(face(0),1.5,2.45,38.75,1.225,61.26,0);put(face(0),1.5,2.45,38.75,1.225,58.99,Math.PI);
   put(band,2.4,0.3,39.67,2.62,60.125,Math.PI/2);
+  /* 배움터지킴이: 지킴이실 옆에 서 있다가 가까이 가면 인사한다 */
+  {const gp=new THREE.Group(),LM=c=>{const m=new THREE.MeshLambertMaterial({color:c});m.emissive=new THREE.Color(c).multiplyScalar(0.42);return m;},pt=(geo,c,x,y,z)=>{const m=new THREE.Mesh(geo,LM(c));m.position.set(x,y,z);gp.add(m);return m;};
+    pt(new THREE.CylinderGeometry(0.085,0.075,0.8,10),0x39424f,-0.1,0.42,0);pt(new THREE.CylinderGeometry(0.085,0.075,0.8,10),0x39424f,0.1,0.42,0);
+    pt(new THREE.BoxGeometry(0.17,0.07,0.27),0x23262b,-0.1,0.035,0.04);pt(new THREE.BoxGeometry(0.17,0.07,0.27),0x23262b,0.1,0.035,0.04);
+    pt(new THREE.CylinderGeometry(0.21,0.19,0.58,14),0xdfe6ee,0,1.1,0);pt(new THREE.CylinderGeometry(0.225,0.205,0.5,14,1,true),0xe2a12b,0,1.12,0);
+    pt(new THREE.BoxGeometry(0.05,0.5,0.02),0xf3f3ee,0,1.12,0.215);pt(new THREE.BoxGeometry(0.34,0.05,0.02),0xf2f2c8,0,1.02,0.222);
+    const armL=pt(new THREE.CylinderGeometry(0.06,0.055,0.56,8),0xdfe6ee,-0.275,1.1,0),armR=new THREE.Group();armR.position.set(0.275,1.36,0);gp.add(armR);
+    {const m=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.055,0.56,8),LM(0xdfe6ee));m.position.y=-0.26;armR.add(m);const hd=new THREE.Mesh(new THREE.SphereGeometry(0.065,10,8),LM(0xf2c9a4));hd.position.y=-0.57;armR.add(hd);}
+    pt(new THREE.SphereGeometry(0.065,10,8),0xf2c9a4,-0.275,0.79,0);pt(new THREE.CylinderGeometry(0.07,0.08,0.08,10),0xf2c9a4,0,1.42,0);
+    pt(new THREE.SphereGeometry(0.19,18,14),0xf2c9a4,0,1.6,0);pt(new THREE.SphereGeometry(0.2,18,10,0,Math.PI*2,0,Math.PI*0.5),0x2d4a8a,0,1.63,0);pt(new THREE.CylinderGeometry(0.19,0.19,0.025,16,1,false,-0.9,1.8),0x2d4a8a,0,1.645,0.11);
+    [-0.07,0.07].forEach(x=>pt(new THREE.SphereGeometry(0.022,8,6),0x2a2a2a,x,1.6,0.178));pt(new THREE.TorusGeometry(0.05,0.011,6,12,Math.PI),0x9a5a48,0,1.545,0.172).rotation.z=Math.PI;
+    gp.position.set(40.05,0.03,61.75);gp.rotation.y=Math.PI/2;gp.scale.setScalar(1.02);G.add(gp);
+    const bt=ctex(640,200,(g,w,h)=>{const r=28;g.fillStyle='#ffffff';g.strokeStyle='#2d4a8a';g.lineWidth=6;g.beginPath();g.moveTo(r+4,4);g.lineTo(w-r-4,4);g.quadraticCurveTo(w-4,4,w-4,r+4);g.lineTo(w-4,150-r);g.quadraticCurveTo(w-4,150,w-r-4,150);g.lineTo(w/2+26,150);g.lineTo(w/2,194);g.lineTo(w/2-26,150);g.lineTo(r+4,150);g.quadraticCurveTo(4,150,4,150-r);g.lineTo(4,r+4);g.quadraticCurveTo(4,4,r+4,4);g.closePath();g.fill();g.stroke();
+      g.fillStyle='#1e2a44';g.textAlign='center';g.textBaseline='middle';g.font='700 40px '+FONT;g.fillText('안녕하세요.',w/2,48);g.font='700 30px '+FONT;g.fillText('외부인은 배움터지킴이실에서 확인 받으세요.',w/2,106);});
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:bt,transparent:true,depthTest:false}));sp.scale.set(0.01,0.01,1);sp.position.set(40.05,2.45,61.75);sp.renderOrder=20;sp.visible=false;G.add(sp);
+    guardNPC={gp,sp,armR,s:0,t:0};}
   {const o={r:[38,59,39.5,61.25],n:'배움터지킴이실',k:'admin',f:0};o.door={x:40.35,z:60.1,nx:1,nz:0,room:o};roomsFlat.push(o);doorsByFloor[0].push(o.door);}
   {const t=ctex(512,256,(g)=>{g.clearRect(0,0,512,256);g.fillStyle='#3f4650';g.textBaseline='middle';g.textAlign='left';g.font='800 84px sans-serif';g.fillText('FLOOR',14,150);g.font='800 250px sans-serif';g.fillText('1',350,136);});
     const m=new THREE.Mesh(new THREE.PlaneGeometry(1.6,0.8),new THREE.MeshBasicMaterial({map:t,transparent:true}));m.position.set(45.46,1.55,65.55);m.rotation.y=-Math.PI/2;G.add(m);}
@@ -1450,9 +1473,16 @@ function placeName(){if(shaftAt(P.x,P.z))return'계단';const v=cell(P.f,P.x,P.z
 /* ===== 매 프레임 ===== */
 const tmpM=new THREE.Matrix4(),tmpQ=new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI/2,0,0)),one=new THREE.Vector3(1,1,1);
 
+/* 배움터지킴이 인사: 1층에서 4.5m 안으로 오면 플레이어 쪽을 보고 손을 흔들며 말풍선을 띄운다 */
+let guardNPC=null;
+function guardTick(dt){const G2=guardNPC;if(!G2)return;const px=inRoom?1e3:P.x,pz=P.z,dx=px-G2.gp.position.x,dz=pz-G2.gp.position.z,near=P.f===0&&!inRoom&&Math.hypot(dx,dz)<4.5;
+  G2.s+=((near?1:0)-G2.s)*Math.min(1,dt*7);G2.t+=dt;
+  if(near){let d=Math.atan2(dx,dz)-G2.gp.rotation.y;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;G2.gp.rotation.y+=d*Math.min(1,dt*5);}
+  G2.armR.rotation.z=G2.s*(2.5+Math.sin(G2.t*7)*0.3);
+  G2.sp.visible=G2.s>0.03;if(G2.sp.visible)G2.sp.scale.set(2.3*G2.s,0.72*G2.s,1);}
 /* ── 실 안으로 들어가기: 문 앞에 가면 문이 열리고, 그대로 걸어 들어가면 따로 만든 실 내부(rooms.js)로 넘어간다 ── */
 const ROOM_ID={'체육관':'gym','시청각실':'auditorium','바른숲도서관':'library','놀이체육실1':'play1','놀이체육실2':'play2','다목적실':'multi','무용실':'dance','음악실':'music','별다방':'byeol','실과실':'home','미술실':'art','AI 꿈터':'aidream'};
-function roomIdOf(o){if(!o||!window.SchoolRooms)return null;let id=null;if(o.k==='class')id='classroom';else if(ROOM_ID[o.n])id=ROOM_ID[o.n];else if(/^과학실1/.test(o.n))id='science1';else if(/^과학실2/.test(o.n))id='science2';return id&&SchoolRooms.list().indexOf(id)>=0?id:null;}
+function roomIdOf(o){if(!o||!window.SchoolRooms)return null;let id=null;if(o.n==='어울림반'||o.n==='한마음반')return null;if(o.k==='class')id='classroom';else if(ROOM_ID[o.n])id=ROOM_ID[o.n];else if(/^과학실1/.test(o.n))id='science1';else if(/^과학실2/.test(o.n))id='science2';return id&&SchoolRooms.list().indexOf(id)>=0?id:null;}
 const roomScene=new THREE.Scene();roomScene.background=new THREE.Color(0xbfe3f5);
 const roomCache={};let inRoom=null,roomBusy=false,doorCool=0;
 /* 걷는 방향(누르고 있는 쪽) */
@@ -1473,6 +1503,7 @@ function doorSpot(rm,j){const dr=rm.doors&&rm.doors[j],W=rm.size.w,D=rm.size.d;i
 function enterRoom(d){const o=d.room,id=roomIdOf(o);if(!id||inRoom||roomBusy)return;roomBusy=true;setAuto(false);fade(()=>{roomBusy=false;let rm=roomCache[id];
   if(!rm){try{rm=roomCache[id]=SchoolRooms.build(id,THREE);}catch(e){toast('이 방은 지금 들어갈 수 없어요');doorCool=3;return;}}
   const j=Math.min((o.doorsAll&&o.doorsAll.length>1&&d!==o.door)?1:0,(rm.doors||[]).length-1),sp=doorSpot(rm,j)||rm.spawn;
+  if(rm.setLabel){const mm=/^(\d)-(\d+)반$/.exec(o.n);rm.setLabel(mm?mm[1]+'학년 '+mm[2]+'반':o.n);}
   roomScene.add(rm.group);roomScene.add(hero);inRoom={rm,o,from:d,j,x:sp.x,z:sp.z,y:rm.floorY?rm.floorY(sp.x,sp.z):0,deep:false,cool:0.7};P.yaw=sp.yaw;P.pitch=0;camD=0.3;openDoor.s=0;openDoor.m.visible=false;
   $('near').hidden=true;$('stairBox').hidden=true;$('destCard').hidden=true;$('exitBox').hidden=false;$('roomName').textContent=o.n+' 안';document.body.classList.add('inroom');
   toast(o.n+' 안이에요. 문 쪽으로 걸어가면 밖으로 나가요');});}
@@ -1534,6 +1565,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(0.05,(now-las
   updVis();
   autoDoors.forEach(d=>{const near=d.m!==2&&P.f===0&&Math.abs(P.x-d.c)<3.2&&P.z>d.t0-0.5&&P.z<d.t1+2;d.s+=((near?1:0)-d.s)*Math.min(1,dt*5);d.a.position.z=d.t0+d.w/2-(d.m?0:d.s)*(d.w-0.1);d.b.position.z=d.t1-d.w/2+(d.m===2?0:d.s)*(d.w-0.1);});
   const stOn=!$('start').hidden;document.body.classList.toggle('landing',stOn);
+  guardTick(dt);
   if(stOn&&inRoom)leaveRoom(true);
   if(stOn){hero.visible=false;tourStep(dt);}
   else if(inRoom)roomCam(dt);
