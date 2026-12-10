@@ -4,7 +4,7 @@
    room.size {w,d,h}, room.spawn {x,z,yaw}, room.blocks [[x0,z0,x1,z1]...] (못 지나가는 곳), room.doors (본 사이트 문 자리) */
 (function () {
   'use strict';
-  const LOGO = (typeof LOGO_URI !== 'undefined') ? LOGO_URI : null;
+  const getLogo = () => (typeof LOGO_URI !== 'undefined') ? LOGO_URI : 'logo.png';
 
   function kit(THREE) {
     const g = new THREE.Group();
@@ -183,7 +183,7 @@
     const flagT = tex(480, 320, (c, w, h) => { c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); const cx = w / 2, cy = h / 2, r = 80, a = Math.atan2(2, 3); c.save(); c.translate(cx, cy); c.rotate(a); c.fillStyle = '#cd2e3a'; c.beginPath(); c.arc(0, 0, r, Math.PI, 0); c.fill(); c.fillStyle = '#0047a0'; c.beginPath(); c.arc(0, 0, r, 0, Math.PI); c.fill(); c.fillStyle = '#cd2e3a'; c.beginPath(); c.arc(-r / 2, 0, r / 2, 0, 7); c.fill(); c.fillStyle = '#0047a0'; c.beginPath(); c.arc(r / 2, 0, r / 2, 0, 7); c.fill(); c.restore(); const bars = (ang, pat) => { c.save(); c.translate(cx, cy); c.rotate(ang); c.fillStyle = '#111'; pat.forEach((b, i) => { const x = r + 40 + i * 20; if (b) c.fillRect(x, -40, 13, 80); else { c.fillRect(x, -40, 13, 36); c.fillRect(x, 4, 13, 36); } }); c.restore(); }; bars(a + Math.PI, [1, 1, 1]); bars(a, [0, 0, 0]); bars(-a, [1, 0, 1]); bars(Math.PI - a, [0, 1, 0]); });
     plane(1.8, 1.2, -SD + 0.03, 3.9, (SZ0 + SZ1) / 2, Math.PI / 2, bas('#ffffff', { map: flagT }));
     /* 무대 위 자주색 막: 교표와 금색 학교 이름 */
-    const curT = tex(1500, 110, (c, w, h, t) => { c.fillStyle = '#3a1522'; c.fillRect(0, 0, w, h); c.fillStyle = '#c9a23a'; c.fillRect(0, h - 9, w, 9); c.fillStyle = '#e3bf55'; c.font = '700 44px sans-serif'; c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillText('화 성 바 른 초 등 학 교', 1010, 60); c.fillStyle = '#1c3a5a'; c.beginPath(); c.arc(750, 52, 36, 0, 7); c.fill(); c.strokeStyle = '#e8ddb0'; c.lineWidth = 3; c.stroke(); if (LOGO) { const im = new Image(); im.onload = () => { c.drawImage(im, 712, 14, 76, 76); t.needsUpdate = true; }; im.src = LOGO; } });
+    const curT = tex(1500, 110, (c, w, h, t) => { c.fillStyle = '#3a1522'; c.fillRect(0, 0, w, h); c.fillStyle = '#c9a23a'; c.fillRect(0, h - 9, w, 9); c.fillStyle = '#e3bf55'; c.font = '700 44px sans-serif'; c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillText('화 성 바 른 초 등 학 교', 1010, 60); c.fillStyle = '#1c3a5a'; c.beginPath(); c.arc(750, 52, 36, 0, 7); c.fill(); c.strokeStyle = '#e8ddb0'; c.lineWidth = 3; c.stroke(); { const im = new Image(); im.onload = () => { c.drawImage(im, 712, 14, 76, 76); t.needsUpdate = true; }; im.src = getLogo(); } });
     plane(16, 1.15, 0.06, 5.75, (SZ0 + SZ1) / 2, Math.PI / 2, bas('#ffffff', { map: curT }));
     /* 무대 앞 양쪽 계단과 스피커 */
     [[SZ0 + 0.2, SZ0 + 1.8], [SZ1 - 1.8, SZ1 - 0.2]].forEach(q => { box(0, 0, q[0], 0.35, 0.6, q[1], '#d9bb8c'); box(0.35, 0, q[0], 0.7, 0.3, q[1], '#d9bb8c'); blocks.push([0, q[0], 0.7, q[1]]); });
