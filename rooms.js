@@ -692,7 +692,7 @@
     /* 3은 다목적실: 더 넓고 나무 무늬 바닥, 매트 색이 세 가지 */
     const K = kit(THREE), { g, lam, bas, plane, tex, mbox, mflush } = K;
     const W = M || DN ? 9 : 8.5, D = DN ? 18 : M ? 16 : 12, H = 2.9, blocks = [];
-    const FZ = DN ? 2.1 : M ? 14.1 : 9.9, WN = DN ? [5.65, 12.25] : M ? [4.55, 10.15] : [5.85], BZ = DN ? 15.8 : M ? 1.4 : 1.75, OW = DN ? [[1.0, 4.4], [5.4, 8.2], [10.0, 12.6], [13.2, 15.8]] : M ? [[0.6, 2.6], [4.6, 7.9], [9.0, 11.6], [13.0, 15.4]] : [[6.2, 8.7], [9.1, 11.7]], MX0 = 1.6, MX1 = 7.4, MY1 = 2.35, DARK = '#3d4250', PC2 = '#c9c189';
+    const FZ = DN ? 2.1 : M ? 14.1 : 9.9, WN = DN ? [5.65, 12.25] : M ? [4.55, 10.15] : [5.12], WW = M || DN ? 3.9 : 3.36, BZ = DN ? 15.8 : M ? 1.4 : 1.75, OW = DN ? [[1.0, 4.4], [5.4, 8.2], [10.0, 12.6], [13.2, 15.8]] : M ? [[0.6, 2.6], [4.6, 7.9], [9.0, 11.6], [13.0, 15.4]] : [[6.2, 8.7], [9.1, 11.7]], MX0 = 1.6, MX1 = 7.4, MY1 = 2.35, DARK = '#3d4250', PC2 = '#c9c189';
     const PC = no === 1 ? '#8f9297' : M ? '#86ab52' : '#6c9d34', CR = '#f1ecd2', WHITE = '#f3f2ec', LIME = '#a8cf62', WOOD = '#c59b6c', WOOD2 = '#b08652';
     const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
     /* 바닥(회청색 매트 바닥)과 천장 */
@@ -717,7 +717,7 @@
     const pillar = (x0, z0, x1, z1) => { mbox(x0, 0, z0, x1, H, z1, WHITE); mbox(x0 - 0.05, 0.02, z0 - 0.05, x1 + 0.05, LOW, z1 + 0.05, CR); mbox(x0 - 0.05, LOW + 0.008, z0 - 0.05, x1 + 0.05, TOP, z1 + 0.05, PC); blocks.push([x0 - 0.05, z0 - 0.05, x1 + 0.05, z1 + 0.05]); };
     pads('N', 0, W, 2, 0); pads('S', 0, W, 2, 1);
     if (M) { pads('W', 0, D, 1, 0); [[0, 0.6], [2.6, 4.6], [11.6, 13.0], [15.4, D]].forEach((q, i) => pads('W', q[0], q[1], 3, i)); } else if (!DN) { pads('W', 0, 6.0, 2, 0); pads('W', 6.0, D, 1, 1); mbox(0, LOW + 0.008, 8.75, T, TOP, 9.05, PC); }
-    if (M) { pads('E', 0, 0.45, 2, 1); pads('E', 2.35, 7.0, 1, 0); pads('E', 7.7, 12.6, 1, 1); pads('E', 15.6, D, 2, 0); } else { pads('E', 0, 0.45, 2, 1); pads('E', 2.35, 6.9, 1, 0); pads('E', 6.4, 6.9, 3, 0); pads('E', 7.6, 8.4, 2, 1); pads('E', 11.4, D, 2, 0); }
+    if (M) { pads('E', 0, 0.45, 2, 1); pads('E', 2.35, 7.0, 1, 0); pads('E', 7.7, 12.6, 1, 1); pads('E', 15.6, D, 2, 0); } else { pads('E', 0, 0.25, 2, 1); pads('E', 3.25, 6.9, 1, 0); pads('E', 7.6, 8.4, 2, 1); pads('E', 11.4, D, 2, 0); }
     if (M) { pillar(W - 0.45, 7.0, W, 7.7); pillar(0, 8.0, 0.35, 8.9); mbox(0, TOP + 0.01, 7.99, 0.36, H, 8.91, DARK); mbox(0.3, 1.0, D - T - 0.02, 0.62, 1.5, D - T, '#e23a55'); mbox(4.47, 0, 0.3, 4.53, 0.004, D - 0.3, '#d8343f'); mbox(0.3, 0, 9.6, W - 0.3, 0.004, 9.66, '#d8343f'); } else if (!DN) { pillar(W - 0.45, 6.9, W, 7.6); pillar(0, 3.9, 0.3, 4.5); }
     /* 남쪽 연두색 벽의 환기구, 북쪽 흰 벽의 분전함과 작은 철문, 스위치 */
     mbox(1.0, 2.25, D - 0.02, 1.45, 2.5, D, '#f1f1ee');
@@ -737,7 +737,7 @@
       c.fillStyle = 'rgba(170,185,182,0.9)'; for (let x = 0; x < w; x += 44) { c.beginPath(); c.arc(x + 22, 232, 22, 0, Math.PI); c.fill(); } c.fillStyle = 'rgba(245,247,246,0.92)'; for (let x = 0; x < w; x += 44) { c.beginPath(); c.arc(x + 22, 230, 19, 0, Math.PI); c.fill(); }
       c.fillStyle = '#ffffff'; for (let x = 30; x < w; x += 90) { c.beginPath(); c.arc(x, 296, 12, 0, 7); c.arc(x + 14, 300, 9, 0, 7); c.arc(x - 13, 301, 8, 0, 7); c.fill(); }
       for (let i = 0; i < 3; i++) { const x = i * (w / 3); grain(c, x, 0, 14, h, WOOD); grain(c, x + w / 3 - 14, 0, 14, h, WOOD); grain(c, x + w / 6 - 7, 0, 14, h, WOOD); grain(c, x, 0, w / 3, 12, WOOD); grain(c, x, h - 12, w / 3, 12, WOOD); grain(c, x, 96, w / 3, 10, WOOD); } });
-    const wM = bas('#ffffff', { map: winT }); WN.forEach(z => plane(3.9, 1.6, W - 0.02, LOW + 0.03 + 0.8, z, -Math.PI / 2, wM));
+    const wM = bas('#ffffff', { map: winT }); WN.forEach(z => plane(WW, 1.6, W - 0.02, LOW + 0.03 + 0.8, z, -Math.PI / 2, wM));
     /* 바깥 창(서): 회색 틀 2단 창 두 묶음과 안전 봉 */
     const outT = tex(512, 300, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#cfe0ea'); gr.addColorStop(1, '#dfe6e2'); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.fillStyle = '#a8603f'; c.fillRect(40, 30, 300, 270); c.fillStyle = '#cdd6da'; for (let r = 0; r < 3; r++) for (let i = 0; i < 4; i++) c.fillRect(62 + i * 70, 50 + r * 84, 44, 52); c.fillStyle = '#d8c79a'; c.fillRect(360, 60, 152, 240);
       c.fillStyle = '#8d9499'; c.fillRect(0, 0, w, 9); c.fillRect(0, h - 9, w, 9); c.fillRect(0, 112, w, 10); for (let i = 0; i <= 3; i++) c.fillRect(Math.min(w - 9, i * (w / 3) - (i ? 5 : 0)), 0, 10, h); c.fillStyle = '#c9cdd0'; c.fillRect(0, 222, w, 6); c.fillRect(0, 252, w, 6); });
