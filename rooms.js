@@ -937,8 +937,9 @@
   function science(THREE, no) {
     const K = kit(THREE), { g, lam, bas, plane, tex, mbox, mflush } = K;
     const W = 9.5, D = 13, H = 3.5, blocks = [], FLIP = no === 1;
-    const HE = no === 3; /* 3은 실과실: 실험대 6개, 창 쪽 수납장 없음, 복도 쪽에 나무틀 창 */
-    const C = HE ? { cor: '#f1e4dc', corP: '#c9b3e6', win: '#f2ab9c', winP: '#c9b3e6', backP: '#a9dcc0', top: '#9fc3dc', cab: '#c9d3dc' } : no === 2 ? { cor: '#b99bdc', corP: '#bfe3c4', win: '#c6e7ba', winP: '#f2b3a6', backP: '#f2b469', top: '#cfe8b4', cab: '#b5cc4a' }
+    const ART = no === 4, HE = no === 3 || ART; /* 4는 미술실: 실과실과 같고 책상 상판만 초록 */
+    /* 3은 실과실: 실험대 6개, 창 쪽 수납장 없음, 복도 쪽에 나무틀 창 */
+    const C = HE ? { cor: '#f1e4dc', corP: '#c9b3e6', win: '#f2ab9c', winP: '#c9b3e6', backP: '#a9dcc0', top: ART ? '#a9d68f' : '#9fc3dc', cab: '#c9d3dc' } : no === 2 ? { cor: '#b99bdc', corP: '#bfe3c4', win: '#c6e7ba', winP: '#f2b3a6', backP: '#f2b469', top: '#cfe8b4', cab: '#b5cc4a' }
       : { cor: '#b99bdc', corP: '#f2b3a6', win: '#f4b9ad', winP: '#8fb8e6', backP: '#8fb8e6', top: '#8fd0ea', cab: '#c9d3dc' };
     const WHITE = '#f4f3ec', WOOD = '#c59b6c', WOOD2 = '#b08652', CEIL = '#9fb9cf', DUCT = '#e9eef0', GRAY = '#b9b9b6';
     const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -1053,13 +1054,13 @@
     const B = FLIP ? blocks.map(b => [b[0], D - b[3], b[2], D - b[1]]) : blocks;
     const SP = [[1.2, 2.3, -Math.PI / 2 - 0.3], [4.75, 11.6, 0], [4.75, 3.0, Math.PI], [8.2, 6.9, Math.PI / 2], [1.3, 7.6, -Math.PI / 2]];
     return {
-      name: HE ? '실과실' : '과학실' + no, group: root, size: { w: W, d: D, h: H }, spawn: { x: 1.2, z: fz(2.3), yaw: fy(-Math.PI / 2 - 0.3) }, blocks: B, pad: 0.12,
+      name: ART ? '미술실' : HE ? '실과실' : '과학실' + no, group: root, size: { w: W, d: D, h: H }, spawn: { x: 1.2, z: fz(2.3), yaw: fy(-Math.PI / 2 - 0.3) }, blocks: B, pad: 0.12,
       spots: SP.map(s => [s[0], fz(s[1]), fy(s[2])]), doors: [{ x: 0, z: fz(2.3), n: '앞문' }, { x: 0, z: fz(11.0), n: '뒷문' }], dispose: () => { }
     };
   }
 
-  const BUILDERS = { gym, classroom, auditorium, library, play1: T => playroom(T, 1), play2: T => playroom(T, 2), multi: T => playroom(T, 3), dance: T => playroom(T, 4), music, byeol, science1: T => science(T, 1), science2: T => science(T, 2), home: T => science(T, 3) };
-  const NAMES = { gym: '체육관', classroom: '일반 교실', auditorium: '시청각실', library: '바른숲도서관', play1: '놀이체육실1', play2: '놀이체육실2', multi: '다목적실', dance: '무용실', music: '음악실', byeol: '별다방', science1: '과학실1', science2: '과학실2', home: '실과실' };
+  const BUILDERS = { gym, classroom, auditorium, library, play1: T => playroom(T, 1), play2: T => playroom(T, 2), multi: T => playroom(T, 3), dance: T => playroom(T, 4), music, byeol, science1: T => science(T, 1), science2: T => science(T, 2), home: T => science(T, 3), art: T => science(T, 4) };
+  const NAMES = { gym: '체육관', classroom: '일반 교실', auditorium: '시청각실', library: '바른숲도서관', play1: '놀이체육실1', play2: '놀이체육실2', multi: '다목적실', dance: '무용실', music: '음악실', byeol: '별다방', science1: '과학실1', science2: '과학실2', home: '실과실', art: '미술실' };
   /* 다른 파일에서 만든 실을 더할 때 쓴다: SchoolRooms.add('아이디', '이름', 만드는함수) */
   window.SchoolRooms = { list: () => Object.keys(BUILDERS), names: NAMES, build: (id, THREE) => (BUILDERS[id] || BUILDERS.gym)(THREE), add: (id, name, fn) => { BUILDERS[id] = fn; NAMES[id] = name; } };
 })();
