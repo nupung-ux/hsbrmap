@@ -1135,11 +1135,14 @@
     const lm = bas('#fffef6'); [[2.0, 2.4], [5.0, 2.4], [8.0, 2.4], [2.0, 6.4], [5.0, 6.4], [8.0, 6.4], [2.0, 9.6], [5.0, 9.6], [8.0, 9.6]].forEach(q => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 0.3), lm); m.rotation.x = Math.PI / 2; m.position.set(q[0], H - 0.01, q[1]); g.add(m); });
     [[3.5, 4.4], [6.5, 8.0]].forEach(q => { mbox(q[0] - 0.45, H - 0.07, q[1] - 0.45, q[0] + 0.45, H, q[1] + 0.45, '#f4f4f0'); mbox(q[0] - 0.25, H - 0.075, q[1] - 0.25, q[0] + 0.25, H - 0.07, q[1] + 0.25, '#c9ccc8'); });
     mflush();
-    g.add(new THREE.AmbientLight(0xffffff, 0.84)); const sun = new THREE.DirectionalLight(0xffffff, 0.28); sun.position.set(8, 7, 4); g.add(sun);
+    /* 실제 교실은 앞뒤가 반대: 칠판과 교사 책상이 남쪽 끝(복도에서 들어오면 안쪽 문 쪽)에 있다. 통째로 남북을 뒤집는다 */
+    const root = new THREE.Group(); g.scale.z = -1; g.position.z = D; root.add(g);
+    const fz = z => D - z, fy = a => Math.PI - a;
+    root.add(new THREE.AmbientLight(0xffffff, 0.84)); const sun = new THREE.DirectionalLight(0xffffff, 0.28); sun.position.set(8, 7, 4); root.add(sun);
     return {
-      name: '컴퓨터실', group: g, size: { w: W, d: D, h: H }, spawn: { x: 0.9, z: 1.6, yaw: -Math.PI / 2 }, blocks, pad: 0.13,
-      spots: [[0.9, 1.6, -Math.PI / 2], [5.0, 10.2, 0], [9.2, 2.2, Math.PI * 0.75], [0.9, 9.6, -Math.PI / 2]],
-      doors: [{ x: 0, z: 1.6, n: '앞문' }, { x: 0, z: 9.6, n: '뒷문' }], dispose: () => { }
+      name: '컴퓨터실', group: root, size: { w: W, d: D, h: H }, spawn: { x: 0.9, z: fz(9.6), yaw: fy(-Math.PI / 2) }, blocks: blocks.map(b => [b[0], D - b[3], b[2], D - b[1]]), pad: 0.13,
+      spots: [[0.9, 1.6, -Math.PI / 2], [5.0, 10.2, 0], [9.2, 2.2, Math.PI * 0.75], [0.9, 9.6, -Math.PI / 2]].map(q => [q[0], fz(q[1]), fy(q[2])]),
+      doors: [{ x: 0, z: fz(9.6), n: '뒷문' }, { x: 0, z: fz(1.6), n: '앞문' }], dispose: () => { }
     };
   }
 
