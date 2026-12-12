@@ -1889,7 +1889,9 @@ function recStart(){const cv=$('view');if(!cv.captureStream||!window.MediaRecord
   let mr;try{mr=new MediaRecorder(cv.captureStream(30),mt?{mimeType:mt,videoBitsPerSecond:6000000}:undefined);}catch(e){toast('이 기기에서는 녹화가 안 돼요');return;}
   const chunks=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
   mr.onstop=()=>{const type=mr.mimeType||mt||'video/webm',ext=type.indexOf('mp4')>=0?'mp4':'webm',b=new Blob(chunks,{type}),d=new Date(),pad=n=>String(n).padStart(2,'0');
-    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='화성바른초_탐방_'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes())+'.'+ext;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);toast('영상을 저장했어요');};
+    const fn='화성바른초_탐방_'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes())+'.'+ext;
+    const plain=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);toast('영상을 저장했어요');};
+    if(window.claude&&window.claude.use){window.claude.use('downloads').then(dl=>{if(!dl)return plain();b.arrayBuffer().then(buf=>dl.save({filename:fn,data:new Uint8Array(buf)})).then(()=>toast('영상을 저장했어요')).catch(()=>toast('저장을 취소했어요'));}).catch(plain);}else plain();};
   mr.start(1000);rec={mr,t0:performance.now(),iv:setInterval(()=>{const sec=Math.floor((performance.now()-rec.t0)/1000);$('recT').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');},500)};$('recT').textContent='0:00';$('recBar').hidden=false;$('btnRec').textContent='■ 녹화 멈추기';}
 function recStop(){if(!rec)return;clearInterval(rec.iv);try{rec.mr.stop();}catch(e){}rec=null;$('recBar').hidden=true;$('btnRec').textContent='● 녹화';}
 $('btnRec').onclick=()=>{document.body.classList.remove('mopen');$('btnMenu').textContent='메뉴';if(rec)recStop();else recStart();};$('btnRecStop').onclick=recStop;
