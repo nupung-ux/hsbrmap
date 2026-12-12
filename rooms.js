@@ -1099,15 +1099,15 @@
       for (let r = 0; r < 5; r++) for (let i = 0; i < 13; i++) { c.fillStyle = r === 0 ? '#c9ced3' : CL[(i + r) % CL.length]; if (R() < 0.15) c.fillStyle = '#e7eaec'; c.fillRect(kx + 6 + i * 22.5 + (r % 2) * 6, ky + 6 + r * 26, 19, 21); }
       ['#f3a07c', '#f3a07c', '#f3a07c'].forEach((col, i) => { c.fillStyle = col; c.fillRect(kx + 20 + i * 90, ky + kh + 8, 60, 14); });
     });
-    plane(4.2, 1.4, 7.5, 1.45, 0.025, 0, bas('#ffffff', { map: bt }));
-    mbox(4.25, 1.55, 0.03, 5.95, 2.5, 0.11, '#141619'); plane(1.62, 0.87, 5.1, 2.025, 0.115, 0, bas('#1f2933'));
+    plane(4.2, 1.4, 4.6, 1.45, 0.025, 0, bas('#ffffff', { map: bt }));
     /* 교사 책상(모니터 두 대)과 검정 의자 */
     const DT = '#e9dfc6', LEG = '#f2f2ef', BK = '#16181b';
     const desk = (x0, z0, x1, z1, front) => { mbox(x0, 0.7, z0, x1, 0.74, z1, DT); [[x0, z0], [x1 - 0.05, z0], [x0, z1 - 0.05], [x1 - 0.05, z1 - 0.05]].forEach(q => mbox(q[0], 0, q[1], q[0] + 0.05, 0.7, q[1] + 0.05, LEG)); if (front) mbox(x0 + 0.05, 0.22, z0 + 0.01, x1 - 0.05, 0.68, z0 + 0.03, '#d9c9a4'); };
     const mon = (x, z) => { mbox(x - 0.28, 0.96, z - 0.02, x + 0.28, 1.3, z + 0.02, BK); mbox(x - 0.03, 0.74, z + 0.0, x + 0.03, 0.97, z + 0.04, '#2a2c30'); mbox(x - 0.12, 0.74, z - 0.06, x + 0.12, 0.755, z + 0.1, '#2a2c30'); };
-    desk(3.0, 1.0, 5.2, 1.7, false); [3.6, 4.6].forEach(x => { mon(x, 1.25); mbox(x - 0.22, 0.74, 1.4, x + 0.22, 0.76, 1.55, '#2b2e33'); });
-    mbox(3.95, 0.42, 1.9, 4.45, 0.5, 2.35, BK); mbox(3.95, 0.5, 2.3, 4.45, 1.2, 2.36, BK); mbox(4.17, 0, 2.08, 4.23, 0.42, 2.14, '#3a3d42'); mbox(3.95, 0.02, 1.95, 4.45, 0.05, 2.4, '#3a3d42');
-    blocks.push([2.9, 0.9, 5.3, 2.45]);
+    /* 교사 책상과 의자(일반 교실처럼 창 쪽 앞): 의자는 칠판 쪽에 있고 학생 쪽(남)을 본다. 모니터는 교사 쪽을 본다 */
+    desk(7.0, 1.55, 8.6, 2.3, false); [7.45, 8.15].forEach(x => { mbox(x - 0.28, 0.96, 2.08, x + 0.28, 1.3, 2.12, BK); mbox(x - 0.03, 0.74, 2.12, x + 0.03, 0.97, 2.16, '#2a2c30'); mbox(x - 0.12, 0.74, 2.06, x + 0.12, 0.755, 2.22, '#2a2c30'); mbox(x - 0.22, 0.74, 1.7, x + 0.22, 0.76, 1.85, '#2b2e33'); });
+    mbox(7.55, 0.42, 0.95, 8.05, 0.5, 1.4, BK); mbox(7.55, 0.5, 0.9, 8.05, 1.2, 0.96, BK); mbox(7.77, 0, 1.15, 7.83, 0.42, 1.21, '#3a3d42'); mbox(7.55, 0.02, 0.9, 8.05, 0.05, 1.45, '#3a3d42');
+    blocks.push([6.9, 0.85, 8.7, 2.4]);
     /* 학생 자리: 나무색 상판 2인용 책상 3열 4줄, 모두 앞(북)을 본다. 모니터 두 대, 키보드, 마우스, 흰 웹캠, 연두 의자, 책상 아래 본체 */
     const CH = '#c8cf6e', CL2 = '#9aa0a6';
     [3.4, 5.1, 6.8, 8.5].forEach(z => [2.3, 5.0, 7.7].forEach(xc => {
@@ -1138,6 +1138,11 @@
     /* 실제 교실은 앞뒤가 반대: 칠판과 교사 책상이 남쪽 끝(복도에서 들어오면 안쪽 문 쪽)에 있다. 통째로 남북을 뒤집는다 */
     const root = new THREE.Group(); g.scale.z = -1; g.position.z = D; root.add(g);
     const fz = z => D - z, fy = a => Math.PI - a;
+    {const tvT = tex(512, 288, (c, w, h) => { const gr = c.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#22344f'); gr.addColorStop(1, '#3d6a92'); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(255,255,255,0.95)'; c.font = '700 52px sans-serif'; c.fillText('여기는', w / 2, h / 2 - 46); c.fillStyle = '#ffe28a'; c.font = '800 66px sans-serif'; c.fillText('컴퓨터실입니다', w / 2, h / 2 + 34); });
+      const tv = new THREE.Group(); tv.position.set(W - 0.8, 0, D - 0.75); tv.rotation.y = Math.PI + 0.45; root.add(tv);
+      const tb = (x0, y0, z0, x1, y1, z1, c) => { const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), lam(c)); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); tv.add(m); };
+      tb(-0.85, 1.35, -0.03, 0.85, 2.32, 0.03, '#15171a'); const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.62, 0.9), bas('#ffffff', { map: tvT })); scr.position.set(0, 1.835, 0.032); tv.add(scr);
+      tb(-0.04, 0.08, -0.06, 0.04, 1.4, -0.02, '#8d9296'); tb(-0.5, 0.02, -0.3, 0.5, 0.08, 0.3, '#3a3d42'); blocks.push([W - 1.4, 0.15, W - 0.2, 1.35]);}
     root.add(new THREE.AmbientLight(0xffffff, 0.84)); const sun = new THREE.DirectionalLight(0xffffff, 0.28); sun.position.set(8, 7, 4); root.add(sun);
     return {
       name: '컴퓨터실', group: root, size: { w: W, d: D, h: H }, spawn: { x: 0.9, z: fz(9.6), yaw: fy(-Math.PI / 2) }, blocks: blocks.map(b => [b[0], D - b[3], b[2], D - b[1]]), pad: 0.13,
