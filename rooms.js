@@ -1267,87 +1267,110 @@
     };
   }
 
-  /* ───────── 급식실 (배치도 크기 25.5 x 27m) ─────────
-     북쪽(z=0) 노란 벽: 조리실 스테인리스 문, 반투명 미닫이문, 벽걸이 TV, 흰 수납장. 서쪽(x=0) 큰 창 줄(밖에 주차장).
-     남쪽(z=D) 연두 벽: 흰 양문, 벽시계. 동쪽(x=W) 복도 쪽: 스테인리스 문 두 쌍 안쪽에 흰 틀 방충망 접이문, 연두 벽에 수저 그림과 식단 게시판.
-     흰 상판 긴 식탁을 둘씩 붙여 줄줄이, 양쪽에 주황 둥근 회전 의자. 색깔 기둥. 남동쪽 구석은 등받이 의자 교직원 식탁 */
+  /* ───────── 급식실 (사진 기준, 배치도보다 넓게 33 x 35m) ─────────
+     북쪽(z=0) 노란 벽: 조리실로 통하는 스테인리스 틀 개구부들(반투명 연두 미닫이, 냉장고 칸, 열린 칸), 그 앞은 배식대와 수저 카트(식탁 없음), 입구 가까이 벽걸이 TV.
+     남쪽(z=D) 노란 벽(뒷문 쪽, 문 없음), 서쪽(x=0) 연두 벽(입구 반대쪽, 식수대, 벽시계). 창은 남서 모서리 양쪽 벽에만.
+     동쪽(x=W) 복도 쪽: 문 두 쌍(안쪽 흰 틀 방충망 접이문), 앞문 옆 튀어나온 연두 벽에 수저 그림과 식단 게시판.
+     흰 상판 식탁 둘씩 붙여 넓게, 주황 둥근 회전 의자. 서북쪽 하늘색 기둥 옆 두 줄은 유치원 자리(주황 등받이 의자) */
   function cafeteria(THREE) {
-    const K = kit(THREE), { g, lam, bas, box, plane, tex, mbox, mflush } = K;
-    const W = 25.5, D = 27, H = 3.3, blocks = [];
-    const DZ0 = 2.7, DZ1 = 21.3; /* 복도 쪽 문 두 쌍 가운데 */
-    /* 바닥: 테라조 타일 */
+    const K = kit(THREE), { g, lam, bas, plane, tex, mbox, mflush } = K;
+    const W = 33.15, D = 35.1, H = 3.6, blocks = [];
+    const DZ0 = 3.5, DZ1 = 27.7; /* 복도 쪽 문 두 쌍 가운데(앞문 북쪽, 뒷문 남쪽) */
+    const YEL = '#e9d98a', GRN = '#b9dbb0', SS = '#c3c8cc';
     const ft = tex(256, 256, (c, w, h) => { c.fillStyle = '#e4e4e0'; c.fillRect(0, 0, w, h); let sd = 17; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 1800; i++) { const v = R(); c.fillStyle = v < 0.45 ? 'rgba(60,60,60,0.55)' : v < 0.7 ? 'rgba(150,150,150,0.5)' : 'rgba(255,255,255,0.8)'; const s = 1 + R() * 2.2; c.fillRect(R() * w, R() * h, s, s); } c.strokeStyle = 'rgba(120,120,115,0.35)'; c.lineWidth = 2; c.strokeRect(0, 0, w, h); }, W / 0.6, D / 0.6);
     const fl = new THREE.Mesh(new THREE.PlaneGeometry(W, D), lam('#ffffff', { map: ft })); fl.rotation.x = -Math.PI / 2; fl.position.set(W / 2, 0, D / 2); g.add(fl);
-    /* 천장: 흰 타공판, 네모 LED 판, 천장형 에어컨 */
     const ct = tex(128, 128, (c, w, h) => { c.fillStyle = '#f2f1ec'; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(140,138,130,0.35)'; for (let y = 6; y < h; y += 8) for (let x = 6; x < w; x += 8) c.fillRect(x, y, 1.6, 1.6); c.strokeStyle = 'rgba(150,148,140,0.6)'; c.strokeRect(0.5, 0.5, w - 1, h - 1); }, W / 0.6, D / 0.6);
     const ce = new THREE.Mesh(new THREE.PlaneGeometry(W, D), lam('#ffffff', { map: ct })); ce.rotation.x = Math.PI / 2; ce.position.set(W / 2, H, D / 2); g.add(ce);
-    const lm = bas('#fffef6'); for (let x = 2.2; x < W - 1; x += 3.2) for (let z = 1.8; z < D - 1; z += 2.4) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.6), lm); m.rotation.x = Math.PI / 2; m.position.set(x, H - 0.01, z); g.add(m); }
-    [[5, 6], [12.5, 6], [20, 6], [5, 15], [12.5, 15], [20, 15], [5, 23], [12.5, 23], [20, 23]].forEach(q => { mbox(q[0] - 0.42, H - 0.06, q[1] - 0.42, q[0] + 0.42, H, q[1] + 0.42, '#f6f6f2'); mbox(q[0] - 0.25, H - 0.065, q[1] - 0.25, q[0] + 0.25, H - 0.06, q[1] + 0.25, '#9a9c9c'); });
-    /* 벽 색: 북 노랑, 남 연두, 동 흰색(문 옆 연두), 서쪽은 창 */
-    plane(W, H, W / 2, H / 2, 0, 0, lam('#e9d98a')); plane(W, H, W / 2, H / 2, D, Math.PI, lam('#b9dbb0')); plane(D, H, W, H / 2, D / 2, -Math.PI / 2, lam('#f1efe6')); plane(D, H, 0, H / 2, D / 2, Math.PI / 2, lam('#eeeee8'));
-    [[0, 0, W, 0.03], [0, D - 0.03, W, D], [W - 0.03, 0, W, D]].forEach(q => mbox(q[0], 0, q[1], q[2], 0.1, q[3], '#a7a8a3'));
-    /* 서쪽 창 줄: 밖에 주차된 차와 초록 울타리 */
+    const lm = bas('#fffef6'); for (let x = 2.6; x < W - 1; x += 3.6) for (let z = 2.2; z < D - 1; z += 3.0) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.6), lm); m.rotation.x = Math.PI / 2; m.position.set(x, H - 0.01, z); g.add(m); }
+    [[6, 7], [16.5, 7], [27, 7], [6, 18], [16.5, 18], [27, 18], [6, 29], [16.5, 29], [27, 29]].forEach(q => { mbox(q[0] - 0.42, H - 0.06, q[1] - 0.42, q[0] + 0.42, H, q[1] + 0.42, '#f6f6f2'); mbox(q[0] - 0.25, H - 0.065, q[1] - 0.25, q[0] + 0.25, H - 0.06, q[1] + 0.25, '#9a9c9c'); });
+    /* 벽: 북 노랑(조리실 쪽), 남 노랑(뒷문 쪽), 서 연두(입구 반대쪽), 동 흰색 */
+    plane(W, H, W / 2, H / 2, 0, 0, lam(YEL)); plane(W, H, W / 2, H / 2, D, Math.PI, lam(YEL)); plane(D, H, W, H / 2, D / 2, -Math.PI / 2, lam('#f1efe6')); plane(D, H, 0, H / 2, D / 2, Math.PI / 2, lam(GRN));
+    [[0, 0, W, 0.03], [0, D - 0.03, W, D], [0, 0, 0.03, D], [W - 0.03, 0, W, D]].forEach(q => mbox(q[0], 0, q[1], q[2], 0.1, q[3], '#a7a8a3'));
+    /* 창: 남서 모서리 양쪽 벽에만(밖에 주차된 차와 초록 울타리, 번호판 없음) */
     const wt = tex(1024, 256, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#dfe9f0'); gr.addColorStop(0.55, '#eef2f2'); gr.addColorStop(1, '#a9a9a4'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
       c.fillStyle = '#b06e52'; c.fillRect(0, 30, 220, 120); c.fillStyle = 'rgba(80,40,30,0.3)'; for (let y = 30; y < 150; y += 7) c.fillRect(0, y, 220, 1.5); c.fillStyle = '#5b9a4c'; for (let x = 0; x < w; x += 7) c.fillRect(x, 122, 2.5, 40); c.fillRect(0, 122, w, 3);
       let sd = 3; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647; const cs = ['#f4f4f2', '#2b2e33', '#9aa1a8', '#c9ccd0', '#3f4f66'];
       for (let x = 10; x < w - 60; x += 62 + R() * 18) { c.fillStyle = cs[Math.floor(R() * cs.length)]; c.fillRect(x, 158, 54, 30); c.fillRect(x + 8, 146, 38, 16); c.fillStyle = 'rgba(40,50,60,0.6)'; c.fillRect(x + 11, 149, 32, 10); c.fillStyle = '#1d1f22'; c.fillRect(x + 6, 184, 10, 8); c.fillRect(x + 38, 184, 10, 8); }
       c.fillStyle = '#f2f3f1'; for (let x = 0; x <= w; x += 128) c.fillRect(x - 4, 0, 8, h); c.fillRect(0, 0, w, 8); c.fillRect(0, h * 0.42, w, 6); c.fillRect(0, h - 8, w, 8); });
-    for (let z = 0.6; z < D - 3; z += 8.6) plane(8.2, 2.1, 0.03, 1.85, z + 4.1, Math.PI / 2, bas('#ffffff', { map: wt }));
-    mbox(0, 0, 0, 0.18, 0.8, D, '#e9e8e2');
-    /* 기둥: 보라, 연두, 주황, 분홍, 하늘, 흰색 */
-    const COLS = [[6.4, 6.75, '#bda6d9'], [12.8, 6.75, '#f1efe6'], [19.2, 6.75, '#e3a35c'], [6.4, 13.5, '#a8cf6a'], [12.8, 13.5, '#bda6d9'], [19.2, 13.5, '#f1efe6'], [6.4, 20.25, '#e9a7a0'], [12.8, 20.25, '#f1efe6'], [19.2, 20.25, '#a9bccd']];
-    COLS.forEach(q => { mbox(q[0] - 0.4, 0, q[1] - 0.4, q[0] + 0.4, H, q[1] + 0.4, q[2]); mbox(q[0] - 0.42, 0, q[1] - 0.42, q[0] + 0.42, 0.1, q[1] + 0.42, '#a7a8a3'); blocks.push([q[0] - 0.4, q[1] - 0.4, q[0] + 0.4, q[1] + 0.4]); });
-    /* 식탁(흰 상판, 검은 테두리, 흰 다리)과 주황 둥근 의자 넷. 의자 원판은 한 덩어리 인스턴스로 */
+    plane(11.0, 2.3, 0.04, 1.85, D - 6.0, Math.PI / 2, bas('#ffffff', { map: wt })); plane(11.0, 2.3, 6.0, 1.85, D - 0.04, Math.PI, bas('#ffffff', { map: wt }));
+    mbox(0, 0, D - 11.6, 0.18, 0.7, D, '#e9e8e2'); mbox(0, 0, D - 0.18, 11.6, 0.7, D, '#e9e8e2');
+    /* 기둥: 서북쪽 하늘색(유치원 자리 옆), 보라, 연두, 주황, 분홍, 흰색 */
+    const CX = [8.3, 16.6, 24.9], CZ = [8.8, 17.5, 26.3], CC = ['#a9bccd', '#bda6d9', '#f1efe6', '#a8cf6a', '#f1efe6', '#bda6d9', '#e3a35c', '#f1efe6', '#e9a7a0'];
+    CZ.forEach((z, j) => CX.forEach((x, i) => { mbox(x - 0.42, 0, z - 0.42, x + 0.42, H, z + 0.42, CC[j * 3 + i]); mbox(x - 0.44, 0, z - 0.44, x + 0.44, 0.1, z + 0.44, '#a7a8a3'); blocks.push([x - 0.42, z - 0.42, x + 0.42, z + 0.42]); }));
+    /* 식탁과 의자 */
     const stools = [];
-    const table = (x0, z0) => { const x1 = x0 + 1.8, z1 = z0 + 0.72; mbox(x0, 0.71, z0, x1, 0.74, z1, '#2b2d31'); mbox(x0 + 0.015, 0.74, z0 + 0.015, x1 - 0.015, 0.75, z1 - 0.015, '#f2f0ea');
+    const table = (x0, z0, kid) => { const x1 = x0 + 1.8, z1 = z0 + 0.72; mbox(x0, 0.71, z0, x1, 0.74, z1, '#2b2d31'); mbox(x0 + 0.015, 0.74, z0 + 0.015, x1 - 0.015, 0.75, z1 - 0.015, '#f2f0ea');
       [x0 + 0.1, x1 - 0.14].forEach(x => { mbox(x, 0.05, z0 + 0.12, x + 0.04, 0.71, z0 + 0.16, '#f4f4f2'); mbox(x, 0.05, z1 - 0.16, x + 0.04, 0.71, z1 - 0.12, '#f4f4f2'); mbox(x - 0.01, 0, z0 + 0.06, x + 0.05, 0.12, z0 + 0.2, '#1d1f22'); mbox(x - 0.01, 0, z1 - 0.2, x + 0.05, 0.12, z1 - 0.06, '#1d1f22'); mbox(x - 0.01, 0.3, z0 - 0.45, x + 0.05, 0.34, z1 + 0.45, '#f4f4f2'); mbox(x - 0.03, 0.26, z0 + 0.25, x + 0.07, 0.42, z1 - 0.25, '#2b2d31'); });
       mbox(x0 + 0.1, 0.3, z0 - 0.45, x1 - 0.1, 0.33, z0 - 0.41, '#f4f4f2'); mbox(x0 + 0.1, 0.3, z1 + 0.41, x1 - 0.1, 0.33, z1 + 0.45, '#f4f4f2');
-      [x0 + 0.45, x1 - 0.45].forEach(x => [z0 - 0.42, z1 + 0.42].forEach(z => { stools.push([x, z]); mbox(x - 0.025, 0.08, z - 0.025, x + 0.025, 0.42, z + 0.025, '#c9cdd0'); mbox(x - 0.06, 0, z - 0.06, x + 0.06, 0.1, z + 0.06, '#1d1f22'); }));
-      blocks.push([x0, z0 - 0.6, x1, z1 + 0.6]); };
-    /* 둘씩 붙인 식탁 묶음 세 줄(서쪽, 가운데, 동쪽), 남북으로 줄줄이 */
-    [[1.1], [7.6], [14.0]].forEach(col => { for (let z = 2.0; z < D - 2.6; z += 2.25) { if ([6.75, 13.5, 20.25].some(cz => Math.abs(z + 0.36 - cz) < 0.2)) {} table(col[0], z); table(col[0] + 1.84, z); } });
-    /* 동쪽 문 사이 줄 */
-    for (let z = 6.2; z < 17.5; z += 2.25) { table(20.3, z); }
+      [x0 + 0.45, x1 - 0.45].forEach(x => [[z0 - 0.42, -1], [z1 + 0.42, 1]].forEach(zz => { const z = zz[0]; mbox(x - 0.025, 0.08, z - 0.025, x + 0.025, 0.42, z + 0.025, '#c9cdd0'); mbox(x - 0.06, 0, z - 0.06, x + 0.06, 0.1, z + 0.06, '#1d1f22');
+        if (kid) { mbox(x - 0.19, 0.42, z - 0.18, x + 0.19, 0.47, z + 0.18, '#ee8a2a'); mbox(x - 0.19, 0.47, z + zz[1] * 0.15, x + 0.19, 0.86, z + zz[1] * 0.2, '#ee8a2a'); mbox(x - 0.17, 0.62, z + zz[1] * 0.16, x - 0.13, 0.86, z + zz[1] * 0.19, '#f09a3e'); }
+        else stools.push([x, z]); }));
+      blocks.push([x0, z0 - 0.62, x1, z1 + 0.62]); };
+    /* 북쪽 배식 구역(z 0~6)은 비우고, 그 남쪽부터 넓은 간격으로 */
+    const GX = [2.0, 10.4, 18.7], RZ = []; for (let z = 7.2; z < D - 2.0; z += 3.1) RZ.push(z);
+    GX.forEach((gx, gi) => RZ.forEach((z, ri) => { if (CZ.some(cz => Math.abs(z + 0.36 - cz) < 0.75) && gi < 0) return; const kid = gi === 0 && ri < 2; table(gx, z, kid); table(gx + 1.84, z, kid); }));
+    for (let z = 10.3; z < 24; z += 3.1) { table(27.0, z, false); }
     { const st = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.17, 0.17, 0.045, 18), lam('#eda43a'), stools.length), M4 = new THREE.Matrix4(); stools.forEach((p, i) => { M4.makeTranslation(p[0], 0.445, p[1]); st.setMatrixAt(i, M4); }); g.add(st); }
-    /* 남동쪽 교직원 식탁: 주황 등받이 의자 */
-    [[14.2, 24.4], [16.1, 24.4], [18.0, 24.4]].forEach(q => { mbox(q[0], 0.71, q[1], q[0] + 1.8, 0.75, q[1] + 0.72, '#f2f0ea'); mbox(q[0], 0.7, q[1], q[0] + 1.8, 0.715, q[1] + 0.72, '#2b2d31'); [q[0] + 0.1, q[0] + 1.66].forEach(x => mbox(x, 0, q[1] + 0.3, x + 0.04, 0.7, q[1] + 0.42, '#f4f4f2'));
-      [q[0] + 0.45, q[0] + 1.35].forEach(x => [[q[1] - 0.35, -1], [q[1] + 1.07, 1]].forEach(zz => { const z = zz[0]; mbox(x - 0.2, 0.43, z - 0.2, x + 0.2, 0.47, z + 0.2, '#ee8a2a'); mbox(x - 0.2, 0.47, z + zz[1] * 0.17, x + 0.2, 0.85, z + zz[1] * 0.21, '#ee8a2a'); mbox(x - 0.02, 0, z - 0.02, x + 0.02, 0.43, z + 0.02, '#c9cdd0'); }));
-      blocks.push([q[0], q[1] - 0.6, q[0] + 1.8, q[1] + 1.35]); });
-    /* 북쪽 노란 벽: 흰 수납장(서쪽 끝), 반투명 미닫이문, 손 소독기, 벽걸이 TV, 노란 기둥 벽, 조리실 스테인리스 문, 분전함 */
-    mbox(0.8, 0, 0.05, 3.2, 1.05, 0.65, '#f4f4f2'); mbox(0.8, 1.05, 0.05, 3.2, 1.35, 0.6, '#c9cdd0'); mbox(0.85, 0.75, 0.6, 3.15, 1.0, 0.62, '#7c8186'); blocks.push([0.8, 0, 3.2, 0.7]);
-    const glassDoor = tex(256, 512, (c, w, h) => { c.fillStyle = '#b5b9bc'; c.fillRect(0, 0, w, h); c.fillStyle = '#cfe0c6'; c.fillRect(14, 14, w - 28, h - 28); c.fillStyle = 'rgba(255,255,255,0.45)'; c.fillRect(14, 150, w - 28, 210); c.fillStyle = '#ffffff'; c.fillRect(90, 190, 76, 48); c.strokeStyle = '#d0302a'; c.lineWidth = 4; c.beginPath(); c.arc(128, 214, 16, 0, 7); c.stroke(); c.beginPath(); c.moveTo(116, 202); c.lineTo(140, 226); c.stroke(); });
-    plane(1.9, 2.4, 6.2, 1.2, 0.03, 0, bas('#ffffff', { map: glassDoor })); mbox(5.2, 0, 0, 7.2, 2.5, 0.05, '#a6abb0');
-    mbox(7.7, 0.7, 0.03, 8.0, 1.25, 0.09, '#b0b4b8'); mbox(7.75, 0.8, 0.09, 7.95, 1.15, 0.1, '#5c6066');
+    /* 북쪽 노란 벽: 조리실로 통하는 스테인리스 틀 개구부들 */
+    const kit2 = tex(512, 320, (c, w, h) => { c.fillStyle = '#9fa5ab'; c.fillRect(0, 0, w, h); c.fillStyle = '#d8dcdf'; c.fillRect(0, 0, w, 60); c.fillStyle = '#f6f8f4'; for (let x = 20; x < w; x += 120) c.fillRect(x, 20, 80, 8); c.fillStyle = '#7d848b'; c.fillRect(0, h * 0.62, w, h * 0.38); c.fillStyle = 'rgba(255,255,255,0.12)'; for (let x = 0; x < w; x += 40) c.fillRect(x, h * 0.62, 2, h * 0.38);
+      c.fillStyle = '#c9cdd1'; [[30, 170], [200, 160], [360, 175]].forEach(q => { c.fillRect(q[0], q[1], 130, 22); c.fillRect(q[0] + 6, q[1] + 22, 6, 80); c.fillRect(q[0] + 118, q[1] + 22, 6, 80); c.fillStyle = '#e4e7ea'; c.fillRect(q[0] + 40, q[1] - 46, 6, 46); c.fillRect(q[0] + 40, q[1] - 46, 26, 6); c.fillRect(q[0] + 86, q[1] - 46, 6, 46); c.fillRect(q[0] + 86, q[1] - 46, 26, 6); c.fillStyle = '#c9cdd1'; }); });
+    const frost = tex(256, 512, (c, w, h) => { c.fillStyle = '#c9d7b8'; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(255,255,255,0.35)'; c.fillRect(0, 140, w, 40); c.fillRect(0, 380, w, 26); c.fillStyle = '#ffffff'; c.fillRect(w / 2 - 32, 200, 64, 78); c.strokeStyle = '#d0302a'; c.lineWidth = 4; c.beginPath(); c.arc(w / 2, 226, 15, 0, 7); c.stroke(); c.beginPath(); c.moveTo(w / 2 - 11, 215); c.lineTo(w / 2 + 11, 237); c.stroke(); c.fillStyle = '#d0302a'; c.font = '700 12px sans-serif'; c.textAlign = 'center'; c.fillText('관계자 외', w / 2, 256); c.fillText('출입금지', w / 2, 270); });
+    const fridge = tex(256, 384, (c, w, h) => { c.fillStyle = '#c7ccd0'; c.fillRect(0, 0, w, h); c.fillStyle = '#2b2f33'; c.fillRect(0, 0, w, 40); c.fillStyle = '#6fd0ff'; c.fillRect(150, 12, 40, 14); c.fillStyle = '#2f3438'; c.fillRect(10, 30, 110, 8); for (let k = 0; k < 2; k++) for (let r = 0; r < 2; r++) { const x = 10 + k * 120, y = 50 + r * 165; c.fillStyle = '#d6dadd'; c.fillRect(x, y, 112, 155); c.fillStyle = '#7e8a90'; c.fillRect(x + 14, y + 14, 84, 120); c.fillStyle = 'rgba(255,255,255,0.25)'; c.fillRect(x + 20, y + 20, 14, 108); c.fillStyle = '#2a2d31'; c.fillRect(k ? x + 8 : x + 100, y + 40, 6, 70); } });
+    const opening = (x0, x1, kind) => { mbox(x0 - 0.12, 0, 0, x0, 2.75, 0.14, SS); mbox(x1, 0, 0, x1 + 0.12, 2.75, 0.14, SS); mbox(x0 - 0.12, 2.35, 0, x1 + 0.12, 2.85, 0.14, '#d3d7da'); mbox(x0 - 0.12, 2.5, 0.14, x1 + 0.12, 2.52, 0.15, '#aeb3b8');
+      const w = x1 - x0; if (kind === 'fridge') { plane(w, 2.3, (x0 + x1) / 2, 1.15, 0.02, 0, bas('#ffffff', { map: kit2 })); [x0 + 0.1, (x0 + x1) / 2 + 0.05].forEach(fx => { mbox(fx, 0, 0.1, fx + w / 2 - 0.15, 2.05, 0.8, '#c7ccd0'); plane(w / 2 - 0.15, 1.95, fx + (w / 2 - 0.15) / 2, 1.05, 0.805, 0, bas('#ffffff', { map: fridge })); }); blocks.push([x0, 0, x1, 0.9]); }
+      else { plane(w, 2.35, (x0 + x1) / 2, 1.175, 0.02, 0, bas('#ffffff', { map: kit2 })); const half = kind === 'half'; const sx0 = half ? (x0 + x1) / 2 : x0; plane(x1 - sx0, 2.3, (sx0 + x1) / 2, 1.15, 0.1, 0, bas('#ffffff', { map: frost })); mbox(sx0 - 0.03, 0, 0.08, sx0 + 0.03, 2.3, 0.12, SS); mbox(x0, 0, 0.0, x1, 0.02, 0.15, '#9aa0a6'); blocks.push([x0, 0, x1, 0.4]); } };
+    opening(2.0, 5.4, 'door'); mbox(5.52, 0, 0, 6.4, H, 0.35, YEL); opening(6.9, 10.7, 'fridge'); mbox(10.82, 0, 0, 11.7, H, 0.35, YEL); opening(12.2, 16.2, 'half'); opening(18.4, 22.4, 'half');
+    /* 소화전함, 소화기 표지, 콘센트 */
+    mbox(16.6, 0.9, 0, 17.4, 1.9, 0.12, '#d9dde0'); mbox(16.75, 1.55, 0.12, 16.95, 1.75, 0.13, '#d0302a'); mbox(17.05, 1.62, 0.12, 17.2, 1.7, 0.13, '#ff4a4a'); mbox(16.7, 1.0, 0.12, 17.3, 1.45, 0.125, '#f2f2ee');
+    mbox(23.1, 1.4, 0, 23.4, 1.7, 0.04, '#d0302a'); mbox(23.15, 0.5, 0, 23.5, 1.25, 0.05, '#c6cacd'); [24.0, 24.25, 24.5].forEach(x => mbox(x, 0.35, 0, x + 0.12, 0.5, 0.03, '#f4f4f2'));
+    /* 벽걸이 TV: 입구(동쪽) 가까이 */
     const tvT = tex(512, 288, (c, w, h) => { const gr = c.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#f4c97a'); gr.addColorStop(1, '#e98a4b'); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.fillStyle = '#fff8ee'; c.beginPath(); c.ellipse(w / 2, h / 2 + 20, 170, 80, 0, 0, 7); c.fill(); c.fillStyle = '#d9643a'; for (let i = 0; i < 9; i++) { c.beginPath(); c.ellipse(w / 2 - 110 + i * 28, h / 2 + 16 + (i % 2) * 10, 22, 14, 0.4, 0, 7); c.fill(); } c.fillStyle = '#58a84a'; for (let i = 0; i < 6; i++) c.fillRect(w / 2 - 80 + i * 30, h / 2 - 4, 14, 6); c.fillStyle = 'rgba(0,0,0,0.45)'; c.fillRect(0, h - 54, w, 54); c.fillStyle = '#ffffff'; c.font = '700 30px sans-serif'; c.textAlign = 'center'; c.fillText('오늘도 맛있게 먹어요', w / 2, h - 18); c.fillStyle = '#ffe14a'; c.font = '800 34px sans-serif'; c.fillText('세계 음식 이야기', w / 2, 44); });
-    mbox(9.3, 1.45, 0, 10.9, 2.4, 0.06, '#15171a'); plane(1.5, 0.86, 10.1, 1.925, 0.065, 0, bas('#ffffff', { map: tvT })); mbox(10.25, 0.3, 0.02, 10.29, 1.45, 0.05, '#f4f4f2');
-    mbox(12.6, 0, 0, 13.7, H, 0.35, '#e9d98a');
-    mbox(14.6, 0, 0, 15.9, 2.3, 0.06, '#c3c8cc'); mbox(14.66, 0.05, 0.06, 15.84, 2.25, 0.07, '#d9dde0'); mbox(15.65, 1.0, 0.07, 15.7, 1.3, 0.1, '#8d9399'); mbox(15.0, 1.65, 0.07, 15.4, 1.9, 0.08, '#f4f4f2'); mbox(15.08, 1.7, 0.08, 15.32, 1.85, 0.085, '#e0b030');
-    mbox(16.4, 1.0, 0, 17.0, 1.8, 0.1, '#b8bcc0'); for (let i = 0; i < 4; i++) { mbox(17.5 + i * 0.22, 1.25, 0, 17.66 + i * 0.22, 1.37, 0.03, '#f4f4f2'); mbox(17.5 + i * 0.22, 1.02, 0, 17.66 + i * 0.22, 1.14, 0.03, '#f4f4f2'); }
-    /* 남쪽 연두 벽: 흰 양문 두 곳, 벽시계, 비상구 유도등 */
-    [[3.0], [22.0]].forEach(q => { mbox(q[0], 0, D - 0.06, q[0] + 1.6, 2.25, D, '#e6e6e0'); mbox(q[0] + 0.79, 0.05, D - 0.07, q[0] + 0.81, 2.2, D - 0.06, '#b7b8b2'); mbox(q[0] + 0.1, 1.2, D - 0.07, q[0] + 0.7, 1.9, D - 0.065, '#c9d5dc'); mbox(q[0] + 0.9, 1.2, D - 0.07, q[0] + 1.5, 1.9, D - 0.065, '#c9d5dc'); });
-    { const ck = tex(128, 128, (c) => { c.fillStyle = '#1f2226'; c.beginPath(); c.arc(64, 64, 62, 0, 7); c.fill(); c.fillStyle = '#fbfbf6'; c.beginPath(); c.arc(64, 64, 55, 0, 7); c.fill(); c.strokeStyle = '#1f2a37'; c.lineCap = 'round'; c.lineWidth = 5; c.beginPath(); c.moveTo(64, 64); c.lineTo(64, 28); c.stroke(); c.lineWidth = 3; c.beginPath(); c.moveTo(64, 64); c.lineTo(92, 74); c.stroke(); }); const m = new THREE.Mesh(new THREE.CircleGeometry(0.22, 24), bas('#ffffff', { map: ck })); m.rotation.y = Math.PI; m.position.set(16.5, 2.5, D - 0.04); g.add(m); }
-    const exitT = tex(128, 64, (c, w, h) => { c.fillStyle = '#1e9e5a'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffffff'; c.fillRect(54, 14, 16, 36); c.beginPath(); c.arc(36, 22, 7, 0, 7); c.fill(); c.fillRect(30, 30, 10, 20); });
-    plane(0.4, 0.2, 3.8, 2.6, D - 0.04, Math.PI, bas('#ffffff', { map: exitT })); plane(0.4, 0.2, 22.8, 2.6, D - 0.04, Math.PI, bas('#ffffff', { map: exitT }));
-    /* 동쪽 복도 쪽: 문 두 쌍(스테인리스 틀 + 안쪽 흰 틀 방충망 접이문), 옆 연두 벽에 수저 그림과 식단 게시판 */
+    mbox(W - 6.6, 1.55, 0, W - 4.6, 2.7, 0.07, '#15171a'); plane(1.88, 1.06, W - 5.6, 2.125, 0.075, 0, bas('#ffffff', { map: tvT }));
+    /* 배식대: 바퀴 달린 스테인리스 보온 배식대(표시등), 작업대, 대야 받침, 수저와 식판 카트 */
+    const BZ = 2.4;
+    mbox(6.2, 0.15, BZ, 8.1, 0.95, BZ + 0.75, '#bfc4c8'); mbox(6.15, 0.95, BZ - 0.02, 8.15, 1.0, BZ + 0.77, '#d6dadd'); mbox(6.3, 1.0, BZ + 0.1, 8.0, 1.25, BZ + 0.2, '#e3e6e8'); mbox(6.4, 1.0, BZ + 0.3, 7.5, 1.05, BZ + 0.6, '#9aa0a6');
+    mbox(8.2, 0.15, BZ, 12.0, 0.88, BZ + 0.8, '#bfc4c8'); mbox(8.15, 0.88, BZ - 0.02, 12.05, 0.92, BZ + 0.82, '#d6dadd'); for (let i = 0; i < 5; i++) { const x = 8.4 + i * 0.72; mbox(x, 0.92, BZ + 0.15, x + 0.6, 0.95, BZ + 0.65, '#5b6168'); mbox(x + 0.05, 0.75, BZ - 0.025, x + 0.15, 0.79, BZ - 0.02, i < 2 ? '#3f7bff' : '#ff4a4a'); mbox(x + 0.2, 0.75, BZ - 0.025, x + 0.3, 0.79, BZ - 0.02, i < 2 ? '#3f7bff' : '#ff4a4a'); } mbox(8.3, 0.25, BZ - 0.02, 9.0, 0.6, BZ - 0.015, '#9aa0a6');
+    mbox(12.1, 0.85, BZ, 13.6, 0.9, BZ + 0.75, '#d6dadd'); mbox(12.1, 0.25, BZ, 13.6, 0.28, BZ + 0.75, '#c9cdd1'); [[12.12, BZ], [13.54, BZ], [12.12, BZ + 0.7], [13.54, BZ + 0.7]].forEach(q => mbox(q[0], 0.1, q[1], q[0] + 0.04, 0.85, q[1] + 0.04, '#b9bec2')); mbox(12.4, 0.28, BZ + 0.2, 13.0, 0.5, BZ + 0.6, '#aeb3b8'); mbox(12.4, 0.9, BZ + 0.15, 13.1, 1.05, BZ + 0.55, '#c9cdd1');
+    { const bw = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.3, 0.22, 24, 1, true), lam('#d9dde0', { side: THREE.DoubleSide })); bw.position.set(14.2, 1.05, BZ + 0.4); g.add(bw); mbox(14.18, 0.1, BZ + 0.38, 14.22, 0.95, BZ + 0.42, '#b9bec2'); const rg = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.02, 6, 24), lam('#b9bec2')); rg.rotation.x = Math.PI / 2; rg.position.set(14.2, 0.2, BZ + 0.4); g.add(rg); }
+    mbox(14.9, 0.15, BZ, 17.0, 0.95, BZ + 0.85, '#c9cdd1'); mbox(14.9, 0.95, BZ + 0.6, 17.0, 1.2, BZ + 0.85, '#d6dadd'); mbox(16.9, 0.15, BZ, 17.0, 1.25, BZ + 0.85, '#c9cdd1');
+    const lab = tex(512, 64, (c, w, h) => { const t = ['숟가락', '젓가락', '숟가락', '젓가락', '숟가락']; t.forEach((s, i) => { const x = 8 + i * 101; c.fillStyle = '#ffffff'; c.fillRect(x, 6, 92, 52); c.fillStyle = ['#4a8fe0', '#8fd27a', '#e0a0d0'][i % 3]; c.fillRect(x, 6, 92, 6); c.fillRect(x, 52, 92, 6); c.fillStyle = '#1f2a37'; c.font = '700 22px sans-serif'; c.textAlign = 'center'; c.fillText(s, x + 46, 40); }); });
+    plane(1.9, 0.24, 15.95, 1.07, BZ + 0.595, Math.PI, bas('#ffffff', { map: lab }));
+    for (let i = 0; i < 5; i++) { const x = 15.15 + i * 0.4; const cy = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.16, 12), lam('#e3e6e8')); cy.position.set(x, 1.27, BZ + 0.72); g.add(cy); for (let k = 0; k < 6; k++) mbox(x - 0.04 + k * 0.016, 1.3, BZ + 0.7, x - 0.035 + k * 0.016, 1.42, BZ + 0.74, '#cfd3d6'); }
+    [[15.2, 0.25], [16.1, 0.25], [15.2, 0.55]].forEach(q => mbox(q[0], q[1], BZ + 0.1, q[0] + 0.62, q[1] + 0.22, BZ + 0.5, '#b4b9be'));
+    blocks.push([6.1, BZ - 0.1, 17.1, BZ + 0.9]);
+    /* 남쪽 노란 벽(뒷문 쪽): 문 없음, 흰 수납장 */
+    mbox(13.5, 0, D - 0.6, 16.0, 1.05, D - 0.03, '#f4f4f2'); mbox(13.5, 1.05, D - 0.55, 16.0, 1.35, D - 0.05, '#c9cdd0'); mbox(13.55, 0.75, D - 0.62, 15.95, 1.0, D - 0.6, '#7c8186'); blocks.push([13.5, D - 0.7, 16.0, D]);
+    /* 서쪽 연두 벽(입구 반대쪽): 식수대(복도와 같은 모양), 벽시계, 손 소독기 */
+    { const z0 = 15.4, z1 = 17.0; mbox(0.02, 0, z0, 0.6, 1.0, z1, '#9aa0a6'); mbox(0.6, 0.06, z0 + 0.05, 0.62, 0.8, z1 - 0.05, '#8fc860'); mbox(0.6, 0.1, z0 + 0.1, 0.625, 0.55, z0 + 0.6, '#7cb44f'); mbox(0.05, 0.95, z0 + 0.05, 0.55, 1.0, z1 - 0.05, '#5d636a');
+      for (let i = 0; i < 4; i++) { const z = z0 + 0.25 + i * 0.37; mbox(0.25, 1.0, z - 0.03, 0.31, 1.14, z + 0.03, '#d9dde0'); mbox(0.25, 1.11, z - 0.03, 0.42, 1.15, z + 0.03, '#d9dde0'); }
+      mbox(0.02, 1.0, z0, 0.12, 1.7, z1, '#9aa0a6'); blocks.push([0, z0, 0.7, z1]); }
+    { const ck = tex(128, 128, (c) => { c.fillStyle = '#1f2226'; c.beginPath(); c.arc(64, 64, 62, 0, 7); c.fill(); c.fillStyle = '#fbfbf6'; c.beginPath(); c.arc(64, 64, 55, 0, 7); c.fill(); c.strokeStyle = '#1f2a37'; c.lineCap = 'round'; c.lineWidth = 5; c.beginPath(); c.moveTo(64, 64); c.lineTo(64, 28); c.stroke(); c.lineWidth = 3; c.beginPath(); c.moveTo(64, 64); c.lineTo(92, 74); c.stroke(); }); const m = new THREE.Mesh(new THREE.CircleGeometry(0.24, 24), bas('#ffffff', { map: ck })); m.rotation.y = Math.PI / 2; m.position.set(0.04, 2.6, 9.5); g.add(m); }
+    mbox(0.02, 1.3, 11.6, 0.12, 1.6, 11.9, '#f4f4f2'); mbox(0.12, 1.35, 11.68, 0.13, 1.5, 11.82, '#5c8ad8');
+    mbox(0.3, 0, 12.6, 0.7, 0.6, 13.0, '#c9cdd1'); blocks.push([0.3, 12.6, 0.7, 13.0]);
+    /* 동쪽 복도 쪽: 문 두 쌍(스테인리스 틀 + 안쪽 흰 틀 방충망 접이문) */
     const scr = tex(512, 512, (c, w, h) => { c.fillStyle = '#9aa0a6'; c.fillRect(0, 0, w, h); c.fillStyle = '#d2d6d9'; c.fillRect(0, 0, w, 90); c.fillStyle = '#5d6369'; c.fillRect(10, 10, w - 20, 70);
       for (let i = 0; i < 4; i++) { const x = 8 + i * 124; c.fillStyle = '#f6f6f4'; c.fillRect(x, 96, 120, h - 100); c.fillStyle = '#6e747a'; c.fillRect(x + 12, 108, 96, 200); c.fillRect(x + 12, 330, 96, h - 350); c.fillStyle = 'rgba(255,255,255,0.12)'; for (let y = 108; y < h - 20; y += 4) c.fillRect(x + 12, y, 96, 1); c.fillStyle = '#f6f6f4'; c.fillRect(x + 8, 310, 104, 16); }
       c.fillStyle = '#c9a43c'; c.fillRect(118, 300, 30, 8); c.fillRect(366, 300, 30, 8); c.fillStyle = '#b5b9bc'; c.fillRect(112, 240, 6, 60); c.fillRect(370, 240, 6, 60); });
-    [DZ0, DZ1].forEach(cz => { plane(4.4, 3.0, W - 0.035, 1.5, cz, -Math.PI / 2, bas('#ffffff', { map: scr })); mbox(W - 0.05, 0, cz - 2.55, W, H, cz - 2.2, '#c3c8cc'); mbox(W - 0.05, 0, cz + 2.2, W, H, cz + 2.55, '#c3c8cc'); });
-    { const gw = lam('#b9dbb0'); plane(5.0, H, W - 0.04, H / 2, DZ1 - 5.4, -Math.PI / 2, gw); plane(5.0, H, W - 0.04, H / 2, DZ0 + 5.3, -Math.PI / 2, gw);
-      const sp = tex(256, 256, (c) => { c.clearRect(0, 0, 256, 256); c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 16; c.beginPath(); c.arc(128, 128, 112, 0, 7); c.stroke(); c.fillStyle = 'rgba(255,255,255,0.9)'; c.save(); c.translate(112, 124); c.rotate(-0.3); c.beginPath(); c.ellipse(0, -36, 18, 26, 0, 0, 7); c.fill(); c.fillRect(-5, -12, 10, 94); c.restore(); c.save(); c.translate(150, 122); c.rotate(-0.3); c.fillRect(-12, -64, 8, 140); c.fillRect(6, -64, 8, 140); c.restore(); });
-      [DZ1 - 3.6, DZ0 + 3.5].forEach(z => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.95), bas('#ffffff', { map: sp, transparent: true })); m.rotation.y = -Math.PI / 2; m.position.set(W - 0.05, 1.6, z); g.add(m); });
+    [DZ0, DZ1].forEach(cz => { plane(4.4, 3.0, W - 0.035, 1.5, cz, -Math.PI / 2, bas('#ffffff', { map: scr })); mbox(W - 0.05, 0, cz - 2.55, W, H, cz - 2.2, SS); mbox(W - 0.05, 0, cz + 2.2, W, H, cz + 2.55, SS); });
+    const sp = tex(256, 256, (c) => { c.clearRect(0, 0, 256, 256); c.strokeStyle = 'rgba(255,255,255,0.92)'; c.lineWidth = 16; c.beginPath(); c.arc(128, 128, 112, 0, 7); c.stroke(); c.fillStyle = 'rgba(255,255,255,0.92)'; c.save(); c.translate(112, 124); c.rotate(-0.3); c.beginPath(); c.ellipse(0, -36, 18, 26, 0, 0, 7); c.fill(); c.fillRect(-5, -12, 10, 94); c.restore(); c.save(); c.translate(150, 122); c.rotate(-0.3); c.fillRect(-12, -64, 8, 140); c.fillRect(6, -64, 8, 140); c.restore(); });
+    const spoon = (z, x) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), bas('#ffffff', { map: sp, transparent: true })); m.rotation.y = -Math.PI / 2; m.position.set(x - 0.01, 1.6, z); g.add(m); };
+    /* 앞문(북쪽 문 쌍) 남쪽 벽: 흰 벽 → 튀어나온 연두 벽(수저 그림, 비상 조명, 식단 게시판) → 들어간 연두 벽 → 튀어나온 연두 기둥 벽 */
+    { const a = DZ0 + 2.55, P = 0.4; mbox(W - 0.05, 0, a, W, H, a + 0.6, '#f4f2ea'); mbox(W - P, 0, a + 0.6, W, H, a + 4.6, GRN); mbox(W - P - 0.01, 0, a + 0.6, W - P, 0.1, a + 4.6, '#a7a8a3');
+      plane(3.0, H, W - 0.04, H / 2, a + 6.1, -Math.PI / 2, lam(GRN)); mbox(W - P, 0, a + 7.6, W, H, a + 8.6, GRN); plane(5.0, H, W - 0.04, H / 2, a + 11.1, -Math.PI / 2, lam(GRN));
+      blocks.push([W - P, a + 0.6, W, a + 4.6], [W - P, a + 7.6, W, a + 8.6]);
+      spoon(a + 1.35, W - P);
+      mbox(W - P - 0.08, 2.55, a + 1.25, W - P, 2.75, a + 1.65, '#f4f4f2'); mbox(W - P - 0.12, 2.75, a + 1.3, W - P - 0.04, 2.83, a + 1.45, '#e9e9e4'); mbox(W - P - 0.12, 2.75, a + 1.45, W - P - 0.04, 2.83, a + 1.6, '#e9e9e4');
       const menu = tex(512, 384, (c, w, h) => { c.fillStyle = '#e9cfa3'; c.beginPath(); c.moveTo(20, 90); c.quadraticCurveTo(w / 2, 10, w - 20, 90); c.lineTo(w - 20, h - 10); c.lineTo(20, h - 10); c.closePath(); c.fill(); c.strokeStyle = '#c9a774'; c.lineWidth = 6; c.stroke(); c.fillStyle = '#7a5530'; c.font = '700 30px sans-serif'; c.textAlign = 'center'; c.fillText('식단 게시판', w / 2, 72);
         for (let r = 0; r < 2; r++) for (let k = 0; k < 5; k++) { const x = 44 + k * 88, y = 100 + r * 135; c.fillStyle = '#f6ecd8'; c.fillRect(x, y, 80, 125); c.strokeStyle = '#c9a774'; c.lineWidth = 3; c.strokeRect(x, y, 80, 125); if (k > 0 && k < 4 || r === 0 && k === 4) { c.fillStyle = '#ffffff'; c.fillRect(x + 8, y + 8, 64, 108); c.fillStyle = 'rgba(60,70,90,0.45)'; for (let j = 0; j < 9; j++) c.fillRect(x + 14, y + 16 + j * 10, 50 - (j % 3) * 8, 3); if (r) { c.fillStyle = '#e0a060'; c.fillRect(x + 14, y + 70, 22, 16); c.fillStyle = '#8fbf5a'; c.fillRect(x + 40, y + 70, 22, 16); } } }
         [['#f2d14a', 60, 40], ['#9ad0f0', 150, 30], ['#f29ab8', 360, 30], ['#8fd27a', 450, 44]].forEach(q => { c.fillStyle = q[0]; c.beginPath(); c.arc(q[1], q[2], 14, 0, 7); c.fill(); }); c.fillStyle = '#e86a5a'; c.fillRect(40, h - 60, 26, 40); c.fillStyle = '#5a8ad8'; c.fillRect(72, h - 50, 22, 30); });
-      plane(1.6, 1.2, W - 0.05, 1.5, DZ1 - 2.0, -Math.PI / 2, bas('#ffffff', { map: menu, transparent: true }));
-      mbox(W - 0.18, 2.35, DZ1 - 3.15, W - 0.04, 2.55, DZ1 - 2.85, '#f4f4f2'); }
-    /* 입구 앞 검은 안내판 스탠드 */
-    { const x = W - 3.2, z = DZ1 - 0.6; const m = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.02, 20), lam('#1d1f22')); m.position.set(x, 0.01, z); g.add(m); mbox(x - 0.012, 0, z - 0.012, x + 0.012, 1.15, z + 0.012, '#1d1f22'); mbox(x - 0.02, 1.0, z - 0.2, x + 0.02, 1.35, z + 0.2, '#16181b'); blocks.push([x - 0.25, z - 0.25, x + 0.25, z + 0.25]); }
+      plane(1.7, 1.28, W - P - 0.02, 1.5, a + 3.15, -Math.PI / 2, bas('#ffffff', { map: menu, transparent: true })); }
+    /* 뒷문(남쪽 문 쌍) 옆: 수저 그림만 */
+    spoon(DZ1 - 3.4, W);
     mflush();
     g.add(new THREE.AmbientLight(0xffffff, 0.88)); const sun = new THREE.DirectionalLight(0xffffff, 0.28); sun.position.set(-6, 8, 4); g.add(sun);
     return { name: '급식실', group: g, size: { w: W, d: D, h: H }, spawn: { x: W - 1.0, z: DZ0, yaw: Math.PI / 2 }, blocks, pad: 0.13,
-      spots: [[W - 1.0, DZ0, Math.PI / 2], [W - 1.0, DZ1, Math.PI * 0.6], [2.0, 25.5, -Math.PI / 4]],
-      doors: [{ x: W, z: DZ0, n: '북쪽 문' }, { x: W, z: DZ1, n: '전관 쪽 문' }], doorOf: i => (i >= 2 ? 1 : 0), doorBack: [0, 2], dispose: () => { }
+      spots: [[W - 1.0, DZ0, Math.PI * 0.62], [W - 1.0, DZ1, Math.PI * 0.6], [3.0, 6.2, -Math.PI * 0.6]],
+      doors: [{ x: W, z: DZ0, n: '앞문' }, { x: W, z: DZ1, n: '뒷문' }], doorOf: i => (i >= 2 ? 1 : 0), doorBack: [0, 2], dispose: () => { }
     };
   }
 
