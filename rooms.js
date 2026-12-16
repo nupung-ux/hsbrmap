@@ -1464,9 +1464,10 @@
     for (let k = 0; k < 6; k++) led(CX0 + 0.465, 0.86, CZ0 + 1.68 + k * 0.12, 0.01, 0.02, 0.06, k % 2 ? '#34c759' : '#ff3b30');
     let bt = 0;
     blocks.push([CX0 - 0.05, CZ0 - 0.05, CX1 + 0.05, CZ1 + 0.05]);
+    const leg = (x0, z0, x1, z1, y0, y1, c, r) => { const L = Math.hypot(x1 - x0, y1 - y0, z1 - z0), m = new THREE.Mesh(new THREE.CylinderGeometry(r || 0.012, r || 0.012, L, 6), lam(c || '#1b1b1b')); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); m.lookAt(x1, y1, z1); m.rotateX(Math.PI / 2); g.add(m); };
     /* 의자: 검은 망사 등받이, 다리 다섯 개 */
     { const cx = 6.55, cz = 4.3; mbox(cx - 0.25, 0.42, cz - 0.25, cx + 0.25, 0.5, cz + 0.25, '#1f1f21'); mbox(cx + 0.22, 0.5, cz - 0.24, cx + 0.27, 1.05, cz + 0.24, '#232325'); mbox(cx - 0.02, 0.1, cz - 0.02, cx + 0.02, 0.42, cz + 0.02, '#8d9196');
-      for (let i = 0; i < 5; i++) { const a = i * 1.2566; mbox(cx + Math.cos(a) * 0.25 - 0.02, 0.04, cz + Math.sin(a) * 0.25 - 0.02, cx + Math.cos(a) * 0.25 + 0.02, 0.1, cz + Math.sin(a) * 0.25 + 0.02, '#1a1a1a'); } blocks.push([cx - 0.3, cz - 0.3, cx + 0.3, cz + 0.3]); }
+      mbox(cx - 0.035, 0.1, cz - 0.035, cx + 0.035, 0.16, cz + 0.035, '#1a1a1a'); for (let i = 0; i < 5; i++) { const a = i * 1.2566; leg(cx, cz, cx + Math.cos(a) * 0.25, cz + Math.sin(a) * 0.25, 0.13, 0.1, '#1d1d1f', 0.018); mbox(cx + Math.cos(a) * 0.25 - 0.012, 0.06, cz + Math.sin(a) * 0.25 - 0.012, cx + Math.cos(a) * 0.25 + 0.012, 0.11, cz + Math.sin(a) * 0.25 + 0.012, '#555'); mbox(cx + Math.cos(a) * 0.25 - 0.02, 0.0, cz + Math.sin(a) * 0.25 - 0.02, cx + Math.cos(a) * 0.25 + 0.02, 0.1, cz + Math.sin(a) * 0.25 + 0.02, '#1a1a1a'); } blocks.push([cx - 0.3, cz - 0.3, cx + 0.3, cz + 0.3]); }
     /* 장비 랙 두 대(유리문)와 회색 함 */
     [[5.0, 5.6], [5.62, 6.22]].forEach(q => { mbox(q[0], 0, 6.75, q[1], 2.0, 7.45, '#c9c4b8'); mbox(q[0] + 0.05, 0.1, 6.72, q[1] - 0.05, 1.9, 6.75, '#7f8790'); mbox(q[0] + 0.08, 0.15, 6.715, q[1] - 0.08, 1.85, 6.72, '#5a636d'); mbox(q[1] - 0.12, 0.9, 6.69, q[1] - 0.09, 1.3, 6.715, '#d0d2d4'); });
     mbox(6.25, 0, 6.85, 6.9, 2.1, 7.45, '#d2cdc1'); blocks.push([4.95, 6.65, 6.95, D]);
@@ -1477,7 +1478,6 @@
     [[2.6, 1.9], [2.6, 3.1], [2.6, 4.4]].forEach(q => { mbox(q[0] - 0.01, H - 0.4, q[1] - 0.01, q[0] + 0.01, H - 0.05, q[1] + 0.01, '#333'); const L = new THREE.Group(); L.position.set(q[0], H - 0.5, q[1]); L.rotation.z = 0.5; g.add(L);
       const mk = (w, h, d, x, y, z, c, rx) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), lam(c)); m.position.set(x, y, z); if (rx) m.rotation.x = rx; L.add(m); return m; };
       mk(0.12, 0.4, 0.5, 0, 0, 0, '#1b1b1c'); mk(0.02, 0.38, 0.48, -0.07, 0, 0, '#f4f2e8'); mk(0.25, 0.02, 0.5, -0.17, 0.21, 0, '#111'); mk(0.25, 0.02, 0.5, -0.17, -0.21, 0, '#111'); mk(0.25, 0.4, 0.02, -0.17, 0, 0.26, '#111'); mk(0.25, 0.4, 0.02, -0.17, 0, -0.26, '#111'); });
-    const leg = (x0, z0, x1, z1, y0, y1, c, r) => { const L = Math.hypot(x1 - x0, y1 - y0, z1 - z0), m = new THREE.Mesh(new THREE.CylinderGeometry(r || 0.012, r || 0.012, L, 6), lam(c || '#1b1b1b')); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); m.lookAt(x1, y1, z1); m.rotateX(Math.PI / 2); g.add(m); };
     /* 카메라: 교탁 쪽(-x)을 본다 */
     [[3.1, 3.4], [3.3, 4.6]].forEach(q => { const [cx, cz] = q, top = 1.35; for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.3; leg(cx, cz, cx + Math.cos(a) * 0.45, cz + Math.sin(a) * 0.45, top, 0); } leg(cx, cz, cx, cz, top, 0.75, '#222', 0.015);
       mbox(cx - 0.08, top, cz - 0.08, cx + 0.08, top + 0.06, cz + 0.08, '#202020'); mbox(cx - 0.18, top + 0.06, cz - 0.07, cx + 0.12, top + 0.22, cz + 0.07, '#18191b'); mbox(cx - 0.3, top + 0.09, cz - 0.05, cx - 0.18, top + 0.19, cz + 0.05, '#111'); mbox(cx - 0.31, top + 0.1, cz - 0.04, cx - 0.3, top + 0.18, cz + 0.04, '#3a4a5a'); mbox(cx - 0.12, top + 0.22, cz - 0.03, cx + 0.0, top + 0.28, cz + 0.03, '#202020'); leg(cx + 0.05, cz, cx + 0.5, cz + 0.15, top + 0.03, top - 0.02, '#151515', 0.01);
@@ -1498,7 +1498,7 @@
     g.add(new THREE.AmbientLight(0xffffff, 0.86)); const sun = new THREE.DirectionalLight(0xffffff, 0.3); sun.position.set(3, 6, 9); g.add(sun);
     return { name: '방송실', group: g, size: { w: W, d: D, h: H }, spawn: { x: CDX, z: 0.9, yaw: Math.PI }, blocks, pad: 0.13,
       spots: [[CDX, 0.9, Math.PI], [7.4, 4.3, Math.PI / 2], [2.0, 2.0, Math.PI * 0.8]],
-      update(dt) { bt += dt; blink.forEach(b => { const v = b.on ? Math.sin(bt * b.sp * 3 + b.ph) > -0.3 : Math.sin(bt * b.sp * 5 + b.ph) > 0.4; b.m.material.color.copy(v ? b.c : b.off); }); },
+      update(dt) { bt += dt; blink.forEach((b, i) => { const v = i % 7 === 3 ? Math.sin(bt * (0.9 + (i % 3) * 0.25) + b.ph) > -0.2 : b.on; b.m.material.color.copy(v ? b.c : b.off); }); },
       doors: [{ x: CDX, z: 0, n: '방송실 문' }], dispose: () => { } };
   }
   const BUILDERS = { gym, classroom, auditorium, library, play1: T => playroom(T, 1), play2: T => playroom(T, 2), multi: T => playroom(T, 3), dance: T => playroom(T, 4), music, byeol, care, cafeteria, broadcast, science1: T => science(T, 1), science2: T => science(T, 2), home: T => science(T, 3), art: T => science(T, 4), computer };
