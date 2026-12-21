@@ -243,7 +243,7 @@ body:not(.mopen) #btnHome,body:not(.mopen) #opts{display:none}
     <button type="button" class="primary" id="btnEnter" data-go="1">입장하기 <span aria-hidden="true">→</span></button>
     <div class="chips pc"><span><kbd>W A S D</kbd>이동</span><span><kbd>마우스 끌기</kbd>둘러보기</span><span><kbd>Shift</kbd>빨리 걷기</span></div>
     <div class="chips mo"><span><kbd>노란 동그라미</kbd>이동</span><span><kbd>화면 밀기</kbd>둘러보기</span></div>
-    <p class="hint">2027학년도 배치도(안) 기준, 실제 모습과 조금 다를 수 있어요. <span id="ver">버전 18.1</span></p>
+    <p class="hint">2027학년도 배치도(안) 기준, 실제 모습과 조금 다를 수 있어요. <span id="ver">버전 18.2</span></p>
   </div>
   <div class="step" data-step="1" hidden>
     <h2>함께 걸을 친구를 골라요</h2>
@@ -265,8 +265,8 @@ body:not(.mopen) #btnHome,body:not(.mopen) #opts{display:none}
 <div id="loading">학교를 짓는 중이에요…</div>
 <div id="nogl" hidden>이 기기에서는 3D 화면을 열 수 없어요.<br>크롬이나 엣지 최신 버전으로 열어 주세요.</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="rooms.js?v=18.1"></script>
-<script src="rooms-aidream.js?v=18.1"></script>
+<script src="rooms.js?v=18.2"></script>
+<script src="rooms-aidream.js?v=18.2"></script>
 <script>
 /* 나무 모형 2판: 가지 뼈대(꼭짓점 색) + 잎 카드(잎 그림을 그린 작은 판 수백 장, 투명 부분은 잘라 냄).
    잎 그림은 모두 여기서 직접 그린다. 종류마다 도형 두 개(줄기, 잎)라서 같은 나무를 여러 그루 복사해 심을 수 있다 */
@@ -779,7 +779,7 @@ function box(B,x0,y0,z0,x1,y1,z1,col,T){const c=typeof col==='string'?rgb(col):c
 const CTXT=[],CFONT={};let CTXS='';
 function ctex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');let used=false;const ft=x.fillText,st=x.strokeText;
   x.fillText=function(t){used=true;CTXS+=t;CFONT[x.font.replace(/^[\d.]+px\s*/,'').replace(/\s[\d.]+px\s/,' 40px ')]=1;return ft.apply(x,arguments);};x.strokeText=function(t){used=true;CTXS+=t;return st.apply(x,arguments);};
-  draw(x,w,h);const t=new THREE.CanvasTexture(c);if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;}t.anisotropy=4;if(used)CTXT.push([c,draw,t]);return t;}
+  draw(x,w,h);const t=new THREE.CanvasTexture(c);if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;}t.anisotropy=8;if(used)CTXT.push([c,draw,t]);return t;}
 /* 글꼴을 다 받은 뒤 한 번 더 그린다 */
 function refreshFontTextures(){if(!document.fonts||!CTXT.length)return;const txt=Array.from(new Set(CTXS)).join(''),fams=['"Jua"','"Gowun Dodum"','"Noto Sans KR"'],ws=['400','700','800','900'];
   Promise.all(fams.flatMap(f=>ws.map(w=>document.fonts.load(w+' 40px '+f,txt).catch(()=>null)))).then(()=>{CTXT.forEach(([c,d,t])=>{const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);d(x,c.width,c.height);t.needsUpdate=true;});});}
@@ -991,7 +991,7 @@ const MAT={
 };
 /* 정문 주차장 쪽(북쪽)과 급식실 서쪽 바깥벽 무늬: 사진 기준 */
 Object.assign(TEX,{
-  twr:facadeTex('#6f7074','rgba(40,40,44,0.5)',{windows:false,seed:71,contrast:0.18}),
+  twr:facadeTex('#6a6b6f','rgba(40,40,44,0.32)',{windows:false,seed:71,contrast:0.11}),
   rbr:facadeTex('#9c6452','rgba(80,45,36,0.5)',{windows:false,seed:29,contrast:0.16}),
   gsm:facadeTex('#808186','rgba(50,50,54,0.55)',{small:true,seed:13,contrast:0.2}),gsmP:facadeTex('#808186','rgba(50,50,54,0.55)',{windows:false,seed:13,contrast:0.2}),
   bge:facadeTex('#d5b483','rgba(150,120,80,0.5)',{seed:81,block:64,blockW:128,contrast:0.04,panels:true}),bgeP:facadeTex('#d5b483','rgba(150,120,80,0.5)',{seed:81,block:64,blockW:128,contrast:0.04,windows:false}),
@@ -2778,6 +2778,6 @@ function buildPlants(){
   window.__plants={pines:PLANT.pines.length,yews:PLANT.yews.length,shrubs:PLANT.shrubs.length,azl:PLANT.azl.length,bed:PLANT.bed.length,maples:PLANT.maples.length};
 }
 </script>
-<script type="module">import {createSchoolAvatar,avatarNames} from "./school-avatars.js?v=18.1";window.SchoolAvatars={createSchoolAvatar,avatarNames};window.dispatchEvent(new Event("schoolavatars"));</script>
+<script type="module">import {createSchoolAvatar,avatarNames} from "./school-avatars.js?v=18.2";window.SchoolAvatars={createSchoolAvatar,avatarNames};window.dispatchEvent(new Event("schoolavatars"));</script>
 </body>
 </html>
