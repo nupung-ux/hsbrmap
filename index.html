@@ -243,7 +243,7 @@ body:not(.mopen) #btnHome,body:not(.mopen) #opts{display:none}
     <button type="button" class="primary" id="btnEnter" data-go="1">입장하기 <span aria-hidden="true">→</span></button>
     <div class="chips pc"><span><kbd>W A S D</kbd>이동</span><span><kbd>마우스 끌기</kbd>둘러보기</span><span><kbd>Shift</kbd>빨리 걷기</span></div>
     <div class="chips mo"><span><kbd>노란 동그라미</kbd>이동</span><span><kbd>화면 밀기</kbd>둘러보기</span></div>
-    <p class="hint">2027학년도 배치도(안) 기준, 실제 모습과 조금 다를 수 있어요. <span id="ver">버전 18.2</span></p>
+    <p class="hint">2027학년도 배치도(안) 기준, 실제 모습과 조금 다를 수 있어요. <span id="ver">버전 18.3</span></p>
   </div>
   <div class="step" data-step="1" hidden>
     <h2>함께 걸을 친구를 골라요</h2>
@@ -255,9 +255,9 @@ body:not(.mopen) #btnHome,body:not(.mopen) #opts{display:none}
     <h2>어떻게 탐방할까요?</h2>
     <div class="starts">
       <button type="button" data-start="gate" data-dest="1-1반" class="primary"><b>정문에서 1학년 교실까지 길 안내</b><span>횡단보도를 건너 정문, 주출입구를 지나 2층 1학년 교실까지 가요</span></button>
-      <button type="button" data-start="back" data-dest="1-1반" class="primary"><b>후문에서 1학년 교실까지 길 안내</b><span>후문 계단을 올라 주출입구를 지나 2층 1학년 교실까지 가요</span></button>
+      <button type="button" data-start="back" data-dest="1-1반" class="primary"><b>후문에서 1학년 교실까지 길 안내</b><span>후문(스쿨버스 승하차장) 계단을 올라 주출입구를 지나 2층 1학년 교실까지 가요</span></button>
       <button type="button" data-start="gate"><b>정문에서 자유롭게 둘러보기</b><span>횡단보도를 건너 정문으로 들어가요</span></button>
-      <button type="button" data-start="back"><b>후문에서 자유롭게 둘러보기</b><span>계단을 올라 안뜰을 지나 주출입구로 가요</span></button>
+      <button type="button" data-start="back"><b>후문에서 자유롭게 둘러보기</b><span>후문(스쿨버스 승하차장) 계단을 올라 안뜰을 지나 주출입구로 가요</span></button>
     </div>
     <div class="nav"><button type="button" data-go="1">이전</button><span></span></div>
   </div>
@@ -265,8 +265,8 @@ body:not(.mopen) #btnHome,body:not(.mopen) #opts{display:none}
 <div id="loading">학교를 짓는 중이에요…</div>
 <div id="nogl" hidden>이 기기에서는 3D 화면을 열 수 없어요.<br>크롬이나 엣지 최신 버전으로 열어 주세요.</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="rooms.js?v=18.2"></script>
-<script src="rooms-aidream.js?v=18.2"></script>
+<script src="rooms.js?v=18.3"></script>
+<script src="rooms-aidream.js?v=18.3"></script>
 <script>
 /* 나무 모형 2판: 가지 뼈대(꼭짓점 색) + 잎 카드(잎 그림을 그린 작은 판 수백 장, 투명 부분은 잘라 냄).
    잎 그림은 모두 여기서 직접 그린다. 종류마다 도형 두 개(줄기, 잎)라서 같은 나무를 여러 그루 복사해 심을 수 있다 */
@@ -2778,6 +2778,6 @@ function buildPlants(){
   window.__plants={pines:PLANT.pines.length,yews:PLANT.yews.length,shrubs:PLANT.shrubs.length,azl:PLANT.azl.length,bed:PLANT.bed.length,maples:PLANT.maples.length};
 }
 </script>
-<script type="module">import {createSchoolAvatar,avatarNames} from "./school-avatars.js?v=18.2";window.SchoolAvatars={createSchoolAvatar,avatarNames};window.dispatchEvent(new Event("schoolavatars"));</script>
+<script type="module">import {createSchoolAvatar,avatarNames} from "./school-avatars.js?v=18.3";window.SchoolAvatars={createSchoolAvatar,avatarNames};window.dispatchEvent(new Event("schoolavatars"));</script>
 </body>
 </html>
