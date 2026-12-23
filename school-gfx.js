@@ -208,6 +208,18 @@ function farForest(){if(forestNew||typeof farApts==='undefined'||!farApts)return
   g.setAttribute('aCell',new T.InstancedBufferAttribute(cells,1));im.count=k;im.frustumCulled=false;im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;SB.add(im);forestNew=im;}
 function forestQ(){if(forestOld)forestOld.visible=false;if(forestCone)forestCone.visible=false;}
 
+/* ---------- 운동장 쪽 정면 창의 입체감: 창 위 덧대(그늘을 만든다), 창 아래 돌출 마감, 둥근 환기구 ----------
+   창 자리는 index.html 의 front() 가 그리는 창과 같은 수치다(그쪽을 바꾸면 여기도 같이 바꾼다). 낱개 물체가 아니라 묶음 두 개로 그린다 */
+function frontDetail(){if(typeof always==='undefined'||!always||frontDetail.done)return;frontDetail.done=true;const W=[],add=(x,f,ww)=>W.push([x,f,ww||2.6]);
+  for(let x=2.0;x<=34;x+=4){add(x,0,2.4);add(x,1,2.4);}[2,3,4].forEach(f=>add(2.3,f,2.4));for(let i=0;i<7;i++){add(8+i*4,4);add(8+i*4,3);}add(8.0,2);for(let x=12.4;x<=33;x+=4)add(x,2,2.5);
+  for(let x=44.0;x<=82;x+=4){add(x,0,2.4);add(x,1,2.4);}[2,3,4].forEach(f=>{[43.6,47.4].forEach(x=>add(x,f,2.4));for(let i=0;i<5;i++)add(52.0+i*3.6,f,2.4);[71.0,75.0,79.0].forEach(x=>add(x,f,2.5));});
+  const Z=WZ(78.2),bx=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshLambertMaterial({color:0xffffff}),W.length*2),M=new T.Matrix4(),P=new T.Vector3(),Q=new T.Quaternion(),SC=new T.Vector3(),C=new T.Color();let k=0;
+  const put=(x0,x1,y0,y1,d,col)=>{P.set((x0+x1)/2,(y0+y1)/2,Z+d/2);SC.set(x1-x0,y1-y0,d);M.compose(P,Q,SC);bx.setMatrixAt(k,M);bx.setColorAt(k,C.set(col));k++;};
+  const nv=W.filter(w=>w[1]>0).length,vt=new T.InstancedMesh(new T.SphereGeometry(0.115,10,6),new T.MeshLambertMaterial({color:0xd9dcde}),nv);let j=0;
+  W.forEach(w=>{const x0=w[0],x1=x0+w[2],y0=w[1]*FH+1.05,y1=y0+1.45;put(x0-0.10,x1+0.10,y1+0.05,y1+0.12,0.11,0xf1f2f0);put(x0-0.13,x1+0.13,y0-0.14,y0-0.06,0.15,0xd4d4cf);
+    if(w[1]>0){P.set(x0+w[2]/2,y1+0.3,Z+0.01);SC.set(1,1,0.55);M.compose(P,Q,SC);vt.setMatrixAt(j++,M);}});
+  [bx,vt].forEach(o=>{o.instanceMatrix.needsUpdate=true;if(o.instanceColor)o.instanceColor.needsUpdate=true;o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;always.add(o);});}
+
 /* ---------- 시간대와 화질 ---------- */
 function applyTime(){const t=TIMES[S.time];sunV.set(t.sun[0],t.sun[1],t.sun[2]).normalize();SHD.dir.copy(sunV);SHD.r=null;SHD.half=0;uSunDir.value.copy(sunV);{const lt={am:[1,1,1],pm:[1,0.985,0.95],sunset:[1,0.85,0.72]}[S.time]||[1,1,1];uLeafTint.value.setRGB(lt[0],lt[1],lt[2]);}
   sun.color.set(t.sunCol);hemi.color.set(t.skyCol);hemi.groundColor.set(t.gndCol);scene.fog.color.set(t.fog);scene.background.set(t.fog);
@@ -248,6 +260,7 @@ function init(){if(S.ready)return;try{const q=localStorage.getItem('hsbr_gfxq');
       g.fillStyle='rgba(255,240,225,0.10)';g.fillRect(x+1,r*BH+1,BW-1.6,1.5);}TEX.pave.needsUpdate=true;}catch(e){}
   try{bakeWallAO();buildAO();floorFx(MAT.floor,false);floorFx(MAT.ceil,true);}catch(e){console.error('gfx corridor',e);}
   try{farForest();}catch(e){console.error('gfx forest',e);}
+  try{frontDetail();}catch(e){console.error('gfx front',e);}
   try{scene.traverse(o=>{const m=o.material;if(o.isMesh&&m&&!Array.isArray(m)&&m.isMeshBasicMaterial&&m.alphaTest>0.3&&m.vertexColors&&m.map)leafy(m);else if(o.isInstancedMesh&&m&&!Array.isArray(m)&&m.isMeshLambertMaterial&&m.vertexColors&&!m.map&&m!==MAT.flat)barky(m);});}catch(e){console.error('gfx leaf',e);}
   try{postInit();}catch(e){console.error('gfx post',e);}
   try{sun.shadow.normalBias=0.035;sun.shadow.bias=-0.0004;}catch(e){}/* 그림자가 발에서 떨어져 보이지 않게 여유를 줄인다 */
