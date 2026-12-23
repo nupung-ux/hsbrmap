@@ -90,6 +90,8 @@ export function createSchoolAvatar(THREE, id, opts) {
   face(skin, 0, 0, 0, .38, .34, .30);
   if (student) {
     face(hair, 0, .075, -.066, .385, .315, .278);
+    // 앞머리와 윗머리 사이가 비지 않게 정수리 앞쪽을 덮는다
+    if (id !== "boy") face(hair, 0, .2, .05, .377, .19, .262);
     for (const s of [-1, 1]) {
       face(skin, s * .363, -.008, .004, .066, .085, .068);
       face(hair, s * .143, .084, .273, .045, .012, .013);
