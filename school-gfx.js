@@ -239,7 +239,7 @@ const QN={auto:'자동',high:'높음',mid:'보통',low:'낮음'},LV={high:2,mid:
 function applyQ(){const lv=S.lvl,dpr=window.devicePixelRatio||1,pr=lv>=2?Math.min(dpr,2):lv===1?Math.min(dpr,1.5):Math.min(dpr,1);if(Math.abs(renderer.getPixelRatio()-pr)>0.01)renderer.setPixelRatio(pr);
   const want=lv>=1;if(SHD.on!==want){SHD.on=want;shadowApply();}const ms=lv>=2?2048:1024;if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}
   light();uSway.value=lv>=1?1:0;if(lv<2)postOff();uDet.value=lv>=1?1:0;uGloss.value=lv>=1?1:0.5;uGlass.value=lv>=1?1:0.7;const an=Math.min(renderer.capabilities.getMaxAnisotropy(),lv>=2?8:lv===1?4:2);
-  scene.traverse(o=>{const m=o.material;if(m&&m.map&&m.map.anisotropy!==an&&!o.isSprite){m.map.anisotropy=an;m.map.needsUpdate=true;}});
+  scene.traverse(o=>{const m=o.material;if(m&&m.map&&m.map.anisotropy!==an&&!o.isSprite&&!m.map._rt/* 미리 찍어 둔 그림은 다시 올리지 않는다 */){m.map.anisotropy=an;m.map.needsUpdate=true;}});
   if(typeof inRoom!=='undefined'&&inRoom)try{room(inRoom.rm,roomIdOf(inRoom.o),inRoom.o);}catch(e){}
   forestQ();if(skyM)skyM.visible=true;patchMeshes.forEach(m=>{m.visible=lv>=1;});const b=$('btnGfx');if(b)b.textContent='화질: '+QN[S.q]+(S.q==='auto'?' ('+QN[lv===2?'high':lv===1?'mid':'low']+')':'');renderer.shadowMap.needsUpdate=true;}
 function setQ(q){S.q=q;try{localStorage.setItem('hsbr_gfxq',q);}catch(e){}S.lvl=q==='auto'?autoLvl():LV[q];W.t=0;W.n=0;W.good=0;W.bad=0;applyQ();if(S.lvl<2&&skyCv&&skyCv.width>1024)drawSky(TIMES[S.time]);}
@@ -311,7 +311,7 @@ function postInit(){const vs='varying vec2 vUv;void main(){vUv=uv;gl_Position=ve
   POST.mG=new T.ShaderMaterial(Object.assign({uniforms:{t:{value:null},d:{value:new T.Vector2()}},vertexShader:vs,fragmentShader:'varying vec2 vUv;uniform sampler2D t;uniform vec2 d;void main(){vec3 c=texture2D(t,vUv).rgb*0.227;c+=(texture2D(t,vUv+d*1.385).rgb+texture2D(t,vUv-d*1.385).rgb)*0.316;c+=(texture2D(t,vUv+d*3.231).rgb+texture2D(t,vUv-d*3.231).rgb)*0.0703;gl_FragColor=vec4(c,1.0);}'},o));
   POST.mF=new T.ShaderMaterial(Object.assign({uniforms:{t:{value:null},b:{value:null},k:{value:0.3},cv:{value:0.14}},vertexShader:vs,fragmentShader:'varying vec2 vUv;uniform sampler2D t;uniform sampler2D b;uniform float k;uniform float cv;void main(){vec3 c=texture2D(t,vUv).rgb;vec3 g=clamp(texture2D(b,vUv).rgb*k,0.0,1.0);c=1.0-(1.0-c)*(1.0-g);/* 더하지 않고 겹쳐 밝히므로 흰 곳의 무늬가 남는다 */c=mix(c,c*c*(3.0-2.0*c),cv);gl_FragColor=vec4(c,1.0);}'},o));POST.ok=true;}
 function postSize(){const v=renderer.getDrawingBufferSize(new T.Vector2());if(v.x===POST.w&&v.y===POST.h)return;POST.w=v.x;POST.h=v.y;['rt','a','b'].forEach(k=>{if(POST[k])POST[k].dispose();});
-  const op={minFilter:T.LinearFilter,magFilter:T.LinearFilter,format:T.RGBAFormat},MS=renderer.capabilities.isWebGL2&&T.WebGLMultisampleRenderTarget;
+  const op={minFilter:T.LinearFilter,magFilter:T.LinearFilter,format:T.RGBAFormat,stencilBuffer:true/* 교실 문 유리 너머를 그릴 때 쓴다 */},MS=renderer.capabilities.isWebGL2&&T.WebGLMultisampleRenderTarget;
   POST.rt=MS?new T.WebGLMultisampleRenderTarget(v.x,v.y,op):new T.WebGLRenderTarget(v.x,v.y,op);const w4=Math.max(2,v.x>>2),h4=Math.max(2,v.y>>2);POST.a=new T.WebGLRenderTarget(w4,h4,Object.assign({depthBuffer:false},op));POST.b=new T.WebGLRenderTarget(w4,h4,Object.assign({depthBuffer:false},op));}
 function postOff(){['rt','a','b'].forEach(k=>{if(POST[k]){POST[k].dispose();POST[k]=null;}});POST.w=POST.h=0;}
 function contact(room){if(typeof heroSh==='undefined'||!heroSh||!heroSh.userData.on)return;let real=false;
