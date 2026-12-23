@@ -220,6 +220,15 @@ function frontDetail(){if(typeof always==='undefined'||!always||frontDetail.done
     if(w[1]>0){P.set(x0+w[2]/2,y1+0.3,Z+0.01);SC.set(1,1,0.55);M.compose(P,Q,SC);vt.setMatrixAt(j++,M);}});
   [bx,vt].forEach(o=>{o.instanceMatrix.needsUpdate=true;if(o.instanceColor)o.instanceColor.needsUpdate=true;o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;always.add(o);});}
 
+/* ---------- 벽면 세로 배수관(은색): 실제 사진에서 자리를 확인한 것만 단다 ----------
+   [x, z(도면 좌표), 아래 높이, 위 높이, 벽 바깥 방향 dz] : 체육관 동쪽 옆 낮은 회색 벽돌 벽(주차장에서 본 사진 기준) */
+const PIPES=[[38.7,2,0.25,7.0,-1]];
+function drainPipes(){if(typeof always==='undefined'||!always||drainPipes.done)return;drainPipes.done=true;const mat=new T.MeshLambertMaterial({color:0xc9cdd1}),g=new T.Group();
+  PIPES.forEach(q=>{const x=q[0],z=WZ(q[1])+q[4]*0.10,h=q[3]-q[2],c=new T.Mesh(new T.CylinderGeometry(0.055,0.055,h,10),mat);c.position.set(x,q[2]+h/2,z);g.add(c);
+    const f=new T.Mesh(new T.BoxGeometry(0.24,0.30,0.18),mat);f.position.set(x,q[3]+0.12,z);g.add(f);
+    for(let y=q[2]+1.2;y<q[3]-0.4;y+=2.4){const b=new T.Mesh(new T.BoxGeometry(0.16,0.05,0.14),mat);b.position.set(x,y,z-q[4]*0.03);g.add(b);}});
+  g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});always.add(g);}
+
 /* ---------- 시간대와 화질 ---------- */
 function applyTime(){const t=TIMES[S.time];sunV.set(t.sun[0],t.sun[1],t.sun[2]).normalize();SHD.dir.copy(sunV);SHD.r=null;SHD.half=0;uSunDir.value.copy(sunV);{const lt={am:[1,1,1],pm:[1,0.985,0.95],sunset:[1,0.85,0.72]}[S.time]||[1,1,1];uLeafTint.value.setRGB(lt[0],lt[1],lt[2]);}
   sun.color.set(t.sunCol);hemi.color.set(t.skyCol);hemi.groundColor.set(t.gndCol);scene.fog.color.set(t.fog);scene.background.set(t.fog);
@@ -261,6 +270,7 @@ function init(){if(S.ready)return;try{const q=localStorage.getItem('hsbr_gfxq');
   try{bakeWallAO();buildAO();floorFx(MAT.floor,false);floorFx(MAT.ceil,true);}catch(e){console.error('gfx corridor',e);}
   try{farForest();}catch(e){console.error('gfx forest',e);}
   try{frontDetail();}catch(e){console.error('gfx front',e);}
+  try{drainPipes();}catch(e){console.error('gfx pipes',e);}
   try{scene.traverse(o=>{const m=o.material;if(o.isMesh&&m&&!Array.isArray(m)&&m.isMeshBasicMaterial&&m.alphaTest>0.3&&m.vertexColors&&m.map)leafy(m);else if(o.isInstancedMesh&&m&&!Array.isArray(m)&&m.isMeshLambertMaterial&&m.vertexColors&&!m.map&&m!==MAT.flat)barky(m);});}catch(e){console.error('gfx leaf',e);}
   try{postInit();}catch(e){console.error('gfx post',e);}
   try{sun.shadow.normalBias=0.035;sun.shadow.bias=-0.0004;}catch(e){}/* 그림자가 발에서 떨어져 보이지 않게 여유를 줄인다 */
