@@ -133,16 +133,50 @@ function roomSun(rm,id){const cfg=ROOM_WIN[id];if(!cfg||rm._gfxSun)return;const 
 /* 실 안의 가구와 사람이 햇빛 그림자를 주고받게 표시한다(들어갈 때마다: 친구들이 새로 놓이므로) */
 function roomFlags(rm){const gm=rm._gfxGobo;const mark=o=>{if(!o.isMesh||o.material===gm||o===rm._gfxAO)return;const m=o.material;if(!m||Array.isArray(m))return;if((m.isMeshLambertMaterial||m.isMeshStandardMaterial)&&!m.transparent)o.receiveShadow=true;
     const flat=o.geometry&&o.geometry.type==='PlaneGeometry';if(!flat&&!m.transparent&&m.depthWrite!==false&&!m.isMeshBasicMaterial)o.castShadow=true;};rm.group.traverse(mark);hero.traverse(mark);}
-function room(rm,id){if(!S.ready||!rm||!rm.group)return;
+/* ---------- 교실 창밖: 그 교실 자리에서 실제로 보이는 학교 모습을 한 번만 그려 창에 붙인다 ---------- */
+const VIEW={c:new Map(),max:3,rt:null};
+function winPlanes(rm){if(rm._gfxWin)return rm._gfxWin;const D=rm.size.d,a=[];rm.group.traverse(o=>{if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&Math.abs(o.position.z-(D-0.03))<0.02&&Math.abs(o.position.y-1.65)<0.05&&o.material.map)a.push({m:o,map0:o.material.map,w:o.geometry.parameters.width,h:o.geometry.parameters.height,lx:o.position.x});});return rm._gfxWin=a;}
+function viewShot(o,rm,wp){const r=o.r,d=o.door,wx=-d.nx,wz=-d.nz,ax=wz,az=-wx,W=rm.size.w,Dp=rm.size.d,alongX=Math.abs(ax)>0.5,sx=(alongX?(r[2]-r[0]):(r[3]-r[1]))/W,sz=(alongX?(r[3]-r[1]):(r[2]-r[0]))/Dp,cx=(r[0]+r[2])/2,cz=(r[1]+r[3])/2;
+  const lz=Dp,back=2.5,px=cx+ax*(wp.lx-W/2)*sx+wx*(lz-Dp/2)*sz,pz=cz+az*(wp.lx-W/2)*sx+wz*(lz-Dp/2)*sz,ex=px-wx*back,ez=pz-wz*back,y=o.f*FH+1.65;
+  const dd=Math.hypot(px-ex,WZ(pz)-WZ(ez)),cols=Math.round(wp.w/0.8)>=4?4:3,cw=cols*192,ch=384,cam=new T.PerspectiveCamera(2*Math.atan((wp.h/2)/dd)*180/Math.PI,wp.w*sx/wp.h,dd+0.55,700);
+  cam.position.set(ex,y,WZ(ez));cam.lookAt(ex+wx*10,y-0.25,WZ(ez)+wz*10);cam.updateMatrixWorld(true);
+  if(!VIEW.rt||VIEW.rt.width!==cw){if(VIEW.rt)VIEW.rt.dispose();VIEW.rt=new T.WebGLRenderTarget(cw,ch,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,format:T.RGBAFormat});}
+  const rt=VIEW.rt,buf=new Uint8Array(cw*ch*4),old=renderer.getRenderTarget(),hv=(typeof npcG!=='undefined'&&npcG)?npcG.visible:null;if(hv!==null)npcG.visible=false;
+  renderer.setRenderTarget(rt);renderer.clear();if(skyM){skyM.position.copy(cam.position);skyM.updateMatrixWorld();}renderer.render(scene,cam);renderer.readRenderTargetPixels(rt,0,0,cw,ch,buf);renderer.setRenderTarget(old);if(hv!==null)npcG.visible=hv;
+  const c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d'),im=g.createImageData(cw,ch);for(let yy=0;yy<ch;yy++){const src=(ch-1-yy)*cw*4;im.data.set(buf.subarray(src,src+cw*4),yy*cw*4);}for(let q=3;q<im.data.length;q+=4)im.data[q]=255;g.putImageData(im,0,0);
+  g.fillStyle='rgba(255,255,255,0.10)';g.fillRect(0,0,cw,ch);const k=1.5;g.fillStyle='#a7adb1';g.fillRect(0,0,cw,8*k);g.fillRect(0,ch-8*k,cw,8*k);g.fillRect(0,96*k,cw,10*k);for(let i=0;i<=cols;i++)g.fillRect(Math.min(cw-8*k,i*128*k-(i?4*k:0)),0,8*k,ch);
+  const t=new T.CanvasTexture(c);t.anisotropy=4;return t;}
+function roomView(rm,id,o){if(id!=='classroom'||!o||!o.r||!o.door)return;const wps=winPlanes(rm);if(!wps.length)return;
+  if(S.lvl<1){wps.forEach(w=>{w.m.material.map=w.map0;});return;}
+  const key=o.f+'|'+o.r.join(',')+'|'+S.time;let e=VIEW.c.get(key);
+  if(!e){e={tex:wps.map(w=>viewShot(o,rm,w))};VIEW.c.set(key,e);while(VIEW.c.size>VIEW.max){const k0=VIEW.c.keys().next().value;VIEW.c.get(k0).tex.forEach(t=>t.dispose());VIEW.c.delete(k0);}}
+  else{VIEW.c.delete(key);VIEW.c.set(key,e);}
+  wps.forEach((w,i)=>{w.m.material.map=e.tex[i];});}
+
+/* 천장에서 곧게 내려오는 빛: 책상, 식탁, 책장 아래에 실제 모양대로 그림자가 생겨 가구가 바닥에 붙어 보인다 */
+const TOPK=0.24;
+function roomTop(rm){if(rm._gfxTop||rm._gfxSun||!rm.size||!rm._amb||!rm._dl)return;const W=rm.size.w,D=rm.size.d,H=rm.size.h||3,y=H>5?H*0.72:H-0.35;/* 높은 방은 지붕 뼈대가 바닥에 줄무늬를 만들지 않게 빛을 그 아래에 둔다 */
+  const L=new T.DirectionalLight(0xffffff,TOPK);L.position.set(W/2,y,D/2);L.target.position.set(W/2,0,D/2);L.castShadow=true;const sz=S.lvl>=2?2048:1024;L.shadow.mapSize.set(sz,sz);
+  const c=L.shadow.camera;c.left=-W/2-0.3;c.right=W/2+0.3;c.top=D/2+0.3;c.bottom=-D/2-0.3;c.near=0.02;c.far=y+0.6;c.updateProjectionMatrix();L.shadow.bias=-0.0006;L.shadow.normalBias=0.012;L.shadow.radius=2.5;
+  const h=new T.HemisphereLight(0x000000,0xffffff,TOPK*1.5);h.position.set(0,1,0);rm.group.add(L);rm.group.add(L.target);rm.group.add(h);rm._gfxTop=L;rm._gfxTopH=h;}
+function room(rm,id,o){if(!S.ready||!rm||!rm.group)return;
+  try{roomView(rm,id,o);}catch(e){console.error('gfx view',e);}
   if(!rm._gfx){rm._gfx=true;let amb=null,dl=null;rm.group.traverse(o=>{if(o.isAmbientLight&&!amb)amb=o;else if(o.isDirectionalLight&&!dl)dl=o;});
     rm._amb=amb;rm._dl=dl;if(amb){rm._amb0=amb.intensity;amb.intensity=rm._amb0*0.89;const h=new T.HemisphereLight(0xffffff,0xd8c8ae,rm._amb0*0.11);rm.group.add(h);}
-    if(dl){dl.intensity*=1.12;dl.color.set(0xfff6e6);}
+    if(dl){rm._dl0=dl.intensity;rm._dlUp=Math.max(0,dl.position.clone().normalize().y);}
     try{roomAO(rm);}catch(e){console.error('gfx roomAO',e);}}
-  if(S.lvl>=1)try{roomSun(rm,id);}catch(e){console.error('gfx roomSun',e);}
-  if(rm._gfxSun){roomFlags(rm);const on=S.lvl>=1&&renderer.shadowMap.enabled;rm._gfxSun.visible=on;rm._gfxSun.color.set(S.time==='sunset'?0xffc08a:0xffe6bf);
-    /* 이 엔진의 재질은 그림자가 지면 방 안의 모든 직사광이 함께 어두워진다. 그래서 햇빛이 켜진 방에서는 원래 있던 약한 조명을 그림자에 영향받지 않는 은은한 빛으로 바꿔 준다(밝기는 같게) */
-    const dl=rm._dl,amb=rm._amb;if(dl&&amb){if(!rm._dlH){rm._dlI=dl.intensity;const h=new T.HemisphereLight(dl.color.getHex(),0x000000,dl.intensity*1.25);h.position.copy(dl.position);rm.group.add(h);rm._dlH=h;}
-      dl.visible=!on;rm._dlH.visible=on;amb.intensity=rm._amb0*0.89-(on?rm._dlI*0.25:0);}}
+  if(S.lvl>=1){try{roomSun(rm,id);}catch(e){console.error('gfx roomSun',e);}try{roomTop(rm);}catch(e){console.error('gfx roomTop',e);}}
+  const on=S.lvl>=1&&renderer.shadowMap.enabled,sunOn=on&&!!rm._gfxSun,topOn=on&&!rm._gfxSun&&!!rm._gfxTop;
+  if(rm._gfxSun){rm._gfxSun.visible=sunOn;rm._gfxSun.color.set(S.time==='sunset'?0xffc08a:0xffe6bf);}
+  if(rm._gfxTop){rm._gfxTop.visible=topOn;rm._gfxTopH.visible=topOn;}
+  if(sunOn||topOn)roomFlags(rm);
+  /* 이 엔진의 재질은 그림자가 지면 방 안의 모든 직사광이 함께 어두워진다. 그래서 그림자를 쓰는 방에서는 원래 있던 약한 조명을 그림자에 영향받지 않는 은은한 빛으로 바꿔 준다(밝기는 같게) */
+  {const dl=rm._dl,amb=rm._amb,sh=sunOn||topOn;if(dl&&amb){if(sh&&!rm._dlH){const h=new T.HemisphereLight(dl.color.getHex(),0x000000,rm._dl0*1.25);h.position.copy(dl.position);rm.group.add(h);rm._dlH=h;}
+      dl.visible=!sh;if(rm._dlH)rm._dlH.visible=sh;/* 위를 보는 면(바닥, 책상 위)의 밝기는 원래와 똑같이 맞춘다: 밝은 바닥이 하얗게 날아가지 않게 */
+      amb.intensity=sh?Math.max(0.25,rm._amb0*0.89+rm._dl0*rm._dlUp-rm._dl0*1.25*(0.5*rm._dlUp+0.5)-(topOn?TOPK:0)):rm._amb0*0.89;}}
+  /* 진짜 그림자가 생기는 방에서는 가구 아래 둥근 그림자와 발밑 둥근 그림자를 겹쳐 그리지 않는다 */
+  if(rm._softM===undefined){rm._softM=null;if(typeof softTex!=='undefined'&&softTex)rm.group.children.forEach(o=>{if(o.isMesh&&o.material&&o.material.map===softTex)rm._softM=o;});}
+  if(rm._softM)rm._softM.visible=!topOn;if(topOn&&typeof heroSh!=='undefined'&&heroSh)heroSh.visible=false;
   renderer.shadowMap.needsUpdate=true;}
 
 /* ---------- 운동장 너머 언덕: 각진 어두운 덩어리 대신 둥근 나무 숲 ---------- */
@@ -157,7 +191,7 @@ function farForest(){if(forestNew||typeof farApts==='undefined'||!farApts)return
 function forestQ(){if(forestNew){forestNew.visible=S.lvl>=1;forestOld.visible=S.lvl<1;}}
 
 /* ---------- 시간대와 화질 ---------- */
-function applyTime(){const t=TIMES[S.time];sunV.set(t.sun[0],t.sun[1],t.sun[2]).normalize();SHD.dir.copy(sunV);SHD.r=null;SHD.half=0;
+function applyTime(){const t=TIMES[S.time];sunV.set(t.sun[0],t.sun[1],t.sun[2]).normalize();SHD.dir.copy(sunV);SHD.r=null;SHD.half=0;uSunDir.value.copy(sunV);{const lt={am:[1,1,1],pm:[1,0.985,0.95],sunset:[1,0.85,0.72]}[S.time]||[1,1,1];uLeafTint.value.setRGB(lt[0],lt[1],lt[2]);}
   sun.color.set(t.sunCol);hemi.color.set(t.skyCol);hemi.groundColor.set(t.gndCol);scene.fog.color.set(t.fog);scene.background.set(t.fog);
   drawSky(t);light();try{sunPatches();}catch(e){console.error('gfx patches',e);}renderer.shadowMap.needsUpdate=true;const b=$('btnTime');if(b)b.textContent='시간: '+t.name;}
 function light(){const t=TIMES[S.time],on=SHD.on&&SHD.ready;hemi.intensity=on?t.hemiI:t.hemiI+0.11;sun.intensity=on?t.sunI:t.sunI*0.62;}
@@ -165,8 +199,9 @@ const autoLvl=()=>((navigator.hardwareConcurrency||4)>=6?2:1);
 const QN={auto:'자동',high:'높음',mid:'보통',low:'낮음'},LV={high:2,mid:1,low:0};
 function applyQ(){const lv=S.lvl,dpr=window.devicePixelRatio||1,pr=lv>=2?Math.min(dpr,2):lv===1?Math.min(dpr,1.5):Math.min(dpr,1);if(Math.abs(renderer.getPixelRatio()-pr)>0.01)renderer.setPixelRatio(pr);
   const want=lv>=1;if(SHD.on!==want){SHD.on=want;shadowApply();}const ms=lv>=2?2048:1024;if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}
-  light();uDet.value=lv>=1?1:0;uGloss.value=lv>=1?1:0.5;uGlass.value=lv>=1?1:0.7;const an=Math.min(renderer.capabilities.getMaxAnisotropy(),lv>=2?8:lv===1?4:2);
+  light();uSway.value=lv>=1?1:0;if(lv<2)postOff();uDet.value=lv>=1?1:0;uGloss.value=lv>=1?1:0.5;uGlass.value=lv>=1?1:0.7;const an=Math.min(renderer.capabilities.getMaxAnisotropy(),lv>=2?8:lv===1?4:2);
   scene.traverse(o=>{const m=o.material;if(m&&m.map&&m.map.anisotropy!==an&&!o.isSprite){m.map.anisotropy=an;m.map.needsUpdate=true;}});
+  if(typeof inRoom!=='undefined'&&inRoom)try{room(inRoom.rm,roomIdOf(inRoom.o),inRoom.o);}catch(e){}
   forestQ();if(skyM)skyM.visible=true;patchMeshes.forEach(m=>{m.visible=lv>=1;});const b=$('btnGfx');if(b)b.textContent='화질: '+QN[S.q]+(S.q==='auto'?' ('+QN[lv===2?'high':lv===1?'mid':'low']+')':'');renderer.shadowMap.needsUpdate=true;}
 function setQ(q){S.q=q;try{localStorage.setItem('hsbr_gfxq',q);}catch(e){}S.lvl=q==='auto'?autoLvl():LV[q];W.t=0;W.n=0;W.good=0;W.bad=0;applyQ();if(S.lvl<2&&skyCv&&skyCv.width>1024)drawSky(TIMES[S.time]);}
 function setTime(n){if(!TIMES[n])return;S.time=n;try{localStorage.setItem('hsbr_gfxt',n);}catch(e){}applyTime();}
@@ -194,10 +229,43 @@ function init(){if(S.ready)return;try{const q=localStorage.getItem('hsbr_gfxq');
     g.strokeStyle='rgba(255,240,225,0.16)';g.lineWidth=1.5;for(let i=0;i<8;i++){g.beginPath();g.moveTo(i*64+3,3);g.lineTo(i*64+3,509);g.moveTo(3,i*64+3);g.lineTo(509,i*64+3);g.stroke();}TEX.pave.needsUpdate=true;}catch(e){}
   try{bakeWallAO();buildAO();floorFx(MAT.floor,false);floorFx(MAT.ceil,true);}catch(e){console.error('gfx corridor',e);}
   try{farForest();}catch(e){console.error('gfx forest',e);}
+  try{scene.traverse(o=>{const m=o.material;if(o.isMesh&&m&&!Array.isArray(m)&&m.isMeshBasicMaterial&&m.alphaTest>0.3&&m.vertexColors&&m.map)leafy(m);});}catch(e){console.error('gfx leaf',e);}
+  try{postInit();}catch(e){console.error('gfx post',e);}
+  try{uiInit();}catch(e){console.error('gfx ui',e);}
   S.ready=true;applyQ();applyTime();
   const bq=$('btnGfx'),bt=$('btnTime');if(bq)bq.onclick=()=>{const o=['auto','high','mid','low'];setQ(o[(o.indexOf(S.q)+1)%4]);if(typeof toast==='function')toast('화질: '+QN[S.q]);};
   if(bt)bt.onclick=()=>{const o=['am','pm','sunset'];setTime(o[(o.indexOf(S.time)+1)%3]);};}
-function render(sc,cam){if(skyM)skyM.position.copy(cam.position);renderer.render(sc,cam);}
-function renderRoom(){if(inRoom&&inRoom.rm._gfxSun&&inRoom.rm._gfxSun.visible)renderer.shadowMap.needsUpdate=true;renderer.render(roomScene,camera);}
-return{init,render,renderRoom,room,watch,setQ,setTime,S,TIMES,get sun(){return sunV;},light};
+/* ---------- 나뭇잎: 바람에 살짝 흔들리고, 해 쪽을 볼 때 빛이 비치며, 시간대 색을 따른다 ---------- */
+const uTime={value:0},uSway={value:1},uLeafTint={value:new T.Color(1,1,1)},uSunDir={value:new T.Vector3(0.5,0.6,0.6)};
+function leafy(m){if(m.userData.leafy)return;m.userData.leafy=true;
+  m.onBeforeCompile=sh=>{sh.uniforms.uTime=uTime;sh.uniforms.uSway=uSway;sh.uniforms.uLeafTint=uLeafTint;sh.uniforms.uSunDir=uSunDir;
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uTime;uniform float uSway;varying vec3 vLw;')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\n{vec3 ip=vec3(0.0);\n#ifdef USE_INSTANCING\n ip=instanceMatrix[3].xyz;\n#endif\n float hh=smoothstep(0.8,5.0,position.y);float ph=ip.x*0.37+ip.z*0.29;\n transformed.x+=uSway*(sin(uTime*1.25+ph)*0.045*hh+sin(uTime*3.3+position.x*3.1+position.z*2.3+ph)*0.012*smoothstep(0.3,2.0,position.y));\n transformed.z+=uSway*(cos(uTime*1.05+ph*1.3)*0.035*hh+cos(uTime*2.9+position.x*2.7+position.y*1.9)*0.010*smoothstep(0.3,2.0,position.y));\n vec4 lw=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\n lw=instanceMatrix*lw;\n#endif\n vLw=(modelMatrix*lw).xyz;}');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uLeafTint;uniform vec3 uSunDir;uniform float uSway;varying vec3 vLw;')
+      .replace('#include <alphatest_fragment>','#include <alphatest_fragment>\n{float bl=pow(max(dot(normalize(vLw-cameraPosition),uSunDir),0.0),3.0);float lm=dot(diffuseColor.rgb,vec3(0.3,0.6,0.1));diffuseColor.rgb+=vec3(0.16,0.17,0.03)*bl*lm*uSway;diffuseColor.rgb*=uLeafTint;}');};
+  m.customProgramCacheKey=()=>'leafy';m.needsUpdate=true;}
+
+/* ---------- 마무리 손질(높음 단계만): 밝은 곳의 은은한 번짐과 약한 색 대비 ---------- */
+const POST={ok:false,w:0,h:0};
+function postInit(){const vs='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}',o={depthTest:false,depthWrite:false};
+  POST.cam=new T.OrthographicCamera(-1,1,1,-1,0,1);POST.sc=new T.Scene();POST.quad=new T.Mesh(new T.PlaneGeometry(2,2),null);POST.quad.frustumCulled=false;POST.sc.add(POST.quad);
+  POST.mB=new T.ShaderMaterial(Object.assign({uniforms:{t:{value:null},th:{value:0.86}},vertexShader:vs,fragmentShader:'varying vec2 vUv;uniform sampler2D t;uniform float th;void main(){vec3 c=texture2D(t,vUv).rgb;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(th,th+0.12,l),1.0);}'},o));
+  POST.mG=new T.ShaderMaterial(Object.assign({uniforms:{t:{value:null},d:{value:new T.Vector2()}},vertexShader:vs,fragmentShader:'varying vec2 vUv;uniform sampler2D t;uniform vec2 d;void main(){vec3 c=texture2D(t,vUv).rgb*0.227;c+=(texture2D(t,vUv+d*1.385).rgb+texture2D(t,vUv-d*1.385).rgb)*0.316;c+=(texture2D(t,vUv+d*3.231).rgb+texture2D(t,vUv-d*3.231).rgb)*0.0703;gl_FragColor=vec4(c,1.0);}'},o));
+  POST.mF=new T.ShaderMaterial(Object.assign({uniforms:{t:{value:null},b:{value:null},k:{value:0.3},cv:{value:0.14}},vertexShader:vs,fragmentShader:'varying vec2 vUv;uniform sampler2D t;uniform sampler2D b;uniform float k;uniform float cv;void main(){vec3 c=texture2D(t,vUv).rgb+texture2D(b,vUv).rgb*k;c=clamp(c,0.0,1.0);c=mix(c,c*c*(3.0-2.0*c),cv);gl_FragColor=vec4(c,1.0);}'},o));POST.ok=true;}
+function postSize(){const v=renderer.getDrawingBufferSize(new T.Vector2());if(v.x===POST.w&&v.y===POST.h)return;POST.w=v.x;POST.h=v.y;['rt','a','b'].forEach(k=>{if(POST[k])POST[k].dispose();});
+  const op={minFilter:T.LinearFilter,magFilter:T.LinearFilter,format:T.RGBAFormat},MS=renderer.capabilities.isWebGL2&&T.WebGLMultisampleRenderTarget;
+  POST.rt=MS?new T.WebGLMultisampleRenderTarget(v.x,v.y,op):new T.WebGLRenderTarget(v.x,v.y,op);const w4=Math.max(2,v.x>>2),h4=Math.max(2,v.y>>2);POST.a=new T.WebGLRenderTarget(w4,h4,Object.assign({depthBuffer:false},op));POST.b=new T.WebGLRenderTarget(w4,h4,Object.assign({depthBuffer:false},op));}
+function postOff(){['rt','a','b'].forEach(k=>{if(POST[k]){POST[k].dispose();POST[k]=null;}});POST.w=POST.h=0;}
+function draw(sc,cam,k){if(!(S.lvl>=2&&POST.ok)){renderer.render(sc,cam);return;}
+  postSize();const q=POST.quad,pass=(m,rt)=>{q.material=m;renderer.setRenderTarget(rt);renderer.render(POST.sc,POST.cam);};
+  renderer.setRenderTarget(POST.rt);renderer.render(sc,cam);POST.mB.uniforms.t.value=POST.rt.texture;pass(POST.mB,POST.a);
+  POST.mG.uniforms.t.value=POST.a.texture;POST.mG.uniforms.d.value.set(1/POST.a.width,0);pass(POST.mG,POST.b);POST.mG.uniforms.t.value=POST.b.texture;POST.mG.uniforms.d.value.set(0,1/POST.a.height);pass(POST.mG,POST.a);
+  POST.mF.uniforms.t.value=POST.rt.texture;POST.mF.uniforms.b.value=POST.a.texture;POST.mF.uniforms.k.value=k;pass(POST.mF,null);}
+function render(sc,cam){if(skyM)skyM.position.copy(cam.position);uTime.value=performance.now()/1000;draw(sc,cam,0.32);}
+function renderRoom(){const r=inRoom&&inRoom.rm;if(r&&((r._gfxSun&&r._gfxSun.visible)||(r._gfxTop&&r._gfxTop.visible)))renderer.shadowMap.needsUpdate=true;draw(roomScene,camera,0.10);}
+/* 방을 나갈 때 치운 친구들의 도형과 그림을 그래픽 메모리에서도 비운다(같은 방을 여러 번 드나들어도 쌓이지 않게) */
+function free(g){if(!g)return;g.traverse(o=>{if(o.geometry&&o.geometry.dispose)o.geometry.dispose();const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(m=>{if(m.map&&m.map.dispose)m.map.dispose();if(m.dispose)m.dispose();});});}
+function uiInit(){const b=$('btnHide');if(!b)return;const set=h=>{document.body.classList.toggle('hideui',h);b.setAttribute('aria-pressed',h?'true':'false');b.title=b.ariaLabel=h?'화면 단추 다시 보기':'화면 단추 숨기기';};
+  b.onclick=()=>{const h=!document.body.classList.contains('hideui');set(h);if(typeof toast==='function'&&h)toast('단추를 숨겼어요. 눈 모양을 누르면 다시 나와요');};set(false);}
+return{init,render,renderRoom,room,watch,setQ,setTime,free,S,TIMES,get sun(){return sunV;},light};
 })();
