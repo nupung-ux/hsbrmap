@@ -16,7 +16,7 @@ const TIMES={
     sky:['#3b5aa6','#7f8fd0','#e2a9a6','#ffd0a0'],fog:'#f0cfb4',glow:['255,238,200','255,170,96'],cloudA:[255,206,160],cloudB:[168,140,170],cover:0.5,patch:[1.0,0.72,0.42],patchI:0.36}};
 const S={q:'auto',lvl:2,time:'am',ready:false};
 const sunV=new T.Vector3();
-let skyM=null,skyT=null,envT=null,skyCv=null,cloudCv=null,detT=null;
+let skyM=null,skyT=null,envT=null,skyCv=null,cloudCv=null,detT=null,det2T=null;
 const glassMats=[],uGlass={value:1},uDet={value:1},uGloss={value:1};
 
 /* ---------- 하늘: 위에서 지평선까지 색이 바뀌고, 구름과 해 둘레의 빛을 그린다 ---------- */
@@ -63,10 +63,10 @@ function markGlass(tex){const cv=tex&&tex.image;if(!cv||!cv.getContext||tex._gla
 
 /* ---------- 바깥 바닥과 벽의 잔무늬: 사진에서 뽑은 밝기 무늬를 지금 색 위에 얹는다(색은 그대로) ---------- */
 function grainy(m,kind){if(!m||m.userData.grainy||!m.isMeshLambertMaterial)return;m.userData.grainy=true;
-  m.onBeforeCompile=sh=>{sh.uniforms.uDet=uDet;sh.uniforms.tDet={value:detT};
+  m.onBeforeCompile=sh=>{sh.uniforms.uDet=uDet;sh.uniforms.tDet={value:detT};sh.uniforms.tDet2={value:det2T};
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vGw;varying vec3 vGn;').replace('#include <begin_vertex>','#include <begin_vertex>\nvGw=(modelMatrix*vec4(transformed,1.0)).xyz;vGn=abs(normal);');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vGw;varying vec3 vGn;uniform float uDet;uniform sampler2D tDet;')
-      .replace('#include <color_fragment>','#include <color_fragment>\n{vec2 gu=vGn.y>0.5?vGw.xz:(vGn.x>0.5?vGw.zy:vGw.xy);vec3 a=texture2D(tDet,gu*0.42).rgb,b=texture2D(tDet,gu*0.11+vec2(0.37,0.19)).rgb;vec3 c=diffuseColor.rgb;\n float sand=smoothstep(0.08,0.16,c.r-c.b)*smoothstep(0.55,0.7,c.g)*step(0.5,vGn.y);float pav='+(kind==='pave'?'1.0':'0.0')+';\n float d=mix(mix(a.r,b.r,0.22),mix(a.g,b.g,0.4),sand);d=mix(d,mix(a.b,b.b,0.35),pav);float amp=mix(0.34,0.52,max(sand,pav));diffuseColor.rgb*=mix(1.0,1.0-amp*0.5+amp*d,uDet);}');};
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vGw;varying vec3 vGn;uniform float uDet;uniform sampler2D tDet;uniform sampler2D tDet2;')
+      .replace('#include <color_fragment>','#include <color_fragment>\n{vec2 gu=vGn.y>0.5?vGw.xz:(vGn.x>0.5?vGw.zy:vGw.xy);vec3 a=texture2D(tDet,gu*0.42).rgb,b=texture2D(tDet,gu*0.11+vec2(0.37,0.19)).rgb;vec3 c=diffuseColor.rgb;\n float sand=smoothstep(0.08,0.16,c.r-c.b)*smoothstep(0.55,0.7,c.g)*step(0.5,vGn.y);float pav='+(kind==='pave'?'1.0':'0.0')+';\n float d=mix(mix(a.r,b.r,0.22),mix(a.g,b.g,0.4),sand);d=mix(d,mix(a.b,b.b,0.35),pav);float amp=mix(0.34,0.52,max(sand,pav));\n float grass=smoothstep(0.03,0.10,c.g-max(c.r,c.b))*step(0.5,vGn.y)*(1.0-pav);vec3 g2=texture2D(tDet2,gu*0.55).rgb,g3=texture2D(tDet2,gu*0.083+vec2(0.31,0.72)).rgb;d=mix(d,mix(g2.g,g3.g,0.4),grass);amp=mix(amp,0.60,grass);\n diffuseColor.rgb*=mix(vec3(1.0),mix(vec3(0.96,1.0,0.95),vec3(1.07,1.02,0.84),smoothstep(0.42,0.60,g3.b)),grass*uDet);float sat=max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b));amp*=mix(0.25,1.0,max(step(0.5,vGn.y)*(1.0-smoothstep(0.2,0.4,sat)),max(sand,max(pav,grass))));/* 색칠한 벽과 기둥은 얼룩져 보이지 않게 약하게 */diffuseColor.rgb*=mix(1.0,1.0-amp*0.5+amp*d,uDet);}');};
   m.customProgramCacheKey=()=>'grainy'+(kind||'');m.needsUpdate=true;}
 
 /* ---------- 복도: 벽과 바닥, 벽과 천장이 만나는 곳의 음영, 바닥 광택, 창으로 드는 햇빛 ---------- */
@@ -161,6 +161,7 @@ function roomTop(rm){if(rm._gfxTop||rm._gfxSun||!rm.size||!rm._amb||!rm._dl)retu
   const h=new T.HemisphereLight(0x000000,0xffffff,TOPK*1.5);h.position.set(0,1,0);rm.group.add(L);rm.group.add(L.target);rm.group.add(h);rm._gfxTop=L;rm._gfxTopH=h;}
 function room(rm,id,o){if(!S.ready||!rm||!rm.group)return;
   try{roomView(rm,id,o);}catch(e){console.error('gfx view',e);}
+  if(id==='gym')try{gymFloor(rm);}catch(e){console.error('gfx gym',e);}
   if(!rm._gfx){rm._gfx=true;let amb=null,dl=null;rm.group.traverse(o=>{if(o.isAmbientLight&&!amb)amb=o;else if(o.isDirectionalLight&&!dl)dl=o;});
     rm._amb=amb;rm._dl=dl;if(amb){rm._amb0=amb.intensity;amb.intensity=rm._amb0*0.89;const h=new T.HemisphereLight(0xffffff,0xd8c8ae,rm._amb0*0.11);rm.group.add(h);}
     if(dl){rm._dl0=dl.intensity;rm._dlUp=Math.max(0,dl.position.clone().normalize().y);}
@@ -216,6 +217,7 @@ function watch(raw){if(!S.ready||S.q!=='auto'||!started||navigator.webdriver||do
 function init(){if(S.ready)return;try{const q=localStorage.getItem('hsbr_gfxq');if(q&&QN[q])S.q=q;const tm=localStorage.getItem('hsbr_gfxt');if(TIMES[tm])S.time=tm;if(!q&&localStorage.getItem('hsbr_shadow')==='off')S.q='low';}catch(e){}
   S.lvl=S.q==='auto'?autoLvl():LV[S.q];
   detT=new T.TextureLoader().load((window.GFX_ASSETS||{}).detail||'');detT.wrapS=detT.wrapT=T.RepeatWrapping;detT.anisotropy=4;
+  det2T=new T.TextureLoader().load((window.GFX_ASSETS||{}).detail2||'');det2T.wrapS=det2T.wrapT=T.RepeatWrapping;det2T.anisotropy=4;
   const t=TIMES[S.time];sunV.set(t.sun[0],t.sun[1],t.sun[2]).normalize();drawSky(t);
   skyM=new T.Mesh(new T.SphereGeometry(560,32,16),new T.MeshBasicMaterial({map:skyT,side:T.BackSide,fog:false,depthWrite:false,depthTest:false}));skyM.renderOrder=-100;skyM.frustumCulled=false;skyM.userData.gfxSky=true;scene.add(skyM);
   /* 유리와 잔무늬: 본문이 만든 재질에 덧입힌다 */
@@ -229,7 +231,7 @@ function init(){if(S.ready)return;try{const q=localStorage.getItem('hsbr_gfxq');
     g.strokeStyle='rgba(255,240,225,0.16)';g.lineWidth=1.5;for(let i=0;i<8;i++){g.beginPath();g.moveTo(i*64+3,3);g.lineTo(i*64+3,509);g.moveTo(3,i*64+3);g.lineTo(509,i*64+3);g.stroke();}TEX.pave.needsUpdate=true;}catch(e){}
   try{bakeWallAO();buildAO();floorFx(MAT.floor,false);floorFx(MAT.ceil,true);}catch(e){console.error('gfx corridor',e);}
   try{farForest();}catch(e){console.error('gfx forest',e);}
-  try{scene.traverse(o=>{const m=o.material;if(o.isMesh&&m&&!Array.isArray(m)&&m.isMeshBasicMaterial&&m.alphaTest>0.3&&m.vertexColors&&m.map)leafy(m);});}catch(e){console.error('gfx leaf',e);}
+  try{scene.traverse(o=>{const m=o.material;if(o.isMesh&&m&&!Array.isArray(m)&&m.isMeshBasicMaterial&&m.alphaTest>0.3&&m.vertexColors&&m.map)leafy(m);else if(o.isInstancedMesh&&m&&!Array.isArray(m)&&m.isMeshLambertMaterial&&m.vertexColors&&!m.map&&m!==MAT.flat)barky(m);});}catch(e){console.error('gfx leaf',e);}
   try{postInit();}catch(e){console.error('gfx post',e);}
   try{uiInit();}catch(e){console.error('gfx ui',e);}
   S.ready=true;applyQ();applyTime();
@@ -239,11 +241,26 @@ function init(){if(S.ready)return;try{const q=localStorage.getItem('hsbr_gfxq');
 const uTime={value:0},uSway={value:1},uLeafTint={value:new T.Color(1,1,1)},uSunDir={value:new T.Vector3(0.5,0.6,0.6)};
 function leafy(m){if(m.userData.leafy)return;m.userData.leafy=true;
   m.onBeforeCompile=sh=>{sh.uniforms.uTime=uTime;sh.uniforms.uSway=uSway;sh.uniforms.uLeafTint=uLeafTint;sh.uniforms.uSunDir=uSunDir;
-    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uTime;uniform float uSway;varying vec3 vLw;')
-      .replace('#include <begin_vertex>','#include <begin_vertex>\n{vec3 ip=vec3(0.0);\n#ifdef USE_INSTANCING\n ip=instanceMatrix[3].xyz;\n#endif\n float hh=smoothstep(0.8,5.0,position.y);float ph=ip.x*0.37+ip.z*0.29;\n transformed.x+=uSway*(sin(uTime*1.25+ph)*0.045*hh+sin(uTime*3.3+position.x*3.1+position.z*2.3+ph)*0.012*smoothstep(0.3,2.0,position.y));\n transformed.z+=uSway*(cos(uTime*1.05+ph*1.3)*0.035*hh+cos(uTime*2.9+position.x*2.7+position.y*1.9)*0.010*smoothstep(0.3,2.0,position.y));\n vec4 lw=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\n lw=instanceMatrix*lw;\n#endif\n vLw=(modelMatrix*lw).xyz;}');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uLeafTint;uniform vec3 uSunDir;uniform float uSway;varying vec3 vLw;')
-      .replace('#include <alphatest_fragment>','#include <alphatest_fragment>\n{float bl=pow(max(dot(normalize(vLw-cameraPosition),uSunDir),0.0),3.0);float lm=dot(diffuseColor.rgb,vec3(0.3,0.6,0.1));diffuseColor.rgb+=vec3(0.16,0.17,0.03)*bl*lm*uSway;diffuseColor.rgb*=uLeafTint;}');};
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uTime;uniform float uSway;uniform vec3 uSunDir;varying vec3 vLw;varying float vLs;')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\n{vec3 ip=vec3(0.0);\n#ifdef USE_INSTANCING\n ip=instanceMatrix[3].xyz;\n#endif\n float hh=smoothstep(0.8,5.0,position.y);float ph=ip.x*0.37+ip.z*0.29;\n transformed.x+=uSway*(sin(uTime*1.25+ph)*0.045*hh+sin(uTime*3.3+position.x*3.1+position.z*2.3+ph)*0.012*smoothstep(0.3,2.0,position.y));\n transformed.z+=uSway*(cos(uTime*1.05+ph*1.3)*0.035*hh+cos(uTime*2.9+position.x*2.7+position.y*1.9)*0.010*smoothstep(0.3,2.0,position.y));\n vec4 lw=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\n lw=instanceMatrix*lw;\n#endif\n vLw=(modelMatrix*lw).xyz;\n vec3 cn=normalize(vec3(position.x,(position.y-2.6)*0.8+0.35,position.z));\n#ifdef USE_INSTANCING\n cn=normalize(mat3(instanceMatrix)*cn);\n#endif\n vLs=mix(1.0,mix(0.84,1.12,smoothstep(-0.5,0.8,dot(cn,uSunDir))),smoothstep(1.0,3.0,position.y)*uSway);}');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uLeafTint;uniform vec3 uSunDir;uniform float uSway;varying vec3 vLw;varying float vLs;')
+      .replace('#include <alphatest_fragment>','#include <alphatest_fragment>\n{float bl=pow(max(dot(normalize(vLw-cameraPosition),uSunDir),0.0),3.0);float lm=dot(diffuseColor.rgb,vec3(0.3,0.6,0.1));diffuseColor.rgb*=vLs;diffuseColor.rgb+=vec3(0.16,0.17,0.03)*bl*lm*uSway;diffuseColor.rgb*=uLeafTint;}');};
   m.customProgramCacheKey=()=>'leafy';m.needsUpdate=true;}
+
+/* 나무 줄기와 가지: 느티나무 껍질 사진의 결을 색 위에 덧입힌다(모양과 색은 그대로) */
+function barky(m){if(m.userData.barky)return;m.userData.barky=true;
+  m.onBeforeCompile=sh=>{sh.uniforms.uDet=uDet;sh.uniforms.tDet2={value:det2T};
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vBp;').replace('#include <begin_vertex>','#include <begin_vertex>\nvBp=position;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vBp;uniform float uDet;uniform sampler2D tDet2;')
+      .replace('#include <color_fragment>','#include <color_fragment>\n{vec2 bu=vec2((vBp.x+vBp.z)*1.35,vBp.y*0.85);float d=mix(texture2D(tDet2,bu).r,texture2D(tDet2,bu*0.31+0.4).r,0.35);diffuseColor.rgb*=mix(1.0,0.68+0.64*d,uDet);}');};
+  m.customProgramCacheKey=()=>'barky';m.needsUpdate=true;}
+/* 체육관 마루: 벽의 창이 바닥에 은은하게 비친다(창 자리는 체육관 모형과 같은 수치) */
+function gymFloor(rm){if(rm._gfxGym)return;rm._gfxGym=true;const W=rm.size.w,D=rm.size.d;let fl=null;rm.group.traverse(o=>{if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&o.material.map&&Math.abs(o.geometry.parameters.width-W)<0.1&&Math.abs(o.geometry.parameters.height-D)<0.1&&o.position.y<0.05)fl=o;});if(!fl)return;const m=fl.material;
+  m.onBeforeCompile=sh=>{sh.uniforms.uGloss=uGloss;
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vFw;').replace('#include <begin_vertex>','#include <begin_vertex>\nvFw=(modelMatrix*vec4(transformed,1.0)).xyz;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vFw;uniform float uGloss;')
+      .replace('#include <map_fragment>','#include <map_fragment>\n{vec3 V=normalize(vFw-cameraPosition);vec3 R=vec3(V.x,-V.y,V.z);float F=0.05+0.75*pow(1.0-max(-V.y,0.0),3.0);float mk=0.0;\n if(R.z<-0.001){float t=-vFw.z/R.z;float y=t*R.y,x=vFw.x+t*R.x;float bx=smoothstep(0.4,1.6,x)*smoothstep(20.7,19.5,x);mk+=bx*(smoothstep(1.5,2.0,y)*smoothstep(3.0,2.5,y)*0.8+smoothstep(6.8,7.6,y)*smoothstep(9.4,8.7,y));}\n if(R.z>0.001){float t=('+D.toFixed(2)+'-vFw.z)/R.z;float y=t*R.y,x=vFw.x+t*R.x;mk+=smoothstep(5.3,5.8,y)*smoothstep(6.75,6.25,y)*(smoothstep(0.5,1.3,x)*smoothstep(6.8,6.0,x)+smoothstep(7.1,7.9,x)*smoothstep(13.9,13.1,x));}\n diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.93,0.96,1.0),clamp(mk*F*uGloss*0.6,0.0,0.5));diffuseColor.rgb+=F*0.03*uGloss;}');};
+  m.customProgramCacheKey=()=>'gymfloor';m.needsUpdate=true;}
 
 /* ---------- 마무리 손질(높음 단계만): 밝은 곳의 은은한 번짐과 약한 색 대비 ---------- */
 const POST={ok:false,w:0,h:0};
