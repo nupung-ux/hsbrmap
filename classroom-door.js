@@ -113,7 +113,7 @@ function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i)
 const used=e=>!(e.o&&e.o.unused)&&/\d|반$/.test((e.o&&e.o.n)||'');
 const LIST=[];window.CDOORS=LIST;
 /* 본문이 실마다 부른다: pcs = [{t 가운데 자리, w 너비, k 'door'|'mid'}]. 붙어 있는 조각끼리 한 묶음으로 만든다 */
-function add(o,f,pcs,h,fw,n,y0){pcs.filter(p=>SW[p.k]).forEach(p=>LIST.push({o,f,st:p.t-p.w/2,units:[['swing',p.w,0,0]],L:p.w,H:2.4,sw:p.k,fi:0,h,fw,n,y0,cls:false,umb:null}));pcs=pcs.filter(p=>!SW[p.k]).sort((a,b)=>a.t-b.t);let g=[];const flush=()=>{if(!g.length)return;const st=g[0].t-g[0].w/2,mi=g.findIndex(p=>p.k==='mid'),nd=g.filter(p=>p.k==='door').length;let dc=0;
+function add(o,f,pcs,h,fw,n,y0){pcs.filter(p=>SW[p.k]).forEach(p=>LIST.push({o,f,st:p.t-p.w/2,units:[['swing',p.w,0,0]],L:p.w,H:p.h||2.4,sw:p.k,fi:0,h,fw,n,y0,cls:false,umb:null}));pcs=pcs.filter(p=>!SW[p.k]).sort((a,b)=>a.t-b.t);let g=[];const flush=()=>{if(!g.length)return;const st=g[0].t-g[0].w/2,mi=g.findIndex(p=>p.k==='mid'),nd=g.filter(p=>p.k==='door').length;let dc=0;
     const units=g.map((p,i)=>{if(p.k==='mid')return['mid',p.w,0,0];dc++;const dir=mi>=0?(i<mi?1:-1):(dc===1?1:-1);return['door',p.w,dir,0];});
     const ds=units.filter(u=>u[0]==='door'),L=units.reduce((a,u)=>a+u[1],0),fi=(units[0][0]==='door'&&units[0][1]>=Math.max.apply(null,ds.map(u=>u[1]))-0.01)?0:1;
     const cls=o.k==='class'&&units.length===3&&mi===1;if(cls){const nb=units[0][1]<units[2][1]?units[0]:units[2];nb[3]=1;}
@@ -183,19 +183,26 @@ function build(e){if(e.sw)return buildSwing(e);const m=mats(),rm=rmats(e._ref||1
 
 /* ---------- 여닫이문: 체육관(초록, 파랑 철문)과 시청각실(쿠션 패널 문). 실제처럼 복도 쪽으로 당겨 열린다 ---------- */
 const SW={gymG:{col:[0.37,0.68,0.31],fr:[0.93,0.89,0.74],n:2,lock:1,fl:[0.80,0.66,0.46],wl:[0.86,0.82,0.70]},gymB:{col:[0.31,0.63,0.88],fr:[0.93,0.89,0.74],n:2,fl:[0.80,0.66,0.46],wl:[0.86,0.82,0.70]},
-  aud2:{col:[0.55,0.49,0.43],fr:[0.50,0.45,0.40],n:2,pad:1,fl:[0.42,0.36,0.34],wl:[0.62,0.58,0.52]},aud1:{col:[0.55,0.49,0.43],fr:[0.50,0.45,0.40],n:1,pad:1,fl:[0.42,0.36,0.34],wl:[0.62,0.58,0.52]}};
+  aud2:{col:[0.55,0.49,0.43],fr:[0.50,0.45,0.40],n:2,pad:1,fl:[0.42,0.36,0.34],wl:[0.62,0.58,0.52]},aud1:{col:[0.55,0.49,0.43],fr:[0.50,0.45,0.40],n:1,pad:1,fl:[0.42,0.36,0.34],wl:[0.62,0.58,0.52]},
+  mus1:{col:[0.50,0.44,0.39],fr:[0.90,0.87,0.75],n:1,pad:1,padCol:[0.63,0.31,0.21],seams:1,closer:1,fl:[0.72,0.60,0.44],wl:[0.80,0.74,0.62]},mus2:{col:[0.50,0.44,0.39],fr:[0.90,0.87,0.75],n:2,pad:1,padCol:[0.63,0.31,0.21],seams:1,closer:1,lock:1,fl:[0.72,0.60,0.44],wl:[0.80,0.74,0.62]},
+  ora1:{col:[0.80,0.34,0.17],fr:[0.80,0.76,0.60],n:1,closer:1,fl:[0.72,0.60,0.44],wl:[0.86,0.84,0.76]},yel2:{col:[0.86,0.67,0.14],fr:[0.72,0.64,0.44],n:2,lock:1,closer:1,fl:[0.72,0.60,0.44],wl:[0.86,0.84,0.76]}};
 function swingLeaf(w,hh,K,lock,ref){const G=new Geo(),c=K.col,dk=k=>[c[0]*k,c[1]*k,c[2]*k],SV=[0.80,0.81,0.83],t=0.022,grp=new T.Group();
   if(!K.pad){G.box(0,0,-t,w,hh,t,c,0);G.box(w-0.012,0,t,w,hh,t+0.002,dk(0.78),0);                                              // 평평한 철문과 가운데 맞닿는 선
     if(lock){G.box(w-0.04,0,t,w+0.012,hh,t+0.007,dk(0.93),0);G.box(w-0.135,1.17,t,w-0.075,1.36,t+0.028,[0.12,0.12,0.13],0);G.box(w-0.125,1.27,t+0.028,w-0.085,1.34,t+0.029,[0.30,0.32,0.36],0);}      // 덧대는 띠와 번호키
     const hx=w-0.095,hy=1.02;G.cyl([hx,hy,t],[hx,hy,t+0.010],0.032,0.032,12,SV,1);G.cyl([hx,hy,t+0.010],[hx,hy,t+0.050],0.011,0.011,8,SV);G.cyl([hx+0.008,hy,t+0.048],[hx-0.125,hy,t+0.048],0.011,0.010,8,SV,1);      // 레버 손잡이
-  }else{const hx0=w/2-0.065,hx1=w/2+0.065,hy0=1.36,hy1=1.74,CR=[0.94,0.91,0.80],ST=[0.72,0.68,0.56],BD=[0.20,0.18,0.16],px0=0.13,px1=w-0.13,py0=0.27,py1=2.16,z1=t+0.012;
+  }else{const hx0=w/2-0.065,hx1=w/2+0.065,hy0=1.36,hy1=1.74,CM=[0.94,0.91,0.80],CR=K.padCol||CM,ST=[0.72,0.68,0.56],BD=[0.20,0.18,0.16],px0=0.13,px1=w-0.13,py0=0.27,py1=2.16,z1=t+0.012;
     G.box(0,0,-t,hx0,hh,t,c,0);G.box(hx1,0,-t,w,hh,t,c,0);G.box(hx0,0,-t,hx1,hy0,t,c,0);G.box(hx0,hy1,-t,hx1,hh,t,c,0);                 // 문짝(작은 세로 창이 뚫려 있다)
     const a0=hx0-0.028,a1=hx1+0.028,b0=hy0-0.028,b1=hy1+0.028;G.box(px0,py0,t,a0,py1,z1,CR,0);G.box(a1,py0,t,px1,py1,z1,CR,0);G.box(a0,py0,t,a1,b0,z1,CR,0);G.box(a0,b1,t,a1,py1,z1,CR,0);      // 크림색 쿠션 패널
     [[px0-0.02,py0-0.02,px1+0.02,py0-0.012],[px0-0.02,py1+0.012,px1+0.02,py1+0.02],[px0-0.02,py0-0.012,px0-0.012,py1+0.012],[px1+0.012,py0-0.012,px1+0.02,py1+0.012]].forEach(r=>G.box(r[0],r[1],t,r[2],r[3],t+0.003,BD,0));      // 패널 둘레 가는 선
     [[a0,b0,a1,hy0],[a0,hy1,a1,b1],[a0,hy0,hx0,hy1],[hx1,hy0,a1,hy1]].forEach(r=>G.box(r[0],r[1],t,r[2],r[3],z1+0.006,BD,0));            // 창틀
-    [0.25,0.5,0.75].forEach(u=>[0.45,0.62,0.79,0.96,1.13,1.93,2.06].forEach(y=>{const x=px0+(px1-px0)*u;G.cyl([x,y,z1],[x,y,z1+0.007],0.012,0.009,8,ST,1);}));      // 단추
+    if(K.seams){const sd=[CR[0]*0.55,CR[1]*0.55,CR[2]*0.55];[[py0+(b0-py0)*0.47,px0,px1],[b0,px0,a0],[b0,a1,px1],[b1,px0,a0],[b1,a1,px1]].forEach(q=>G.box(q[1],q[0]-0.004,z1,q[2],q[0]+0.004,z1+0.001,sd,0));      // 가죽 쿠션의 가로 이음선
+      [[px0-0.045,py0-0.045,px1+0.045,py0-0.02],[px0-0.045,py1+0.02,px1+0.045,py1+0.045],[px0-0.045,py0-0.02,px0-0.02,py1+0.02],[px1+0.02,py0-0.02,px1+0.045,py1+0.02]].forEach(r=>G.box(r[0],r[1],t,r[2],r[3],t+0.002,CM,0));      // 바깥 크림색 띠
+      [[a0-0.02,b0-0.02,a1+0.02,b0],[a0-0.02,b1,a1+0.02,b1+0.02],[a0-0.02,b0,a0,b1],[a1,b0,a1+0.02,b1]].forEach(r=>G.box(r[0],r[1],t,r[2],r[3],z1+0.004,CM,0));      // 창 둘레 크림색 테
+      if(lock)G.box(w-0.05,1.26,t,w+0.012,1.42,t+0.03,[0.12,0.12,0.13],0);}
+    else [0.25,0.5,0.75].forEach(u=>[0.45,0.62,0.79,0.96,1.13,1.93,2.06].forEach(y=>{const x=px0+(px1-px0)*u;G.cyl([x,y,z1],[x,y,z1+0.007],0.012,0.009,8,ST,1);}));      // 단추
     const hx=w-0.07,zc=t+0.062;G.cyl([hx,0.78,zc],[hx,1.02,zc],0.013,0.013,8,SV,1);G.cyl([hx,1.02,zc],[hx,1.52,zc],0.017,0.017,10,[0.76,0.42,0.22]);G.cyl([hx,1.52,zc],[hx,1.76,zc],0.013,0.013,8,SV,1);[0.86,1.68].forEach(y=>G.cyl([hx,y,t],[hx,y,zc],0.009,0.009,6,SV));      // 긴 세로 손잡이(가운데는 나무)
     const gl=new T.Mesh(new T.PlaneGeometry(hx1-hx0,hy1-hy0),mats().glass);gl.position.set(w/2,(hy0+hy1)/2,0);gl.renderOrder=8;grp.add(gl);}
+  if(K.closer){G.box(0.07,hh-0.17,t,0.30,hh-0.115,t+0.05,SV,0);G.box(0.10,hh-0.075,t+0.015,0.44,hh-0.06,t+0.03,SV,0);G.box(0.27,hh-0.115,t+0.015,0.29,hh-0.06,t+0.03,SV,0);}      // 도어 클로저
   [0.25,hh/2,hh-0.25].forEach(y=>G.cyl([-0.006,y-0.055,t+0.004],[-0.006,y+0.055,t+0.004],0.011,0.011,8,SV,1));                           // 경첩
   grp.add(G.mesh(mats().flat));return grp;}
 function buildSwing(e){const m=mats(),rm=rmats(e._ref||1),K=SW[e.sw],root=new T.Group(),L=e.L,hh=e.H,F=new Geo(),IN=new Geo(),fw=0.045,z0=ZF,z1=0.105,f=K.fr;e._shoes=[];e._plate=null;
