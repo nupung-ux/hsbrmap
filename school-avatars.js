@@ -16,21 +16,43 @@ const palettes = {
   teacherM: [0xefbd99, 0x7f93b8, 0x000000, 0x4f566a]
 };
 
+// 표정: 눈 크기(ew, eh), 입꼬리(k: 클수록 웃는 입, 음수는 처진 입), 입 너비(mw), 눈썹 높이(brow)와 기울기(bt), 볼(cheek)
+const FACES = {
+  normal:   { ew: 1,    eh: 1,    k: .0013,  mw: 1,    my: 0,     brow: 0,    bt: 0,   cheek: 1 },
+  smile:    { ew: 1,    eh: 1,    k: .0027,  mw: 1.15, my: -.004, brow: .005, bt: 0,   cheek: 1.2 },
+  happy:    { ew: 1.3,  eh: .26,  k: .0031,  mw: 1.2,  my: -.004, brow: .012, bt: 0,   cheek: 1.3, noHl: true },
+  surprise: { ew: 1.2,  eh: 1.3,  o: true,   mw: 1,    my: 0,     brow: .036, bt: 0,   cheek: 1 },
+  worry:    { ew: .95,  eh: .95,  k: -.0013, mw: .9,   my: .008,  brow: .014, bt: .5,  cheek: 1 }
+};
+export const faceNames = Object.keys(FACES);
+
+// 색을 어둡게: 모자처럼 옷 색에 맞춰 따라가는 부분에 쓴다
+function shade(c, k) {
+  return (Math.round(((c >> 16) & 255) * k) << 16) | (Math.round(((c >> 8) & 255) * k) << 8) | Math.round((c & 255) * k);
+}
+
+// opts: shirt, bag, pants, hair(색), skin(사람만), hairStyle(short/buns/bob/pony/long, 사람만),
+//       headAcc(none/cap/ribbon/band, 사람만), glasses(true/false), look(basic/big/lash/freckle), face(처음 표정), lite
 export function createSchoolAvatar(THREE, id, opts) {
   opts = opts || {};
   if (!Object.prototype.hasOwnProperty.call(palettes, id)) {
     throw new Error("알 수 없는 캐릭터: " + id);
   }
+  const adult = id === "teacherW" || id === "teacherM";
+  const student = id === "boy" || id === "girl" || adult;
   const pal = palettes[id].slice();
+  if (opts.skin !== undefined && student) pal[0] = opts.skin;
   if (opts.shirt !== undefined) pal[1] = opts.shirt;
   if (opts.bag !== undefined) pal[2] = opts.bag;
   if (opts.pants !== undefined) pal[3] = opts.pants;
   const [skin, shirt, bag, pants] = pal;
-  const adult = id === "teacherW" || id === "teacherM";
-  const student = id === "boy" || id === "girl" || adult;
   const lite = !!opts.lite;
   const cream = 0xfff3de, ink = 0x403039, gold = 0xffcf69;
   const hair = opts.hair !== undefined ? opts.hair : (id === "boy" || id === "teacherM") ? 0x493c40 : 0x684647;
+  const hairStyle = opts.hairStyle || (id === "girl" ? "buns" : id === "teacherW" ? "bob" : "short");
+  const headAcc = opts.headAcc !== undefined ? opts.headAcc : (id === "boy" ? "cap" : "none");
+  const look = opts.look || "basic";
+  const glasses = !!opts.glasses && id !== "frog";
   const root = new THREE.Group();
   root.name = id;
   // rig: 점프, 앉기 때 몸 전체가 오르내리는 틀
@@ -87,35 +109,53 @@ export function createSchoolAvatar(THREE, id, opts) {
   }
 
   // 얼굴과 머리 장식
+  const brows = [];
   face(skin, 0, 0, 0, .38, .34, .30);
   if (student) {
     face(hair, 0, .075, -.066, .385, .315, .278);
-    // 앞머리와 윗머리 사이가 비지 않게 정수리 앞쪽을 덮는다
-    if (id !== "boy") face(hair, 0, .2, .05, .377, .19, .262);
+    // 앞머리와 윗머리 사이가 비지 않게 정수리 앞쪽을 덮는다(모자를 쓰면 모자가 덮는다)
+    if (headAcc !== "cap") face(hair, 0, .2, .05, .377, .19, .262);
     for (const s of [-1, 1]) {
       face(skin, s * .363, -.008, .004, .066, .085, .068);
-      face(hair, s * .143, .084, .273, .045, .012, .013);
+      const b = face(hair, s * .143, .084, .273, .045, .012, .013);
+      b.userData.s = s; brows.push(b);
     }
     for (const [x, y, tilt] of [
       [-.208, .17, -.6], [-.077, .193, -.64],
       [.071, .209, -.57], [.213, .17, .46]
     ]) face(hair, x, y, .202, .081, .106, .077, tilt);
 
-    if (id === "boy") {
-      face(0x6796b9, 0, .269, -.032, .385, .186, .297);
-      face(0x456f93, 0, .24, .182, .342, .041, .192);
-      face(gold, 0, .446, -.031, .034, .022, .028);
-      face(cream, 0, .25, -.319, .082, .012, .012);
-    } else if (id === "girl") {
+    // 머리 모양
+    if (hairStyle === "buns") {
       for (const s of [-1, 1]) {
         face(hair, s * .303, .093, -.042, .108, .171, .146, -s * .22);
         face(gold, s * .326, .235, -.101, .104, .088, .106);
         face(hair, s * .363, .316, -.109, .145, .146, .134);
       }
-    } else if (id === "teacherW") {
-      // 단발머리
+    } else if (hairStyle === "bob") {
       for (const s of [-1, 1]) face(hair, s * .315, -.03, -.05, .115, .27, .19, -s * .08);
       face(hair, 0, -.02, -.2, .33, .28, .14);
+    } else if (hairStyle === "pony") {
+      for (const s of [-1, 1]) face(hair, s * .318, .06, -.04, .09, .17, .15, -s * .12);
+      face(gold, 0, .17, -.33, .075, .06, .06);
+      face(hair, 0, -.03, -.39, .105, .25, .1);
+    } else if (hairStyle === "long") {
+      for (const s of [-1, 1]) face(hair, s * .312, -.1, -.05, .11, .34, .18, -s * .06);
+      face(hair, 0, -.13, -.2, .33, .37, .13);
+    }
+    // 머리 장식
+    if (headAcc === "cap") {
+      const base = id === "boy" && opts.shirt === undefined;
+      face(base ? 0x6796b9 : shade(shirt, .86), 0, .269, -.032, .385, .186, .297);
+      face(base ? 0x456f93 : shade(shirt, .6), 0, .24, .182, .342, .041, .192);
+      face(gold, 0, .446, -.031, .034, .022, .028);
+      face(cream, 0, .25, -.319, .082, .012, .012);
+    } else if (headAcc === "ribbon") {
+      for (const s of [-1, 1]) face(bag, .2 + s * .06, .345, .09, .075, .05, .04, s * .45);
+      face(gold, .2, .345, .12, .032, .032, .022);
+    } else if (headAcc === "band") {
+      face(bag, 0, .075, .035, .398, .338, .034);
+      face(gold, .23, .345, .05, .04, .04, .03);
     }
   } else if (id === "bunny") {
     for (const s of [-1, 1]) {
@@ -143,16 +183,42 @@ export function createSchoolAvatar(THREE, id, opts) {
     }
   }
 
+  // 눈: 깜빡임과 표정에 맞춰 움직이도록 따로 묶는다
+  const frog = id === "frog";
+  const eyeY = frog ? .264 : .018;
+  const eyeZ = (frog ? .211 : id === "penguin" ? .32 : .278) + (glasses ? .016 : 0);
+  const eyesG = joint(head, 0, eyeY, 0);
+  const eyes = [], cheeks = [];
+  const big = look === "big" ? 1.28 : 1;
   for (const s of [-1, 1]) {
-    const frog = id === "frog";
     const x = s * (frog ? .208 : .137);
-    const y = frog ? .264 : .018;
-    const z = frog ? .211 : id === "penguin" ? .32 : .278;
-    face(ink, x, y, z, .031, .044, .021);
-    face(0xffffff, x - .007, y + .014, z + .018, .009, .011, .006);
-    face(0xef9fa4, s * .208, -.068, id === "penguin" ? .278 : .246,
+    const e = oval(eyesG, ink, x, 0, eyeZ, .031 * big, .044 * big, .021);
+    const hl = oval(eyesG, 0xffffff, x - .007 * big, .014 * big, eyeZ + .018, .009 * big, .011 * big, .006);
+    e.userData.w = .031 * big; e.userData.h = .044 * big; eyes.push({ e, hl });
+    if (look === "lash") {
+      oval(eyesG, ink, x + s * .03, .034, eyeZ + .002, .017, .006, .006, s * .7);
+      oval(eyesG, ink, x + s * .037, .018, eyeZ + .002, .015, .005, .006, s * .35);
+    }
+    const ck = face(0xef9fa4, s * .208, -.068, id === "penguin" ? .278 : .246,
       .047, .022, .018);
+    ck.userData.w = .047; ck.userData.h = .022; cheeks.push(ck);
+    if (look === "freckle" && student) {
+      for (const [dx, dy] of [[-.03, .012], [0, .026], [.03, .012]]) {
+        face(0xc48a68, s * .2 + dx, -.04 + dy, .266 - Math.abs(dx) * .12, .008, .007, .005);
+      }
+    }
+    if (glasses) {
+      const gz = eyeZ - .012;
+      face(ink, x, eyeY, gz, .078, .072, .008);
+      face(0xe4f1f6, x, eyeY, gz + .004, .064, .058, .008);
+      face(ink, s * .3, eyeY + .004, .14, .012, .01, .15);
+    }
   }
+  if (glasses) face(ink, 0, eyeY + .006, eyeZ - .01, .07, .009, .008);
+
+  // 입: 작은 점 일곱 개를 줄지어 놓아 표정에 따라 모양을 바꾼다
+  const mouth = [];
+  const mz = id === "bear" ? .322 : .29;
   if (id === "penguin") {
     face(gold, 0, -.062, .337, .065, .035, .045);
   } else {
@@ -161,11 +227,30 @@ export function createSchoolAvatar(THREE, id, opts) {
         .031, .024, .023);
     }
     for (let i = -3; i <= 3; i++) {
-      face(ink, i * .015, -.092 + i * i * .0013,
-        (id === "bear" ? .322 : .29) - i * i * .0005,
+      const m = face(ink, i * .015, -.092 + i * i * .0013, mz - i * i * .0005,
         .012, .008, .007);
+      m.userData.i = i; mouth.push(m);
     }
   }
+  // 얼굴 모양을 표정에 맞춘다(입, 눈썹, 볼). 가벼운 모델은 굽기 전에 한 번만 맞춘다
+  function shapeFace(f) {
+    for (const m of mouth) {
+      const i = m.userData.i;
+      if (f.o) {
+        const a = (i + 3) / 7 * Math.PI * 2;
+        m.position.set(.021 * Math.sin(a), -.1 + .019 * Math.cos(a), mz - .001);
+      } else {
+        m.position.set(i * .015 * f.mw, -.092 + f.my + i * i * f.k, mz - i * i * .0005);
+      }
+    }
+    for (const b of brows) {
+      b.position.y = .084 + f.brow;
+      b.rotation.z = -b.userData.s * f.bt;
+    }
+    for (const c of cheeks) c.scale.set(c.userData.w * f.cheek, c.userData.h * f.cheek, .018);
+  }
+  let mood = FACES[opts.face] ? opts.face : "normal";
+  shapeFace(FACES[mood]);
 
   if (adult) {
     // 선생님: 책가방 대신 앞섶과 이름표 줄
@@ -196,12 +281,12 @@ export function createSchoolAvatar(THREE, id, opts) {
   }
   if (id === "bunny") coat(cream, 0, .427, -.183, .093, .09, .10);
 
-  // 가벼운 모델(친구, 선생님 NPC용): 몸통, 팔 둘, 다리 둘을 각각 한 덩어리로 굽는다
+  // 가벼운 모델(친구, 선생님 NPC용): 몸통, 팔 둘, 다리 둘, 두 눈을 각각 한 덩어리로 굽는다
   const baked = [];
   if (lite) {
     const liteMat = new THREE.MeshLambertMaterial({ vertexColors: true });
     materials.set("lite", liteMat);
-    const stop = new Set([...arms, ...legs]);
+    const stop = new Set([...arms, ...legs, eyesG]);
     const bake = (group) => {
       const pos = [], nor = [], col = [], idx = [], drop = [];
       const v = new THREE.Vector3(), nm = new THREE.Matrix3(), c = new THREE.Color();
@@ -236,10 +321,29 @@ export function createSchoolAvatar(THREE, id, opts) {
     };
     for (const a of arms) bake(a);
     for (const l of legs) bake(l);
+    bake(eyesG);
     bake(body);
   }
 
   let time = 0, blend = 0;
+  // 표정: 평소 기분(mood)을 바탕으로, 행동할 때는 잠깐 다른 표정이 된다. 눈은 몇 초마다 깜빡인다
+  let shown = mood, blinkAt = 1.5 + Math.random() * 3, blinkT = 9, lastBk = -1;
+  function faceTick(dt, want) {
+    blinkAt -= dt;
+    if (blinkAt <= 0) { blinkT = 0; blinkAt = 2.4 + Math.random() * 3.2; }
+    blinkT += dt;
+    const bk = blinkT < .16 ? Math.sin(Math.PI * blinkT / .16) : 0;
+    if (want === shown && bk === lastBk) return;
+    const f = FACES[want];
+    if (want !== shown) { shown = want; if (!lite) shapeFace(f); }
+    lastBk = bk;
+    const eh = f.eh * (1 - .9 * bk);
+    if (lite) { eyesG.scale.set(f.ew, eh, 1); return; }
+    for (const { e, hl } of eyes) {
+      e.scale.set(e.userData.w * f.ew, e.userData.h * eh, .021);
+      hl.visible = !f.noHl && bk < .5;
+    }
+  }
   // 행동: jump(점프), wave(손 흔들기), bow(허리 숙여 인사) 는 한 번 하고 끝나고, sit(앉기)은 켜고 끈다
   let act = null, actT = 0, sit = false, sitK = 0;
   const DUR = { jump: .62, wave: 1.9, bow: 1.6 };
@@ -286,6 +390,7 @@ export function createSchoolAvatar(THREE, id, opts) {
           arms[0].rotation.x -= a * .5; arms[1].rotation.x -= a * .5;
         }
       }
+      faceTick(dt, act === "jump" ? "happy" : act === "wave" || act === "bow" ? "smile" : sit && mood === "normal" ? "smile" : mood);
       body.position.y = by;
       rig.position.y = ry;
     },
@@ -295,6 +400,8 @@ export function createSchoolAvatar(THREE, id, opts) {
       if (!DUR[name]) return false;
       act = name; actT = 0; return true;
     },
+    // 평소 표정 바꾸기: normal, smile, happy, surprise, worry
+    mood(name) { if (FACES[name]) mood = name; return mood; },
     get sitting() { return sit; },
     get acting() { return act; },
     dispose() {
