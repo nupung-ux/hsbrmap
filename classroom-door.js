@@ -44,6 +44,9 @@ function mats(){if(M)return M;woodT=woodTex();frostT=frostTex();
      clear:st(new T.ShaderMaterial({vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'void main(){gl_FragColor=vec4(0.0);\n#ifdef GL_EXT_frag_depth\ngl_FragDepthEXT=1.0;\n#else\ngl_FragDepth=1.0;\n#endif\n}',colorWrite:false,depthWrite:true,depthFunc:T.AlwaysDepth,extensions:{fragDepth:true}}))};
   return M;}
 
+const RM={};function rmats(r){if(RM[r])return RM[r];const m=mats(),c=x=>{const y=x.clone();y.stencilRef=r;return y;};return RM[r]={mask:c(m.mask),clear:c(m.clear),woodIn:c(m.woodIn),flatIn:c(m.flatIn)};}
+function freeRef(){const u={};S.live.forEach((L,e)=>{u[e._ref]=1;});for(let i=1;i<255;i++)if(!u[i])return i;return 1;}
+
 /* ---------- 도형 모으기: 상자, 판, 둥근 봉을 한 덩어리로(그리기 횟수를 줄인다) ---------- */
 function Geo(wood){this.p=[];this.u=[];this.c=[];this.w=wood?1:0;this.o=[0,0,0];}
 Geo.prototype.quad=function(a,b,c,d,col,uv){const P=this.p,U=this.u,C=this.c,pl=this.w&&!uv,cs=Array.isArray(col[0])?col:[col,col,col,col],o=this.o;[[a,0],[b,1],[c,2],[a,0],[c,2],[d,3]].forEach(v=>{P.push(v[0][0]+o[0],v[0][1]+o[1],v[0][2]+o[2]);const k=cs[v[1]];if(pl)C.push(k[0]/BASE[0],k[1]/BASE[1],k[2]/BASE[2]);else C.push(k[0],k[1],k[2]);});
@@ -107,10 +110,18 @@ function shoe(G,cx,cy,cz,yaw,sc,k,lo){const s=SHOES[k],L=0.108*sc,Wd=0.044*sc,NU
 
 /* ---------- 한 교실의 출입구 전체 ---------- */
 function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
-const used=e=>!(e.o&&e.o.unused)&&/\d/.test((e.o&&e.o.n)||'');                // 학급이 쓰는 교실인가(빈 교실은 신발장이 비어 있다)
-function build(e){const m=mats(),root=new T.Group(),L=e.wf+e.wm+e.wb,name=(e.o&&e.o.n)||'';let sd=hash(name)||1;const R=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296;};
+const used=e=>!(e.o&&e.o.unused)&&/\d|반$/.test((e.o&&e.o.n)||'');
+const LIST=[];window.CDOORS=LIST;
+/* 본문이 실마다 부른다: pcs = [{t 가운데 자리, w 너비, k 'door'|'mid'}]. 붙어 있는 조각끼리 한 묶음으로 만든다 */
+function add(o,f,pcs,h,fw,n,y0){pcs.filter(p=>SW[p.k]).forEach(p=>LIST.push({o,f,st:p.t-p.w/2,units:[['swing',p.w,0,0]],L:p.w,H:2.4,sw:p.k,fi:0,h,fw,n,y0,cls:false,umb:null}));pcs=pcs.filter(p=>!SW[p.k]).sort((a,b)=>a.t-b.t);let g=[];const flush=()=>{if(!g.length)return;const st=g[0].t-g[0].w/2,mi=g.findIndex(p=>p.k==='mid'),nd=g.filter(p=>p.k==='door').length;let dc=0;
+    const units=g.map((p,i)=>{if(p.k==='mid')return['mid',p.w,0,0];dc++;const dir=mi>=0?(i<mi?1:-1):(dc===1?1:-1);return['door',p.w,dir,0];});
+    const ds=units.filter(u=>u[0]==='door'),L=units.reduce((a,u)=>a+u[1],0),fi=(units[0][0]==='door'&&units[0][1]>=Math.max.apply(null,ds.map(u=>u[1]))-0.01)?0:1;
+    const cls=o.k==='class'&&units.length===3&&mi===1;if(cls){const nb=units[0][1]<units[2][1]?units[0]:units[2];nb[3]=1;}
+    LIST.push({o,f,st,units,L,fi,h,fw,n,y0,cls,umb:cls?(fi===0?units[0][1]+units[1][1]+0.42:units[0][1]-0.42):null});g=[];};
+  pcs.forEach(p=>{if(g.length){const q=g[g.length-1];if(Math.abs((p.t-p.w/2)-(q.t+q.w/2))>0.03)flush();}g.push(p);});flush();}                // 학급이 쓰는 교실인가(빈 교실은 신발장이 비어 있다)
+function build(e){if(e.sw)return buildSwing(e);const m=mats(),rm=rmats(e._ref||1),root=new T.Group(),L=e.L,name=(e.o&&e.o.n)||'';let sd=hash(name)||1;const R=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296;};
   /* 벽을 따라가는 자리: 앞문이 먼저(fi=0)면 [앞문, 가운데, 뒷문], 아니면 [뒷문, 가운데, 앞문] */
-  const units=e.fi===0?[['door',e.wf,1,0],['mid',e.wm,0,0],['door',e.wb,-1,1]]:[['door',e.wb,1,1],['mid',e.wm,0,0],['door',e.wf,-1,0]];
+  const units=e.units;
   const F=new Geo(1),IN=new Geo(),RK=new Geo(1),FR=new Geo(),GL=[],doors=[];let x=0;e._shoes=[];
   const fw=0.065,z0=ZF,z1=0.14,zi=0.108,sf=0.022;                             // 바깥 틀 두께, 깊이 범위, 한 단 들어간 보조 틀
   units.forEach(u=>{const w=u[1],xa=x,xb=x+w,ia=xa+fw+sf,ib=xb-fw-sf;
@@ -154,7 +165,7 @@ function build(e){const m=mats(),root=new T.Group(),L=e.wf+e.wm+e.wb,name=(e.o&&
   /* 유리(은은한 반사)와 무늬 시트지 */
   {const G2=new Geo();GL.forEach(r=>G2.quad([r[0],r[1],r[4]],[r[2],r[1],r[4]],[r[2],r[3],r[4]],[r[0],r[3],r[4]],[1,1,1]));const gm=G2.mesh(m.glass);gm.renderOrder=8;root.add(gm);const fm=FR.mesh(m.frost);fm.renderOrder=9;root.add(fm);}
   /* 벽 뒤: 가벼운 교실 모형(바닥, 천장과 LED 등, 맞은편 창, 칠판과 게시판, 책걸상). 유리와 열린 문으로 들여다보인다 */
-  {const D=7.2,xa=-0.6,xb=L+0.6,zb=-D,q=(a,b,c,d,col)=>IN.quad(a,b,c,d,col);
+  {const D=7.2,pad=L<4?2.6:0.6,xa=-pad,xb=L+pad,zb=-D,q=(a,b,c,d,col)=>IN.quad(a,b,c,d,col);
     q([xa,0,-0.02],[xb,0,-0.02],[xb,0,zb],[xa,0,zb],[[0.78,0.77,0.74],[0.78,0.77,0.74],[0.86,0.85,0.82],[0.86,0.85,0.82]]);q([xa,H+0.05,zb],[xb,H+0.05,zb],[xb,H+0.05,-0.02],[xa,H+0.05,-0.02],[0.90,0.90,0.88]);
     q([xa,0,zb],[xb,0,zb],[xb,H+0.05,zb],[xa,H+0.05,zb],[0.88,0.87,0.82]);q([xa,0,zb],[xa,0,-0.02],[xa,H+0.05,-0.02],[xa,H+0.05,zb],[0.80,0.79,0.74]);q([xb,0,-0.02],[xb,0,zb],[xb,H+0.05,zb],[xb,H+0.05,-0.02],[0.78,0.77,0.72]);
     for(let i=0;i<3;i++)for(let j=0;j<3;j++){const cx=xa+(xb-xa)*(i+0.5)/3,cz=-0.9-j*2.3;q([cx-0.6,H+0.04,cz-0.15],[cx+0.6,H+0.04,cz-0.15],[cx+0.6,H+0.04,cz+0.15],[cx-0.6,H+0.04,cz+0.15],[1.0,1.0,0.97]);}      // LED 등
@@ -162,18 +173,46 @@ function build(e){const m=mats(),root=new T.Group(),L=e.wf+e.wm+e.wb,name=(e.o&&
     const bd=e.fi===0?xa+0.01:xb-0.01;q([bd,0.85,-5.2],[bd,0.85,-1.4],[bd,2.05,-1.4],[bd,2.05,-5.2],[0.20,0.42,0.33]);q([bd,0.80,-5.3],[bd,0.80,-1.3],[bd,0.85,-1.3],[bd,0.85,-5.3],[0.70,0.58,0.42]);      // 칠판(앞문 쪽 벽)
     const bb=e.fi===0?xb-0.01:xa+0.01;q([bb,1.0,-4.6],[bb,1.0,-1.8],[bb,2.0,-1.8],[bb,2.0,-4.6],[0.62,0.74,0.50]);      // 뒤 게시판
     if(used(e))for(let i=0;i<4;i++)for(let j=0;j<3;j++){const cx=xa+1.4+(xb-xa-2.8)*i/3,cz=-1.7-j*1.6;IN.box(cx-0.30,0.66,cz-0.22,cx+0.30,0.69,cz+0.22,[0.80,0.86,0.72],0);IN.box(cx-0.27,0,cz-0.19,cx-0.24,0.66,cz-0.16,[0.55,0.56,0.58],0);IN.box(cx+0.24,0,cz+0.16,cx+0.27,0.66,cz+0.19,[0.55,0.56,0.58],0);IN.box(cx-0.18,0.40,cz+0.30,cx+0.18,0.43,cz+0.62,[0.40,0.52,0.70],0);IN.box(cx-0.18,0.43,cz+0.59,cx+0.18,0.78,cz+0.62,[0.40,0.52,0.70],0);}}
-  const inM=IN.mesh(m.flatIn);inM.renderOrder=7;root.add(inM);const rkM=RK.mesh(m.woodIn);rkM.renderOrder=7;root.add(rkM);
+  const inM=IN.mesh(rm.flatIn);inM.renderOrder=7;root.add(inM);const rkM=RK.mesh(rm.woodIn);rkM.renderOrder=7;root.add(rkM);
   /* 구멍 내기용 판 두 장(문과 틀 바로 뒤, 그림 문 바로 앞) */
-  {const g=new T.PlaneGeometry(L,H-0.02),a=new T.Mesh(g,m.mask),b=new T.Mesh(g,m.clear);[a,b].forEach(q=>{q.position.set(L/2,(H-0.02)/2,0.0335);q.frustumCulled=false;});a.renderOrder=5;b.renderOrder=6;root.add(a);root.add(b);}
+  {const g=new T.PlaneGeometry(L,H-0.02),a=new T.Mesh(g,rm.mask),b=new T.Mesh(g,rm.clear);[a,b].forEach(q=>{q.position.set(L/2,(H-0.02)/2,0.0335);q.frustumCulled=false;});a.renderOrder=5;b.renderOrder=6;root.add(a);root.add(b);}
   /* 작은 학급 명판: 학급 자료에서 만든다(빈 교실에는 달지 않는다) */
-  if(used(e)){const c=document.createElement('canvas');c.width=128;c.height=48;const g=c.getContext('2d');g.fillStyle='#8f9092';g.fillRect(0,0,128,48);g.fillStyle='#d9dad6';g.fillRect(3,3,122,42);g.fillStyle='#2d3134';g.font='bold 26px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(name.replace(/반$/,''),64,25);
+  if(used(e)&&e.cls){const c=document.createElement('canvas');c.width=128;c.height=48;const g=c.getContext('2d');g.fillStyle='#8f9092';g.fillRect(0,0,128,48);g.fillStyle='#d9dad6';g.fillRect(3,3,122,42);g.fillStyle='#2d3134';g.font='bold 26px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(name.replace(/반$/,''),64,25);
     const p=new T.Mesh(new T.PlaneGeometry(0.24,0.09),new T.MeshBasicMaterial({map:new T.CanvasTexture(c)}));p.position.set(e.fi===0?-0.28:L+0.28,1.52,0.012);root.add(p);e._plate=p;}else e._plate=null;
   root.userData={doors,e};return root;}
+
+/* ---------- 여닫이문: 체육관(초록, 파랑 철문)과 시청각실(쿠션 패널 문). 문짝은 안쪽으로 열린다 ---------- */
+const SW={gymG:{col:[0.37,0.68,0.31],fr:[0.93,0.89,0.74],n:2,lock:1,fl:[0.80,0.66,0.46],wl:[0.86,0.82,0.70]},gymB:{col:[0.31,0.63,0.88],fr:[0.93,0.89,0.74],n:2,fl:[0.80,0.66,0.46],wl:[0.86,0.82,0.70]},
+  aud2:{col:[0.55,0.49,0.43],fr:[0.50,0.45,0.40],n:2,pad:1,fl:[0.42,0.36,0.34],wl:[0.62,0.58,0.52]},aud1:{col:[0.55,0.49,0.43],fr:[0.50,0.45,0.40],n:1,pad:1,fl:[0.42,0.36,0.34],wl:[0.62,0.58,0.52]}};
+function swingLeaf(w,hh,K,lock,ref){const G=new Geo(),c=K.col,dk=k=>[c[0]*k,c[1]*k,c[2]*k],SV=[0.80,0.81,0.83],t=0.022,grp=new T.Group();
+  if(!K.pad){G.box(0,0,-t,w,hh,t,c,0);G.box(w-0.012,0,t,w,hh,t+0.002,dk(0.78),0);                                              // 평평한 철문과 가운데 맞닿는 선
+    if(lock){G.box(w-0.04,0,t,w+0.012,hh,t+0.007,dk(0.93),0);G.box(w-0.135,1.17,t,w-0.075,1.36,t+0.028,[0.12,0.12,0.13],0);G.box(w-0.125,1.27,t+0.028,w-0.085,1.34,t+0.029,[0.30,0.32,0.36],0);}      // 덧대는 띠와 번호키
+    const hx=w-0.095,hy=1.02;G.cyl([hx,hy,t],[hx,hy,t+0.010],0.032,0.032,12,SV,1);G.cyl([hx,hy,t+0.010],[hx,hy,t+0.050],0.011,0.011,8,SV);G.cyl([hx+0.008,hy,t+0.048],[hx-0.125,hy,t+0.048],0.011,0.010,8,SV,1);      // 레버 손잡이
+  }else{const hx0=w/2-0.065,hx1=w/2+0.065,hy0=1.36,hy1=1.74,CR=[0.94,0.91,0.80],ST=[0.72,0.68,0.56],BD=[0.20,0.18,0.16],px0=0.13,px1=w-0.13,py0=0.27,py1=2.16,z1=t+0.012;
+    G.box(0,0,-t,hx0,hh,t,c,0);G.box(hx1,0,-t,w,hh,t,c,0);G.box(hx0,0,-t,hx1,hy0,t,c,0);G.box(hx0,hy1,-t,hx1,hh,t,c,0);                 // 문짝(작은 세로 창이 뚫려 있다)
+    const a0=hx0-0.028,a1=hx1+0.028,b0=hy0-0.028,b1=hy1+0.028;G.box(px0,py0,t,a0,py1,z1,CR,0);G.box(a1,py0,t,px1,py1,z1,CR,0);G.box(a0,py0,t,a1,b0,z1,CR,0);G.box(a0,b1,t,a1,py1,z1,CR,0);      // 크림색 쿠션 패널
+    [[px0-0.02,py0-0.02,px1+0.02,py0-0.012],[px0-0.02,py1+0.012,px1+0.02,py1+0.02],[px0-0.02,py0-0.012,px0-0.012,py1+0.012],[px1+0.012,py0-0.012,px1+0.02,py1+0.012]].forEach(r=>G.box(r[0],r[1],t,r[2],r[3],t+0.003,BD,0));      // 패널 둘레 가는 선
+    [[a0,b0,a1,hy0],[a0,hy1,a1,b1],[a0,hy0,hx0,hy1],[hx1,hy0,a1,hy1]].forEach(r=>G.box(r[0],r[1],t,r[2],r[3],z1+0.006,BD,0));            // 창틀
+    [0.25,0.5,0.75].forEach(u=>[0.45,0.62,0.79,0.96,1.13,1.93,2.06].forEach(y=>{const x=px0+(px1-px0)*u;G.cyl([x,y,z1],[x,y,z1+0.007],0.012,0.009,8,ST,1);}));      // 단추
+    const hx=w-0.07,zc=t+0.062;G.cyl([hx,0.78,zc],[hx,1.02,zc],0.013,0.013,8,SV,1);G.cyl([hx,1.02,zc],[hx,1.52,zc],0.017,0.017,10,[0.76,0.42,0.22]);G.cyl([hx,1.52,zc],[hx,1.76,zc],0.013,0.013,8,SV,1);[0.86,1.68].forEach(y=>G.cyl([hx,y,t],[hx,y,zc],0.009,0.009,6,SV));      // 긴 세로 손잡이(가운데는 나무)
+    const gl=new T.Mesh(new T.PlaneGeometry(hx1-hx0,hy1-hy0),mats().glass);gl.position.set(w/2,(hy0+hy1)/2,0);gl.renderOrder=8;grp.add(gl);}
+  [0.25,hh/2,hh-0.25].forEach(y=>G.cyl([-0.006,y-0.055,t+0.004],[-0.006,y+0.055,t+0.004],0.011,0.011,8,SV,1));                           // 경첩
+  const m=G.mesh(rmats(ref).flatIn);m.renderOrder=7.5;grp.add(m);return grp;}
+function buildSwing(e){const m=mats(),rm=rmats(e._ref||1),K=SW[e.sw],root=new T.Group(),L=e.L,hh=e.H,F=new Geo(),IN=new Geo(),fw=0.045,z0=ZF,z1=0.105,f=K.fr;e._shoes=[];e._plate=null;
+  F.box(0,0,z0,fw,hh,z1,f,0);F.box(L-fw,0,z0,L,hh,z1,f,0);F.box(fw,hh-fw,z0,L-fw,hh,z1,f,0);F.box(fw,0,z0,L-fw,0.008,z1,[0.55,0.55,0.56],0);root.add(F.mesh(m.flat));
+  const lw=(L-2*fw)/K.n,leaves=[];for(let i=0;i<K.n;i++){const g=swingLeaf(lw,hh-fw-0.012,K,K.lock&&i===1,e._ref||1),right=K.n===2?i===1:false;g.position.set(right?L-fw:fw,0.008,0.072);if(right)g.scale.x=-1;root.add(g);leaves.push({g,sg:right?-1:1});}
+  /* 문 뒤로 보이는 가벼운 실내: 바닥, 천장, 벽 */
+  {const xa=-3,xb=L+3,zb=-8,q=(a,b,c,d,col)=>IN.quad(a,b,c,d,col),fl=K.fl,wl=K.wl,T2=hh+1.2;q([xa,0,-0.02],[xb,0,-0.02],[xb,0,zb],[xa,0,zb],[[fl[0]*0.9,fl[1]*0.9,fl[2]*0.9],[fl[0]*0.9,fl[1]*0.9,fl[2]*0.9],fl,fl]);q([xa,T2,zb],[xb,T2,zb],[xb,T2,-0.02],[xa,T2,-0.02],[0.30,0.30,0.32]);
+    q([xa,0,zb],[xb,0,zb],[xb,T2,zb],[xa,T2,zb],wl);q([xa,0,zb],[xa,0,-0.02],[xa,T2,-0.02],[xa,T2,zb],[wl[0]*0.92,wl[1]*0.92,wl[2]*0.92]);q([xb,0,-0.02],[xb,0,zb],[xb,T2,zb],[xb,T2,-0.02],[wl[0]*0.9,wl[1]*0.9,wl[2]*0.9]);
+    for(let i=0;i<3;i++)q([xa+1+i*3,T2-0.01,-3.2],[xa+2.4+i*3,T2-0.01,-3.2],[xa+2.4+i*3,T2-0.01,-2.8],[xa+1+i*3,T2-0.01,-2.8],[1,1,0.96]);}
+  const inM=IN.mesh(rm.flatIn);inM.renderOrder=7;root.add(inM);
+  {const g=new T.PlaneGeometry(L-2*fw,hh-fw),a=new T.Mesh(g,rm.mask),b=new T.Mesh(g,rm.clear);[a,b].forEach(q=>{q.position.set(L/2,(hh-fw)/2,0.0335);q.frustumCulled=false;});a.renderOrder=5;b.renderOrder=6;root.add(a);root.add(b);}
+  root.userData={doors:[{leaves,s:0,c:L/2,w:L}],e};return root;}
 /* 신발(가까우면 정밀하게, 조금 멀면 단순하게)과 우산꽂이 */
-function shoesMesh(e,lo){const G=new Geo();e._shoes.forEach(s=>shoe(G,s[0],s[1],s[2],s[3],s[4],s[5],lo));const m=G.mesh(mats().flatIn);m.renderOrder=7;return m;}
-function umbrella(e,force){if(!force&&(!used(e)||hash(e.o.n||'')%3===1))return null;      // 일부 교실에만 둔다
+function shoesMesh(e,lo){const G=new Geo();e._shoes.forEach(s=>shoe(G,s[0],s[1],s[2],s[3],s[4],s[5],lo));const m=G.mesh(rmats(e._ref||1).flatIn);m.renderOrder=7;return m;}
+function umbrella(e,force){if(e.umb==null)return null;if(!force&&(!used(e)||hash(e.o.n||'')%3===1))return null;      // 일부 교실에만 둔다
   /* 좁은 문에서 열리지 않는 쪽 문짝 앞, 벽에 붙여 둔다(문이 열리는 자리와 지나는 길을 막지 않는다) */
-  const bx=e.fi===0?e.wf+e.wm+0.42:e.wb-0.42,G=new Geo(),gr=[0.64,0.66,0.68],z0=0.17,z1=0.50,hw=0.25;
+  const bx=e.umb,G=new Geo(),gr=[0.64,0.66,0.68],z0=0.17,z1=0.50,hw=0.25;
   G.box(bx-hw+0.02,0,z0+0.01,bx+hw-0.02,0.30,z1-0.01,gr,0);G.box(bx-hw,0.30,z0,bx+hw,0.38,z1,[0.68,0.70,0.72],0);G.box(bx-hw+0.02,0.381,z0+0.02,bx+hw-0.02,0.383,z1-0.02,[0.26,0.27,0.29],0);
   for(let i=1;i<5;i++)G.box(bx-hw+i*0.10-0.005,0.375,z0+0.02,bx-hw+i*0.10+0.005,0.392,z1-0.02,[0.58,0.60,0.62],0);G.box(bx-hw+0.02,0.375,(z0+z1)/2-0.005,bx+hw-0.02,0.392,(z0+z1)/2+0.005,[0.58,0.60,0.62],0);
   let sd=hash('u'+(e.o.n||''));const R=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296;};const cols=[[0.11,0.11,0.12],[0.17,0.37,0.70],[0.75,0.23,0.20],[0.18,0.56,0.31],[0.44,0.66,0.85],[0.90,0.80,0.50]],n=3+Math.floor(R()*3);
@@ -190,19 +229,18 @@ function basis(e){const wz=typeof WZ!=='undefined'?WZ:(z=>z),n=e.n,m=new T.Matri
   else{const k=(wz(e.st+1)-wz(e.st));ax=new T.Vector3(0,0,k);nz=new T.Vector3(n[0],0,0);or=new T.Vector3(e.fw,e.y0,wz(e.st));}
   m.makeBasis(ax,new T.Vector3(0,1,0),nz);m.setPosition(or);return m;}
 function place(root,e){const m=basis(e);if(m.determinant()<0&&e._plate)e._plate.scale.x=-1;/* 거울상으로 놓이는 벽에서는 명판 글자를 다시 뒤집는다 */root.matrixAutoUpdate=false;root.matrix.copy(m);root.matrixWorldNeedsUpdate=true;}
-function center(e){const c=e.st+(e.wf+e.wm+e.wb)/2;return e.h?[c,e.fw]:[e.fw,c];}
+function center(e){const c=e.st+e.L/2;return e.h?[c,e.fw]:[e.fw,c];}
 
 /* ---------- 먼 거리용 그림: 입체 모형을 정면에서 한 번 찍어 둔다(신발 있는 교실 / 빈 교실) ---------- */
-function bakeFar(){const first=S.list[0];if(!first||typeof renderer==='undefined')return;const mk=(u)=>{const e={o:{n:u?'0-0반':'',unused:!u},f:0,fi:first.fi,st:0,wf:first.wf,wm:first.wm,wb:first.wb,h:true,fw:0,n:[0,1],y0:0},L=e.wf+e.wm+e.wb;
-    const sc=new T.Scene(),root=build(e);if(e._plate){root.remove(e._plate);e._plate.material.map.dispose();}if(u&&e._shoes.length)root.add(shoesMesh(e,1));const um=u?umbrella(e,1):null;if(um)root.add(um);sc.add(root);sc.background=new T.Color(0xe9e6da);
-    const cam=new T.OrthographicCamera(-L/2,L/2,H/2,-H/2,0.1,30);cam.position.set(L/2,H/2,6);cam.lookAt(L/2,H/2,0);
-    const rt=new T.WebGLRenderTarget(1024,512,{minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter,format:T.RGBAFormat,stencilBuffer:true,generateMipmaps:true});rt.texture.anisotropy=4;rt.texture._rt=true;
-    const prev=renderer.getRenderTarget(),sh=renderer.shadowMap.enabled;renderer.shadowMap.enabled=false;renderer.setRenderTarget(rt);renderer.clear(true,true,true);renderer.render(sc,cam);renderer.setRenderTarget(prev);renderer.shadowMap.enabled=sh;
-    root.traverse(o=>{if(o.geometry)o.geometry.dispose();});return rt;};
-  const A=mk(1),B=mk(0),mA=new T.MeshBasicMaterial({map:A.texture,side:T.DoubleSide}),mB=new T.MeshBasicMaterial({map:B.texture,side:T.DoubleSide});S.far={A,B};
-  S.list.forEach(e=>{const L=e.wf+e.wm+e.wb,g=new T.PlaneGeometry(L,H),p=new T.Mesh(g,used(e)?mA:mB);g.translate(L/2,H/2,0.0345);
-    if(e.fi!==first.fi){const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,1-uv.getX(i));}
-    g.applyMatrix4(basis(e));g.computeBoundingSphere();p.visible=false;scene.add(p);e._far=p;});}
+const FARS={};
+function farMat(e){if(typeof renderer==='undefined')return null;const u=used(e),sig=e.units.map(q=>q[0][0]+q[1].toFixed(1)+q[2]).join('|')+(u?'U':'E')+(e.cls?'C':'')+(e.sw||''),HH=e.H||H;if(FARS[sig])return FARS[sig];
+  const f={o:{n:u?'0-0반':'',unused:!u,k:e.o.k},f:0,fi:e.fi,st:0,units:e.units.map(q=>q.slice()),L:e.L,H:e.H,sw:e.sw,h:true,fw:0,n:[0,1],y0:0,cls:false,umb:e.umb},L=e.L;
+  const sc=new T.Scene(),root=build(f);if(u&&f._shoes.length)root.add(shoesMesh(f,1));const um=(u&&e.cls)?umbrella(f,1):null;if(um)root.add(um);sc.add(root);sc.background=new T.Color(0xe9e6da);
+  const cam=new T.OrthographicCamera(-L/2,L/2,HH/2,-HH/2,0.1,30);cam.position.set(L/2,HH/2,6);cam.lookAt(L/2,HH/2,0);
+  const rt=new T.WebGLRenderTarget(L>5?1024:(L>2.6?512:256),512,{minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter,format:T.RGBAFormat,stencilBuffer:true,generateMipmaps:true});rt.texture.anisotropy=4;rt.texture._rt=true;
+  const prev=renderer.getRenderTarget(),sh=renderer.shadowMap.enabled;renderer.shadowMap.enabled=false;renderer.setRenderTarget(rt);renderer.clear(true,true,true);renderer.render(sc,cam);renderer.setRenderTarget(prev);renderer.shadowMap.enabled=sh;
+  root.traverse(o=>{if(o.geometry)o.geometry.dispose();});return FARS[sig]=new T.MeshBasicMaterial({map:rt.texture,side:T.DoubleSide});}
+function bakeFar(){S.list.forEach(e=>{const mt=farMat(e);if(!mt)return;const L=e.L,HH=e.H||H,g=new T.PlaneGeometry(L,HH),p=new T.Mesh(g,mt);g.translate(L/2,HH/2,0.0345);g.applyMatrix4(basis(e));g.computeBoundingSphere();p.visible=false;scene.add(p);e._far=p;});S.far=FARS;}
 
 /* ---------- 거리별 정밀도와 문 여닫기 ---------- */
 function drop(e,L){scene.remove(L.root);L.root.traverse(o=>{if(o.geometry)o.geometry.dispose();});if(e._plate){e._plate.material.map.dispose();e._plate.material.dispose();}S.live.delete(e);}
@@ -213,13 +251,13 @@ function tick(dt){if(!S.ready||typeof P==='undefined')return;if(typeof inRoom!==
           if(L.um)L.um.visible=d<DETAIL+5;}}
       if(e._far)e._far.visible=same&&!S.live.has(e);});
     /* 한 번에 한 교실씩만 만든다(가장 가까운 곳부터): 걷다가 멈칫하지 않게 */
-    if(want){const root=build(want);place(root,want);const um=umbrella(want);if(um)root.add(um);scene.add(root);S.live.set(want,{root,sh:null,lv:0,um});if(want._far)want._far.visible=false;S.t=0.03;}}
+    if(want){want._ref=freeRef();const root=build(want);place(root,want);const um=umbrella(want);if(um)root.add(um);scene.add(root);S.live.set(want,{root,sh:null,lv:0,um});if(want._far)want._far.visible=false;S.t=0.03;}}
   /* 문 여닫기: 들어갈 수 있는 교실의 문 앞에 서면 손잡이 달린 짝이 옆으로 밀려 열리고, 멀어지면 닫힌다 */
   const open=typeof roomIdOf==='function';
   S.live.forEach((L,e)=>{const can=open&&e.o&&!e.o.unused&&!!roomIdOf(e.o);L.root.userData.doors.forEach(D=>{const t=e.st+D.c,wx=e.h?t:e.fw+e.n[0]*0.75,wzz=e.h?e.fw+e.n[1]*0.75:t,dd=Math.hypot(wx-P.x,wzz-P.z),tg=(can&&dd<Math.max(1.9,D.w*0.75))?1:0;
-      if(Math.abs(tg-D.s)<0.002){D.s=tg;}else D.s+=(tg-D.s)*Math.min(1,dt*4.6);const k=D.s*D.s*(3-2*D.s);D.moving.position.x=D.x0+D.dir*D.travel*k;});});}
-function init(){if(S.ready)return;const all=window.CDOORS||[];S.only=window.CDOOR_ONLY||S.only;S.list=all.filter(e=>!S.only||(e.o&&e.o.n===S.only));
+      if(Math.abs(tg-D.s)<0.002){D.s=tg;}else D.s+=(tg-D.s)*Math.min(1,dt*4.6);const k=D.s*D.s*(3-2*D.s);if(D.moving)D.moving.position.x=D.x0+D.dir*D.travel*k;else D.leaves.forEach(l=>{l.g.rotation.y=l.sg*1.38*k;});});});}
+function init(){if(S.ready)return;const all=LIST;S.only=window.CDOOR_ONLY||S.only;S.list=all.filter(e=>!S.only||(e.o&&e.o.n===S.only));
   /* 입체 문이 있는 교실은 예전의 "밝은 판이 커지는" 열림 효과를 쓰지 않는다 */
   S.list.forEach(e=>{(e.o.doorsAll||[]).forEach(d=>{d.cd=true;});});try{bakeFar();}catch(err){console.error('cdoor far',err);}S.ready=true;}
-window.CDoor={init,tick,S,SHOES};
+window.CDoor={init,tick,add,S,SHOES};
 })();
