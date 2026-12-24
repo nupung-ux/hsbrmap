@@ -4,7 +4,7 @@ export const avatarNames = {
 };
 
 const palettes = {
-  // 얼굴, 상의, 책가방, 하의
+  // 얼굴(동물은 털), 상의, 책가방, 하의
   boy:     [0xefbd99, 0x79afd3, 0xda7962, 0x536b85],
   girl:    [0xf5c8ac, 0xe99b81, 0x65a99d, 0x897b9f],
   bunny:   [0xf9dcd8, 0xc56d95, 0xab90ce, 0xf9dcd8],
@@ -26,13 +26,33 @@ const FACES = {
 };
 export const faceNames = Object.keys(FACES);
 
-// 색을 어둡게: 모자처럼 옷 색에 맞춰 따라가는 부분에 쓴다
+// 색을 어둡게: 주머니, 모자 챙처럼 바탕색을 따라가는 부분에 쓴다
 function shade(c, k) {
   return (Math.round(((c >> 16) & 255) * k) << 16) | (Math.round(((c >> 8) & 255) * k) << 8) | Math.round((c & 255) * k);
 }
 
-// opts: shirt, bag, pants, hair(색), skin(사람만), hairStyle(short/buns/bob/pony/long, 사람만),
-//       headAcc(none/cap/ribbon/band, 사람만), glasses(true/false), look(basic/big/lash/freckle), face(처음 표정), lite
+const isHuman = id => id === "boy" || id === "girl" || id === "teacherW" || id === "teacherM";
+
+// 캐릭터마다 아무것도 고르지 않았을 때의 모습. 꾸미기 화면이 "지금 골라진 값"을 보여 줄 때 쓴다
+export function avatarDefaults(id) {
+  const p = palettes[id], adult = id === "teacherW" || id === "teacherM", student = isHuman(id);
+  return {
+    skin: p[0], shirt: p[1], bag: p[2], pants: p[3],
+    hair: (id === "boy" || id === "teacherM") ? 0x493c40 : 0x684647,
+    hairStyle: id === "girl" ? "buns" : id === "teacherW" ? "bob" : "short",
+    headAcc: id === "boy" ? "cap" : id === "bunny" ? "ribbon" : "none",
+    accColor: id === "boy" ? 0x6796b9 : id === "bunny" ? p[1] : p[2],
+    glasses: false, look: "basic", top: "tee", bottom: "pants",
+    shoes: "sneaker", shoeColor: student ? p[1] : 0xfff3de,
+    bagType: adult ? "none" : "backpack", badge: "auto",
+    neck: "none", neckColor: 0xe5604d
+  };
+}
+
+// opts: avatarDefaults 의 항목들 + face(처음 표정), lite(친구, 선생님용 가벼운 모델)
+//   top: tee/hoodie/gym/overall, bottom(사람): pants/shorts/skirt, shoes: sneaker/boots/indoor,
+//   bagType: backpack/cross/none, badge: auto/star/flower/heart/none,
+//   headAcc: none/cap/beanie/sunhat/ribbon/band/crown/party (동물은 none/ribbon/crown/party), neck: none/scarf/bowtie
 export function createSchoolAvatar(THREE, id, opts) {
   opts = opts || {};
   if (!Object.prototype.hasOwnProperty.call(palettes, id)) {
@@ -40,19 +60,27 @@ export function createSchoolAvatar(THREE, id, opts) {
   }
   const adult = id === "teacherW" || id === "teacherM";
   const student = id === "boy" || id === "girl" || adult;
-  const pal = palettes[id].slice();
-  if (opts.skin !== undefined && student) pal[0] = opts.skin;
-  if (opts.shirt !== undefined) pal[1] = opts.shirt;
-  if (opts.bag !== undefined) pal[2] = opts.bag;
-  if (opts.pants !== undefined) pal[3] = opts.pants;
-  const [skin, shirt, bag, pants] = pal;
+  const D = avatarDefaults(id);
+  const O = k => opts[k] !== undefined ? opts[k] : D[k];
+  const top = O("top"), bottom = student ? O("bottom") : "pants", shoes = O("shoes");
+  const bagType = adult ? "none" : O("bagType"), badge = O("badge"), neck = O("neck");
+  const hairStyle = O("hairStyle"), look = O("look");
+  let headAcc = O("headAcc");
+  if (!student && !["none", "ribbon", "crown", "party"].includes(headAcc)) headAcc = "none";
+  const glasses = !!opts.glasses && id !== "frog";
   const lite = !!opts.lite;
   const cream = 0xfff3de, ink = 0x403039, gold = 0xffcf69;
-  const hair = opts.hair !== undefined ? opts.hair : (id === "boy" || id === "teacherM") ? 0x493c40 : 0x684647;
-  const hairStyle = opts.hairStyle || (id === "girl" ? "buns" : id === "teacherW" ? "bob" : "short");
-  const headAcc = opts.headAcc !== undefined ? opts.headAcc : (id === "boy" ? "cap" : "none");
-  const look = opts.look || "basic";
-  const glasses = !!opts.glasses && id !== "frog";
+  // 색이 바뀔 수 있는 부분은 이름(역할)으로 재질을 나눠 둔다. 색만 바꿀 때는 다시 만들지 않고 재질 색만 바꾼다
+  const followShoe = opts.shoeColor === undefined && student;
+  const followPants = opts.pants === undefined && !student;
+  const baseCap = id === "boy" && opts.accColor === undefined;
+  const C = {
+    skin: O("skin"), shirt: O("shirt"), bag: O("bag"), hair: O("hair"),
+    acc: O("accColor"), neck: O("neckColor")
+  };
+  C.pants = followPants ? (top === "overall" ? 0x5b7fa6 : C.skin) : O("pants");
+  C.shoe = followShoe ? C.shirt : O("shoeColor");
+  C.shirtD = shade(C.shirt, .78); C.accD = baseCap ? 0x456f93 : shade(C.acc, .7); C.shoeD = shade(C.shoe, .6);
   const root = new THREE.Group();
   root.name = id;
   // rig: 점프, 앉기 때 몸 전체가 오르내리는 틀
@@ -71,13 +99,17 @@ export function createSchoolAvatar(THREE, id, opts) {
     return group;
   }
 
-  function oval(parent, color, x, y, z, w, h, d, tilt = 0) {
+  const mat = (color) => {
     if (!materials.has(color)) {
       materials.set(color, new THREE.MeshStandardMaterial({
-        color, roughness: 0.94
+        color: typeof color === "string" ? C[color] : color, roughness: 0.94
       }));
     }
-    const mesh = new THREE.Mesh(geometry, materials.get(color));
+    return materials.get(color);
+  };
+  // color 는 색 값이거나 역할 이름("shirt", "skin" ...)
+  function oval(parent, color, x, y, z, w, h, d, tilt = 0) {
+    const mesh = new THREE.Mesh(geometry, mat(color));
     mesh.position.set(x, y, z);
     mesh.scale.set(w, h, d);
     mesh.rotation.z = tilt;
@@ -92,98 +124,163 @@ export function createSchoolAvatar(THREE, id, opts) {
   const arms = [], legs = [];
 
   // 몸과 팔다리. 팔과 다리는 어깨와 골반에서 흔들린다.
-  coat(shirt, 0, .66, 0, .30, .32, .22);
-  if (student) coat(pants, 0, .43, 0, .26, .11, .18);
+  coat("shirt", 0, .66, 0, .30, .32, .22);
+  if (bottom === "skirt") coat("pants", 0, .41, 0, .315, .15, .245);
+  else if (student || top === "overall") coat("pants", 0, .43, 0, .26, .11, .18);
   for (const s of [-1, 1]) {
     const arm = joint(body, s * .286, .82, 0);
-    oval(arm, shirt, 0, -.09, 0, .105, .16, .105, -s * .1);
-    oval(arm, skin, s * .01, -.225, .012, .086, .09, .084);
+    oval(arm, "shirt", 0, -.09, 0, .105, .16, .105, -s * .1);
+    oval(arm, "skin", s * .01, -.225, .012, .086, .09, .084);
+    if (top === "gym") oval(arm, cream, s * .088, -.09, 0, .022, .13, .034, -s * .1);
     arms.push(arm);
 
     const leg = joint(rig, s * .136, .40, 0);
-    oval(leg, pants, 0, -.10, 0, .108, .15, .105);
-    oval(leg, cream, 0, -.22, 0, .086, .10, .084);
-    oval(leg, student ? shirt : cream, 0, -.312, .035, .12, .083, .145);
-    oval(leg, cream, 0, -.36, .045, .122, .04, .15);
+    if (bottom === "shorts") {
+      oval(leg, "pants", 0, -.075, 0, .112, .105, .108);
+      oval(leg, "skin", 0, -.2, 0, .082, .11, .08);
+      oval(leg, cream, 0, -.265, 0, .085, .05, .083);
+    } else if (bottom === "skirt") {
+      oval(leg, "skin", 0, -.12, 0, .09, .14, .088);
+      oval(leg, cream, 0, -.235, 0, .086, .085, .084);
+    } else {
+      oval(leg, "pants", 0, -.10, 0, .108, .15, .105);
+      oval(leg, cream, 0, -.22, 0, .086, .10, .084);
+      if (top === "gym") oval(leg, cream, s * .098, -.10, 0, .02, .13, .034);
+    }
+    // 신발: 운동화, 장화, 실내화
+    if (shoes === "indoor") {
+      oval(leg, cream, 0, -.312, .035, .12, .083, .145);
+      oval(leg, "shoe", 0, -.3, .105, .098, .062, .078);
+      oval(leg, cream, 0, -.36, .045, .122, .04, .15);
+    } else {
+      oval(leg, "shoe", 0, -.312, .035, .12, .083, .145);
+      if (shoes === "boots") {
+        oval(leg, "shoe", 0, -.245, .004, .103, .1, .102);
+        oval(leg, "shoeD", 0, -.36, .045, .124, .042, .152);
+      } else oval(leg, cream, 0, -.36, .045, .122, .04, .15);
+    }
     legs.push(leg);
 
-    if (!adult) coat(bag, s * .178, .744, .174, .036, .164, .034, s * .13);
-    if (student) coat(cream, s * .052, .882, .154, .078, .05, .04, s * .25);
+    if (bagType === "backpack") coat("bag", s * .178, .744, .174, .036, .164, .034, s * .13);
+    if (student && top !== "hoodie") coat(cream, s * .052, .882, .154, .078, .05, .04, s * .25);
+    if (top === "hoodie") coat(cream, s * .04, .83, .205, .012, .06, .012);
+    if (top === "overall") {
+      coat("pants", s * .115, .875, .02, .036, .07, .19);
+      coat(gold, s * .1, .775, .228, .022, .022, .012);
+    }
+  }
+  // 옷 종류에 따라 달라지는 부분
+  if (top === "hoodie") {
+    coat("shirt", 0, .945, -.13, .215, .12, .145);
+    coat("shirtD", 0, .565, .178, .145, .075, .055);
+  } else if (top === "gym") {
+    coat(cream, 0, .68, .212, .015, .2, .012);
+    coat("shirtD", 0, .47, 0, .285, .05, .21);
+  } else if (top === "overall") {
+    coat("pants", 0, .665, .16, .17, .15, .07);
   }
 
   // 얼굴과 머리 장식
   const brows = [];
-  face(skin, 0, 0, 0, .38, .34, .30);
+  const hatOn = headAcc === "cap" || headAcc === "beanie";
+  let topY = .34;
+  face("skin", 0, 0, 0, .38, .34, .30);
   if (student) {
-    face(hair, 0, .075, -.066, .385, .315, .278);
+    topY = .4;
+    face("hair", 0, .075, -.066, .385, .315, .278);
     // 앞머리와 윗머리 사이가 비지 않게 정수리 앞쪽을 덮는다(모자를 쓰면 모자가 덮는다)
-    if (headAcc !== "cap") face(hair, 0, .2, .05, .377, .19, .262);
+    if (!hatOn) face("hair", 0, .2, .05, .377, .19, .262);
     for (const s of [-1, 1]) {
-      face(skin, s * .363, -.008, .004, .066, .085, .068);
-      const b = face(hair, s * .143, .084, .273, .045, .012, .013);
+      face("skin", s * .363, -.008, .004, .066, .085, .068);
+      const b = face("hair", s * .143, .084, .273, .045, .012, .013);
       b.userData.s = s; brows.push(b);
     }
     for (const [x, y, tilt] of [
       [-.208, .17, -.6], [-.077, .193, -.64],
       [.071, .209, -.57], [.213, .17, .46]
-    ]) face(hair, x, y, .202, .081, .106, .077, tilt);
+    ]) face("hair", x, y, .202, .081, .106, .077, tilt);
 
     // 머리 모양
     if (hairStyle === "buns") {
       for (const s of [-1, 1]) {
-        face(hair, s * .303, .093, -.042, .108, .171, .146, -s * .22);
+        face("hair", s * .303, .093, -.042, .108, .171, .146, -s * .22);
         face(gold, s * .326, .235, -.101, .104, .088, .106);
-        face(hair, s * .363, .316, -.109, .145, .146, .134);
+        face("hair", s * .363, .316, -.109, .145, .146, .134);
       }
     } else if (hairStyle === "bob") {
-      for (const s of [-1, 1]) face(hair, s * .315, -.03, -.05, .115, .27, .19, -s * .08);
-      face(hair, 0, -.02, -.2, .33, .28, .14);
+      for (const s of [-1, 1]) face("hair", s * .315, -.03, -.05, .115, .27, .19, -s * .08);
+      face("hair", 0, -.02, -.2, .33, .28, .14);
     } else if (hairStyle === "pony") {
-      for (const s of [-1, 1]) face(hair, s * .318, .06, -.04, .09, .17, .15, -s * .12);
+      for (const s of [-1, 1]) face("hair", s * .318, .06, -.04, .09, .17, .15, -s * .12);
       face(gold, 0, .17, -.33, .075, .06, .06);
-      face(hair, 0, -.03, -.39, .105, .25, .1);
+      face("hair", 0, -.03, -.39, .105, .25, .1);
     } else if (hairStyle === "long") {
-      for (const s of [-1, 1]) face(hair, s * .312, -.1, -.05, .11, .34, .18, -s * .06);
-      face(hair, 0, -.13, -.2, .33, .37, .13);
+      for (const s of [-1, 1]) face("hair", s * .312, -.1, -.05, .11, .34, .18, -s * .06);
+      face("hair", 0, -.13, -.2, .33, .37, .13);
     }
-    // 머리 장식
+    // 사람만 쓰는 머리 장식
     if (headAcc === "cap") {
-      const base = id === "boy" && opts.shirt === undefined;
-      face(base ? 0x6796b9 : shade(shirt, .86), 0, .269, -.032, .385, .186, .297);
-      face(base ? 0x456f93 : shade(shirt, .6), 0, .24, .182, .342, .041, .192);
+      face("acc", 0, .269, -.032, .385, .186, .297);
+      face("accD", 0, .24, .182, .342, .041, .192);
       face(gold, 0, .446, -.031, .034, .022, .028);
       face(cream, 0, .25, -.319, .082, .012, .012);
-    } else if (headAcc === "ribbon") {
-      for (const s of [-1, 1]) face(bag, .2 + s * .06, .345, .09, .075, .05, .04, s * .45);
-      face(gold, .2, .345, .12, .032, .032, .022);
+    } else if (headAcc === "beanie") {
+      face("acc", 0, .272, -.03, .392, .2, .302);
+      face("accD", 0, .19, -.02, .398, .062, .312);
+      face(cream, 0, .49, -.03, .065, .065, .065);
+    } else if (headAcc === "sunhat") {
+      face("acc", 0, .3, -.01, .58, .028, .52);
+      face("acc", 0, .37, -.02, .33, .13, .27);
+      face("accD", 0, .325, -.02, .338, .032, .278);
+      topY = .46;
     } else if (headAcc === "band") {
-      face(bag, 0, .075, .035, .398, .338, .034);
+      face("acc", 0, .075, .035, .398, .338, .034);
       face(gold, .23, .345, .05, .04, .04, .03);
     }
   } else if (id === "bunny") {
     for (const s of [-1, 1]) {
-      face(skin, s * .165, .412, 0, .093, .253, .081, -s * .16);
+      face("skin", s * .165, .412, 0, .093, .253, .081, -s * .16);
       face(0xf1a4ac, s * .165, .431, .058, .046, .175, .027, -s * .16);
-      face(shirt, .19 + s * .052, .355, .076, .066, .043, .037, s * .4);
     }
-    face(gold, .19, .355, .106, .029, .029, .02);
   } else if (id === "bear") {
     for (const s of [-1, 1]) {
-      face(skin, s * .302, .249, 0, .132, .132, .083);
+      face("skin", s * .302, .249, 0, .132, .132, .083);
       face(0xebba94, s * .302, .249, .061, .075, .074, .03);
     }
     face(0xffdfb1, 0, -.073, .268, .116, .087, .055);
   } else if (id === "frog") {
+    topY = .35;
     for (const s of [-1, 1]) {
-      face(skin, s * .208, .248, .07, .14, .148, .127);
+      face("skin", s * .208, .248, .07, .14, .148, .127);
       face(cream, s * .208, .262, .163, .091, .095, .052);
-      face(0x609963, s * .043, .361, -.043, .037, .085, .03, -s * .69);
+      if (headAcc === "none" || headAcc === "ribbon") face(0x609963, s * .043, .361, -.043, .037, .085, .03, -s * .69);
     }
   } else {
     face(cream, 0, -.025, .145, .308, .267, .195);
-    for (const s of [-1, 1]) {
-      face(gold, s * .044, .314, -.025, .045, .08, .05, -s * .55);
+    if (headAcc === "none" || headAcc === "ribbon") {
+      for (const s of [-1, 1]) face(gold, s * .044, .314, -.025, .045, .08, .05, -s * .55);
     }
+  }
+  // 모든 캐릭터가 쓰는 머리 장식: 리본, 왕관, 고깔모자. 종마다 귀와 머리 모양에 맞춰 자리를 잡는다
+  if (headAcc === "ribbon") {
+    const [rx, ry, rz] = id === "bunny" ? [.19, .355, .076] : id === "bear" ? [.2, .3, .12]
+      : id === "frog" ? [.0, .4, -.03] : id === "penguin" ? [.2, .28, .06] : [.2, .345, .09];
+    for (const s of [-1, 1]) face("acc", rx + s * .056, ry, rz, .07, .046, .038, s * .42);
+    face(gold, rx, ry, rz + .03, .03, .03, .021);
+  } else if (headAcc === "crown") {
+    const y = topY - .035, z = student ? -.03 : id === "frog" ? -.06 : 0;
+    face(gold, 0, y, z, .17, .04, .17);
+    for (let i = 0; i < 5; i++) {
+      const a = i * Math.PI * 2 / 5;
+      face(gold, .13 * Math.sin(a), y + .06, z + .13 * Math.cos(a), .04, .075, .04);
+    }
+    face("acc", 0, y + .02, z + .165, .03, .03, .02);
+  } else if (headAcc === "party") {
+    const y = topY - .03, z = student ? -.03 : id === "frog" ? -.06 : 0;
+    face("acc", 0, y + .03, z, .125, .075, .125);
+    face("accD", 0, y + .1, z, .092, .07, .092);
+    face("acc", 0, y + .17, z, .06, .065, .06);
+    face(cream, 0, y + .245, z, .042, .042, .042);
   }
 
   // 눈: 깜빡임과 표정에 맞춰 움직이도록 따로 묶는다
@@ -213,7 +310,7 @@ export function createSchoolAvatar(THREE, id, opts) {
     if (glasses) {
       // 안경: 눈 앞에 뜬 둥근 테(고리)와 귀로 가는 다리. 테는 얼굴 곡면을 따라 바깥쪽이 살짝 뒤로 돈다
       const gz = eyeZ + .034;
-      const r = new THREE.Mesh(ringGeo(), materials.get(ink));
+      const r = new THREE.Mesh(ringGeo(), mat(ink));
       r.position.set(x, eyeY, gz); r.scale.set(.064, .058, .06); r.rotation.y = s * .3;
       head.add(r);
       const t = face(ink, s * .28, eyeY + .004, gz / 2 - .004, .009, .008, .165);
@@ -229,7 +326,7 @@ export function createSchoolAvatar(THREE, id, opts) {
     face(gold, 0, -.062, .337, .065, .035, .045);
   } else {
     if (id !== "frog") {
-      face(student ? skin : ink, 0, -.036, id === "bear" ? .324 : .296,
+      face(student ? "skin" : ink, 0, -.036, id === "bear" ? .324 : .296,
         .031, .024, .023);
     }
     for (let i = -3; i <= 3; i++) {
@@ -258,32 +355,49 @@ export function createSchoolAvatar(THREE, id, opts) {
   let mood = FACES[opts.face] ? opts.face : "normal";
   shapeFace(FACES[mood]);
 
+  // 목 장식: 목도리, 나비넥타이
+  if (neck === "scarf") {
+    coat("neck", 0, .925, .01, .225, .06, .2);
+    coat("neck", .1, .81, .18, .05, .11, .035, -.15);
+  } else if (neck === "bowtie") {
+    for (const s of [-1, 1]) coat("neck", s * .052, .9, .205, .05, .036, .026, s * .3);
+    coat(gold, 0, .9, .222, .02, .02, .016);
+  }
   if (adult) {
     // 선생님: 책가방 대신 앞섶과 이름표 줄
     coat(cream, 0, .72, .2, .045, .2, .03);
     coat(gold, .12, .74, .2, .04, .028, .02);
-    if (id === "teacherW") coat(pants, 0, .40, 0, .30, .15, .22);
+    if (id === "teacherW" && bottom !== "skirt") coat("pants", 0, .40, 0, .30, .15, .22);
   }
-  // 뒤따라가는 카메라에서 보이는 책가방과 캐릭터별 배지
-  if (!adult) {
-  coat(bag, 0, .69, -.212, .23, .215, .117);
-  coat(bag, 0, .75, -.293, .208, .117, .05);
-  coat(cream, 0, .606, -.31, .134, .017, .016);
-  if (id === "bunny" || id === "frog") {
-    for (const s of [-1, 1]) {
-      coat(id === "frog" ? 0xcbe9a4 : cream, s * .043, .749, -.341,
-        .039, .066, .021, -s * .8);
+  // 가방: 책가방은 뒤따라가는 카메라에서 잘 보이는 등 쪽에, 크로스백은 어깨에서 허리로
+  if (bagType === "backpack") {
+    coat("bag", 0, .69, -.212, .23, .215, .117);
+    coat("bag", 0, .75, -.293, .208, .117, .05);
+    coat(cream, 0, .606, -.31, .134, .017, .016);
+    const auto = badge === "auto";
+    if (auto && (id === "bunny" || id === "frog")) {
+      for (const s of [-1, 1]) {
+        coat(id === "frog" ? 0xcbe9a4 : cream, s * .043, .749, -.341,
+          .039, .066, .021, -s * .8);
+      }
+      if (id === "bunny") coat(gold, 0, .745, -.357, .025, .029, .014);
+    } else if (badge === "heart") {
+      for (const s of [-1, 1]) coat(0xef7f8f, s * .02, .757, -.343, .028, .042, .018, -s * .55);
+      coat(0xef7f8f, 0, .737, -.343, .026, .03, .018);
+    } else if (badge !== "none") {
+      const flower = auto ? (id === "girl" || id === "bear") : badge === "flower";
+      for (let i = 0; i < 5; i++) {
+        const t = i * Math.PI * 2 / 5;
+        coat(flower ? cream : gold, .04 * Math.sin(t), .75 + .04 * Math.cos(t),
+          -.341, flower ? .034 : .025, flower ? .034 : .053, .018, -t);
+      }
+      if (flower) coat(gold, 0, .75, -.359, .031, .031, .014);
     }
-    if (id === "bunny") coat(gold, 0, .745, -.357, .025, .029, .014);
-  } else {
-    const flower = id === "girl" || id === "bear";
-    for (let i = 0; i < 5; i++) {
-      const t = i * Math.PI * 2 / 5;
-      coat(flower ? cream : gold, .04 * Math.sin(t), .75 + .04 * Math.cos(t),
-        -.341, flower ? .034 : .025, flower ? .034 : .053, .018, -t);
-    }
-    if (flower) coat(gold, 0, .75, -.359, .031, .031, .014);
-  }
+  } else if (bagType === "cross") {
+    coat("bag", 0, .7, .2, .028, .3, .03, -.72);
+    coat("bag", 0, .7, -.205, .028, .3, .03, .72);
+    coat("bag", -.3, .47, .03, .1, .105, .1);
+    coat(cream, -.3, .5, .115, .07, .03, .02);
   }
   if (id === "bunny") coat(cream, 0, .427, -.183, .093, .09, .10);
 
@@ -296,11 +410,11 @@ export function createSchoolAvatar(THREE, id, opts) {
     const bake = (group) => {
       const pos = [], nor = [], col = [], idx = [], drop = [];
       const v = new THREE.Vector3(), nm = new THREE.Matrix3(), c = new THREE.Color();
-      const walk = (obj, mat) => {
+      const walk = (obj, m0) => {
         for (const ch of obj.children) {
           if (ch !== group && stop.has(ch)) continue;
           ch.updateMatrix();
-          const m = new THREE.Matrix4().multiplyMatrices(mat, ch.matrix);
+          const m = new THREE.Matrix4().multiplyMatrices(m0, ch.matrix);
           if (ch.isMesh) {
             const g = ch.geometry, P = g.attributes.position, N = g.attributes.normal, base = pos.length / 3;
             nm.getNormalMatrix(m); c.copy(ch.material.color);
@@ -354,6 +468,7 @@ export function createSchoolAvatar(THREE, id, opts) {
   let act = null, actT = 0, sit = false, sitK = 0;
   const DUR = { jump: .62, wave: 1.9, bow: 1.6 };
   const ease = (t, d, e) => Math.min(1, t / e, (d - t) / e);
+  const ROLE = { skin: "skin", shirt: "shirt", pants: "pants", bag: "bag", hair: "hair", shoeColor: "shoe", accColor: "acc", neckColor: "neck" };
   return {
     root,
     update(deltaSeconds, moving) {
@@ -408,6 +523,18 @@ export function createSchoolAvatar(THREE, id, opts) {
     },
     // 평소 표정 바꾸기: normal, smile, happy, surprise, worry
     mood(name) { if (FACES[name]) mood = name; return mood; },
+    // 색만 바꾸기: 다시 만들지 않고 재질 색만 바꾼다. key 는 꾸미기 항목 이름(shirt, skin, shoeColor ...)
+    recolor(key, color) {
+      const role = ROLE[key];
+      if (!role || lite) return false;
+      const set = (r, c) => { C[r] = c; const m = materials.get(r); if (m) m.color.setHex(c); };
+      set(role, color);
+      if (role === "shirt") { set("shirtD", shade(color, .78)); if (followShoe) { set("shoe", color); set("shoeD", shade(color, .6)); } }
+      if (role === "acc") set("accD", shade(color, .7));
+      if (role === "shoe") set("shoeD", shade(color, .6));
+      if (role === "skin" && followPants && top !== "overall") set("pants", color);
+      return true;
+    },
     get sitting() { return sit; },
     get acting() { return act; },
     dispose() {

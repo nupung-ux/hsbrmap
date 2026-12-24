@@ -7,7 +7,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-/* 배치: 화면 가득 3D, 그 위에 네 모서리 조작판. 학교 외벽의 노랑, 벽돌, 울타리 초록을 그대로 씀 */
 :root{--ink:#1f2a37;--paper:#fffdf6;--yellow:#f2c230;--brick:#a8553e;--leaf:#2f8f4a;--navy:#1c2f5a;--line:rgba(31,42,55,.18);
   --display:"Jua","Gowun Dodum","Malgun Gothic",sans-serif;--body:"Gowun Dodum","Noto Sans KR","Malgun Gothic",sans-serif;color-scheme:light}
 *{box-sizing:border-box}
@@ -18,45 +17,10 @@ button{font:inherit;color:inherit;cursor:pointer;border:2px solid var(--ink);bac
 button:focus-visible,input:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
 button:disabled{opacity:.4;cursor:default}
 .primary{background:var(--yellow);font-family:var(--display);font-size:18px}
-#info{position:fixed;left:12px;top:12px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;max-width:46vw}
-#where{background:var(--paper);border:2px solid var(--ink);border-radius:14px;padding:8px 12px;box-shadow:3px 3px 0 var(--ink)}
-#where small{display:block;font-size:12px;color:var(--brick)}
-#where b{font-family:var(--display);font-weight:400;font-size:20px}
-#floorNow{display:inline-block;background:var(--navy);color:#fff;border-radius:8px;padding:0 8px;margin-right:6px}
-#menu{display:flex;gap:6px;flex-wrap:wrap}
-#opts{display:flex;flex-direction:column;gap:6px;align-items:flex-start}.optRow{display:flex;gap:6px;flex-wrap:wrap}
-#skyBar,#recBar{position:fixed;left:50%;transform:translateX(-50%);z-index:40;background:#fffdf6;border:2px solid var(--navy);border-radius:14px;padding:6px 10px 6px 14px;display:flex;gap:10px;align-items:center;font-family:var(--display);box-shadow:0 4px 0 rgba(0,0,0,0.15)}#skyBar{top:58px}#skyBar small{font-family:inherit;font-size:12px;color:#555}#recBar{bottom:18px;color:#c0392b}#recBar #recT{color:#1c2f5a;min-width:3em}#skyBar[hidden],#recBar[hidden]{display:none}
-body.skymode #joy,body.skymode #floorBox,body.skymode #guide,body.skymode #destCard,body.skymode #stairBox{display:none!important}
-#btnView{min-height:36px;padding:2px 12px;font-size:15px}
-.seg{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
-.seg button{min-height:34px;padding:2px 10px;font-size:14px;border-radius:10px}
-.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
-.seg.box{background:var(--paper);border:2px solid var(--ink);border-radius:12px;padding:4px 6px}
-.seg span{font-size:12px;margin-right:2px}
-.pick{display:flex;flex-direction:column;gap:6px}.pick b{font-family:var(--display);font-weight:400;font-size:18px}
-.pick .seg button{min-height:42px;font-size:16px;padding:6px 14px}
-#right{position:fixed;right:12px;top:12px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
-#mini{width:168px;height:168px;border:3px solid var(--ink);border-radius:16px;background:#dfe8d4;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
-#floorBox{background:var(--paper);border:2px solid var(--ink);border-radius:14px;padding:6px;text-align:center}
-#floorBox span{display:block;font-size:12px;margin-bottom:4px}
-#floorBtns{display:flex;flex-direction:column-reverse;gap:4px}
-#floorBtns button{min-height:34px;padding:2px 14px;border-radius:9px;font-family:var(--display)}
-#floorBtns button[aria-pressed=true],#mapTabs button[aria-pressed=true]{background:var(--navy);color:#fff}
-#joy{position:fixed;left:22px;bottom:22px;width:128px;height:128px;border-radius:50%;background:rgba(255,253,246,.55);border:3px solid var(--ink);touch-action:none}
-#knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:var(--yellow);border:3px solid var(--ink);pointer-events:none}
-#bottom{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;align-items:center;width:min(92vw,520px);pointer-events:none}
-#bottom>*{pointer-events:auto}
-#near{background:var(--paper);border:4px solid var(--yellow);border-radius:999px;padding:8px 20px;font-family:var(--display);font-size:22px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
-#near{cursor:default}#near.ph{cursor:pointer}#near.ph::after{content:'사진 보기';margin-left:10px;font-size:15px;background:var(--navy);color:#fff;border-radius:999px;padding:3px 10px;vertical-align:middle}
-#photoPanel .sheet{width:min(100%,760px)}#photoImg{width:100%;max-height:68vh;object-fit:contain;border-radius:12px;background:#e9e6da;min-height:120px}#photoNav{display:flex;gap:10px;align-items:center;justify-content:center}
-#stairBox,#destCard,#roomBox,#exitBox{background:var(--paper);border:2px solid var(--ink);border-radius:16px;padding:10px 12px;box-shadow:3px 3px 0 var(--ink);display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
-#stairBox b,#destCard b,#exitBox b{font-family:var(--display);font-weight:400;font-size:19px}
-#destCard small{color:var(--brick)}
-#guide{position:fixed;left:50%;top:12px;transform:translateX(-50%);background:#ff2d78;color:#fff;border-radius:14px;padding:6px 8px 6px 14px;display:flex;gap:10px;align-items:center;max-width:min(92vw,560px);font-size:15px;flex-wrap:wrap;justify-content:center;box-shadow:0 3px 0 rgba(0,0,0,.25)}
-#guide button{min-height:32px;padding:2px 10px;border-color:#fff;background:transparent;color:#fff}
-#notice{position:fixed;left:50%;top:12px;transform:translateX(-50%);background:rgba(255,253,246,.92);border:2px solid var(--ink);border-radius:999px;padding:4px 14px;font-size:14px;white-space:nowrap;pointer-events:none}
-#guide:not([hidden])~#notice{top:62px}
-#toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);background:var(--navy);color:#fff;border-radius:14px;padding:10px 18px;font-family:var(--display);font-size:20px;pointer-events:none}
+#mapTabs button[aria-pressed=true]{background:var(--navy);color:#fff}
+#photoPanel .sheet{width:min(100%,760px)}
+#photoImg{width:100%;max-height:68vh;object-fit:contain;border-radius:12px;background:#e9e6da;min-height:120px}
+#photoNav{display:flex;gap:10px;align-items:center;justify-content:center}
 #fade{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .2s}
 #fade.on{opacity:1}
 .panel{position:fixed;inset:0;background:rgba(28,47,90,.45);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -78,165 +42,272 @@ body.skymode #joy,body.skymode #floorBox,body.skymode #guide,body.skymode #destC
 #start h1{font-family:var(--display);font-weight:400;font-size:clamp(28px,6vw,38px);margin:0;line-height:1.15;text-wrap:balance}
 #start h1 em{font-style:normal;background:var(--yellow);padding:0 8px;border-radius:8px}
 #start p{margin:0;line-height:1.55}
-#start{word-break:keep-all}#start h1 span{display:inline-block;white-space:nowrap}#start h1{font-size:clamp(24px,7.4vw,40px)}
-#start .step{display:flex;flex-direction:column;gap:10px}#start .step[hidden]{display:none}#start .nav{display:flex;justify-content:space-between;gap:8px}#start .nav button{min-width:96px;min-height:44px;font-size:17px}
-#avBox{display:flex;flex-direction:column;align-items:center;gap:4px;background:#f1ead6;border-radius:14px;padding:8px}#avCv{width:220px;height:220px}#avMore{display:flex;gap:8px;flex-wrap:wrap}
-#avMore button{min-height:40px;font-size:15px;padding:4px 14px;border-radius:10px}
-#avDeco{display:flex;flex-direction:column;gap:8px;background:#f1ead6;border-radius:14px;padding:10px 12px}
-#avDeco[hidden]{display:none}
-#avDeco .row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-#avDeco .row>span{flex:0 0 68px;font-size:14px;font-weight:700}
-#avDeco button{min-height:34px;font-size:14px;padding:2px 10px;border-radius:10px}
-#avDeco button.sw{width:34px;min-width:34px;padding:0;border-radius:50%;border:2px solid rgba(0,0,0,.18)}
-#avDeco button[aria-pressed="true"]{outline:3px solid #2f5fd0;outline-offset:1px}#avEye[hidden]{display:none}#avName{font-family:var(--display);font-weight:400;font-size:22px}
-#start .seg button{min-height:42px;font-size:16px;padding:6px 14px}
-#btnOut,#btnYard{margin-top:4px;min-height:34px;width:100%;padding:2px 8px;border-radius:9px;font-family:var(--display)}#btnOut[aria-pressed=true]{background:var(--navy);color:#fff}
+#start{word-break:keep-all}
+#start h1 span{display:inline-block;white-space:nowrap}
+#start h1{font-size:clamp(24px,7.4vw,40px)}
+#start .step{display:flex;flex-direction:column;gap:10px}
+#start .step[hidden]{display:none}
+#start .nav{display:flex;justify-content:space-between;gap:8px}
+#start .nav button{min-width:96px;min-height:44px;font-size:17px}
 .starts{display:grid;gap:8px}
 .starts button{text-align:left;padding:10px 14px}
 .starts b{font-family:var(--display);font-weight:400;font-size:20px;display:block}
 .starts span{font-size:14px;color:#4b5563}
 .keys{font-size:14px;background:#f1ead6;border-radius:12px;padding:10px 12px;line-height:1.6}
 #loading,#nogl{position:fixed;inset:0;background:var(--paper);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:22px;text-align:center;padding:24px}
-@media (max-width:640px){#notice,#guide:not([hidden])~#notice{top:0;left:0;right:0;transform:none;border-radius:0;border-width:0 0 2px;text-align:center;font-size:12px;padding:2px 6px}#info,#right{top:8px}#guide{top:8px}#mini{width:118px;height:118px}#where b{font-size:17px}#joy{width:112px;height:112px}#bottom{bottom:150px}#floorBtns button{min-height:30px;padding:0 10px}}
-@media (hover:hover) and (pointer:fine){#joy{opacity:.75}}
-@media (prefers-reduced-motion:reduce){#fade{transition:none}}
-#btnMenu{display:none}
-@media (max-width:640px){
-  #btnMenu{display:inline-block;order:1;min-width:92px}#btnFind{order:0}#btnHome{order:2}
-  body.mopen #guide{display:none!important}
-  body:not(.mopen) #btnHome,body:not(.mopen) #opts,body:not(.mopen) #floorBox{display:none}
-  #where small{display:none}#where{padding:5px 9px;box-shadow:2px 2px 0 var(--ink)}#where b{font-size:15px}
-  #info{max-width:64vw;gap:6px}#menu button{min-height:38px;padding:4px 12px}
-  #mini{width:96px;height:96px;border-width:2px}
-  #guide{top:132px;left:8px;right:8px;transform:none;max-width:none;font-size:13px;padding:5px 8px}
-  .starts button{padding:8px 12px}.starts b{font-size:18px}.starts span{font-size:13px}
+@media (prefers-reduced-motion:reduce){
+#fade{transition:none}
 }
-
+@media (max-width:640px){
+.starts button{padding:8px 12px}
+.starts b{font-size:18px}
+.starts span{font-size:13px}
+}
 /* 메인 화면: 3D 학교를 배경으로 왼쪽 아래에 제목과 입장 버튼 */
 #view{transition:opacity .45s}
 body.landing{background:#0d162c}
-body.inroom #floorBox,body.inroom #guide{display:none}
-body.landing #info,body.landing #right,body.landing #guide,body.landing #notice,body.landing #joy,body.landing #actBox,body.landing #bottom,body.landing #toast{visibility:hidden}
 #start.land{padding:0;align-items:stretch;justify-content:flex-start;background:linear-gradient(90deg,rgba(11,19,40,.9) 0%,rgba(11,19,40,.62) 34%,rgba(11,19,40,.12) 62%,rgba(11,19,40,0) 80%),linear-gradient(0deg,rgba(11,19,40,.55) 0%,rgba(11,19,40,0) 34%)}
 #start.land .sheet{background:none;border:0;box-shadow:none;border-radius:0;width:100%;height:100%;padding:0;color:#fff;overflow:hidden}
 #start.land .step{position:relative;height:100%;box-sizing:border-box;justify-content:flex-end;align-items:flex-start;gap:14px;padding:clamp(20px,3.4vw,44px);font-family:"Noto Sans KR",var(--body)}
 #landTop{position:absolute;top:clamp(18px,3vw,36px);left:clamp(20px,3.4vw,44px);display:flex;align-items:center;gap:12px}
-#landTop img{width:clamp(48px,5vw,68px);height:auto;border-radius:50%;box-shadow:0 2px 10px rgba(0,0,0,.35)}#landTop div{display:flex;flex-direction:column;gap:2px}
-#landTop b{font-weight:900;font-size:clamp(18px,2vw,26px);letter-spacing:-.01em}#landTop span{font-weight:700;font-size:clamp(13px,1.2vw,16px);color:#d5dcec}
+#landTop img{width:clamp(48px,5vw,68px);height:auto;border-radius:50%;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+#landTop div{display:flex;flex-direction:column;gap:2px}
+#landTop b{font-weight:900;font-size:clamp(18px,2vw,26px);letter-spacing:-.01em}
+#landTop span{font-weight:700;font-size:clamp(13px,1.2vw,16px);color:#d5dcec}
 #landNow{position:absolute;top:clamp(18px,3vw,36px);right:clamp(20px,3.4vw,44px);display:flex;align-items:center;gap:7px;background:rgba(11,19,40,.72);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:7px 14px;font-size:13px;color:#cdd5e6}
-#landNow i{width:6px;height:6px;border-radius:50%;background:var(--yellow)}#landNow b{color:#fff;font-weight:700}
+#landNow i{width:6px;height:6px;border-radius:50%;background:var(--yellow)}
+#landNow b{color:#fff;font-weight:700}
 #start.land .eyebrow{text-shadow:0 1px 6px rgba(0,0,0,.75),0 0 2px rgba(0,0,0,.6);color:var(--yellow);font-weight:700;font-size:clamp(14px,1.3vw,18px);letter-spacing:.02em}
 #start.land h1{font-family:"Noto Sans KR",var(--body);font-weight:900;font-size:clamp(40px,6.2vw,84px);line-height:1.08;letter-spacing:-.02em;text-shadow:0 2px 18px rgba(0,0,0,.35)}
 #start.land h1 em{background:none;padding:0;border-radius:0;color:var(--yellow)}
 #start.land .lead{text-shadow:0 1px 8px rgba(0,0,0,.5);font-weight:500;font-size:clamp(15px,1.35vw,19px);line-height:1.6;color:#eef1f8}
 #btnEnter{border:0;border-radius:14px;box-shadow:none;font-family:"Noto Sans KR",var(--body);font-weight:900;font-size:19px;padding:15px 28px;min-height:56px;margin-top:6px;color:#1f2a37;display:inline-flex;align-items:center;gap:10px;cursor:pointer;transition:transform .15s}
-#btnEnter:hover{transform:translateY(-2px)}#btnEnter:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#btnEnter:hover{transform:translateY(-2px)}
+#btnEnter:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #start.land .chips{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:10px;padding-top:16px;border-top:1px solid rgba(255,255,255,.22);width:min(100%,620px);font-size:13px;font-weight:700;color:#e3e8f3}
-.chips span{display:inline-flex;align-items:center;gap:8px}.chips kbd{font:inherit;font-weight:900;font-size:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);border-radius:6px;padding:3px 8px;letter-spacing:.06em}
+.chips span{display:inline-flex;align-items:center;gap:8px}
+.chips kbd{font:inherit;font-weight:900;font-size:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);border-radius:6px;padding:3px 8px;letter-spacing:.06em}
 .chips.mo{display:none!important}
-@media (hover:none),(pointer:coarse){#start.land .chips.pc{display:none}#start.land .chips.mo{display:flex!important}}
+@media (hover:none),(pointer:coarse){
+#start.land .chips.pc{display:none}
+#start.land .chips.mo{display:flex!important}
+}
 #start.land .hint{color:#b9c2d6;font-size:12px}
 @media (max-width:640px){
-  #start.land{background:linear-gradient(180deg,rgba(11,19,40,.6) 0%,rgba(11,19,40,.05) 26%,rgba(11,19,40,.35) 46%,rgba(11,19,40,.93) 78%)}
-  #landNow{top:auto;right:auto;position:static;order:-1;font-size:12px;padding:5px 12px}
-  #start.land .lead br{display:none}#btnEnter{width:100%;justify-content:center}
+#start.land{background:linear-gradient(180deg,rgba(11,19,40,.6) 0%,rgba(11,19,40,.05) 26%,rgba(11,19,40,.35) 46%,rgba(11,19,40,.93) 78%)}
+#landNow{top:auto;right:auto;position:static;order:-1;font-size:12px;padding:5px 12px}
+#start.land .lead br{display:none}
+#btnEnter{width:100%;justify-content:center}
 }
-@media (prefers-reduced-motion:reduce){#view{transition:none}}
-
-/* ── 15.9 탐방 화면 조작판: 반쯤 비치는 남색 유리판. 뒤의 학교가 보이게 얇고 작게 ── */
+@media (prefers-reduced-motion:reduce){
+#view{transition:none}
+}
 :root{--glass:rgba(13,22,44,.56);--glass2:rgba(13,22,44,.72);--gline:rgba(255,255,255,.16);--gtext:#f3f5fa;--gsub:#aeb8cf;--ui:"Noto Sans KR","Gowun Dodum","Malgun Gothic",sans-serif}
-#where,#menu button,#opts button,.seg.box,#floorBox,#stairBox,#destCard,#roomBox,#exitBox,#skyBar,#recBar,#near,#toast{
-  background:var(--glass);color:var(--gtext);border:1px solid var(--gline);box-shadow:0 6px 20px rgba(5,10,25,.22);-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);font-family:var(--ui)}
-#info button,#right button,#bottom button,#skyBar button,#recBar button,#guide button{font-family:var(--ui);font-weight:700;font-size:14px;min-height:34px;padding:4px 12px;border-radius:10px;transition:background .15s,transform .1s}
-#info button:active,#right button:active,#bottom button:active{transform:scale(.96)}
-#menu button:hover,#opts button:hover,#floorBtns button:hover,#btnOut:hover,#btnYard:hover,#bottom button:hover{background:rgba(40,58,100,.78)}
-#info .primary,#bottom .primary,#skyBar .primary,#menu .primary:hover,#bottom .primary:hover{background:var(--yellow);color:#1f2a37;border-color:transparent;font-size:14px}
-#where{border-radius:12px;padding:6px 12px;box-shadow:0 6px 20px rgba(5,10,25,.22)}
-#where small{color:var(--gsub);font-size:11px;font-weight:500;letter-spacing:.02em}
-#where b{font-family:var(--ui);font-weight:800;font-size:17px;letter-spacing:-.01em}
-#floorNow{background:var(--yellow);color:#1f2a37;border-radius:6px;padding:0 7px;font-size:14px;vertical-align:1px}
-#menu,#opts,.optRow{gap:5px}
-#info{gap:6px}
-.seg.box{border-radius:12px;padding:4px 5px;gap:3px}
-.seg.box span{color:var(--gsub);font-size:11px;margin:0 4px}
-#speedSeg button{background:transparent;border:0;color:var(--gtext);min-height:28px;padding:2px 9px;font-size:13px;border-radius:8px}
-#info .seg button[aria-pressed=true],#floorBtns button[aria-pressed=true],#btnOut[aria-pressed=true]{background:var(--yellow);color:#1f2a37}
-#btnView{font-size:14px}
-#btnRec{color:#ffb4aa!important}
-#right{gap:6px}
-/* 배경음악 버튼: 작은 지도 왼쪽 옆에 늘 보이는 둥근 버튼. 꺼지면 빗금 */
-#btnMusic{position:absolute;top:0;right:calc(100% + 8px);width:40px;height:40px;min-height:0!important;padding:0!important;border-radius:50%!important;display:grid;place-items:center;background:var(--glass);color:#fff;border:1px solid var(--gline);box-shadow:0 6px 20px rgba(5,10,25,.22);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-#btnMusic span{font-size:19px;line-height:1;font-family:var(--ui)}
-#btnMusic[aria-pressed=true]{background:var(--yellow);color:#1f2a37;border-color:transparent}
-#btnMusic[aria-pressed=false]{color:#c9d1e3}
-#btnMusic[aria-pressed=false]::after{content:'';position:absolute;width:26px;height:2.5px;background:#ff8f80;border-radius:2px;transform:rotate(-45deg)}
-@media (max-width:640px){#btnMusic{width:34px;height:34px}#btnMusic span{font-size:16px}}
-#mini{width:150px;height:150px;border:1px solid var(--gline);border-radius:14px;box-shadow:0 6px 20px rgba(5,10,25,.25)}
-#floorBox{border-radius:12px;padding:5px;min-width:78px}
-#floorBox span{color:var(--gsub);font-size:11px;margin:1px 0 4px}
-#floorBtns{gap:3px}
-#floorBtns button,#btnOut,#btnYard{background:transparent;border:0;color:var(--gtext);min-height:30px;padding:2px 10px;border-radius:8px;font-family:var(--ui);font-weight:700;font-size:14px}
-#btnOut,#btnYard{margin-top:3px;border-radius:8px}
-#floorBox{border:0}#floorBox button,#floorBox button:focus,#floorBox button:focus-visible{border:0!important;outline:none!important}
-#btnYard{margin-top:0}
-#joy{background:rgba(13,22,44,.28);border:1.5px solid rgba(255,255,255,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-#knob{background:var(--yellow);border:0;box-shadow:0 3px 10px rgba(0,0,0,.3)}
-#near{border:1px solid var(--gline);border-left:4px solid var(--yellow);font-family:var(--ui);font-weight:800;font-size:18px;padding:7px 18px}
-#near.ph::after{background:var(--yellow);color:#1f2a37;font-size:13px}
-#stairBox,#destCard,#roomBox,#exitBox{border-radius:14px;padding:8px 10px}
-#stairBox b,#destCard b,#exitBox b{font-family:var(--ui);font-weight:800;font-size:16px}
-#destCard small{color:var(--gsub)}
-#bottom button:not(.primary){background:rgba(255,255,255,.1);border:1px solid var(--gline);color:var(--gtext)}
-#guide{background:rgba(232,40,110,.86);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:12px;font-family:var(--ui);font-weight:600;font-size:14px;box-shadow:0 6px 20px rgba(5,10,25,.22)}
-#guide button{min-height:30px;font-size:13px;border:1px solid rgba(255,255,255,.7);background:transparent;color:#fff}
-#toast{font-family:var(--ui);font-weight:700;font-size:17px;border-radius:12px;background:var(--glass2)}
-#skyBar,#recBar{border-radius:12px;font-family:var(--ui)}#skyBar small{color:var(--gsub)}#recBar{color:#ff8f80}#recBar #recT{color:#fff}
+
+/* ===== 탐방 화면 조작판 (21.0에서 한 묶음으로 정리) =====
+   왼쪽 위: 지금 있는 곳, 교실 찾기, 가까운 곳, 길 안내 / 오른쪽 위: 시점, 숨기기, 설정, 작은 지도, 층 이동
+   왼쪽 아래: 이동 동그라미 / 오른쪽 아래: 캐릭터 행동 / 가운데 아래: 계단, 교실 나가기, 목적지 카드
+   치수는 아래 변수로 맞춘다. 좁은 화면과 가로로 눕힌 전화기는 끝의 @media 에서 변수만 바꾼다 */
+:root{--sl:max(12px,env(safe-area-inset-left));--sr:max(12px,env(safe-area-inset-right));--st:max(12px,env(safe-area-inset-top));--sb:max(14px,env(safe-area-inset-bottom));
+  --hit:44px;--rad:14px;--mini:150px;--joy:128px;--act:58px;--blur:blur(10px) saturate(1.2);--blur2:blur(6px);--i-find:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='6'/%3E%3Cpath d='M16 16l4.5 4.5'/%3E%3C/svg%3E");--i-set:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h9M19 7h1M4 17h1M11 17h9'/%3E%3Ccircle cx='16' cy='7' r='2.5'/%3E%3Ccircle cx='8' cy='17' r='2.5'/%3E%3C/svg%3E");--i-eye:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6S2.5 12 2.5 12z'/%3E%3Ccircle cx='12' cy='12' r='2.5'/%3E%3C/svg%3E");--i-cam:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='7' width='12' height='10' rx='2'/%3E%3Cpath d='M15 11l6-3v8l-6-3'/%3E%3C/svg%3E");--i-floor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4l8 4-8 4-8-4 8-4z'/%3E%3Cpath d='M4 12l8 4 8-4'/%3E%3Cpath d='M4 16l8 4 8-4'/%3E%3C/svg%3E");--i-jump:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20V7'/%3E%3Cpath d='M6 12l6-6 6 6'/%3E%3C/svg%3E");--i-sit:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 4v16M7 13h10v7'/%3E%3C/svg%3E");--i-bow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='17' cy='6' r='2'/%3E%3Cpath d='M15 9.5L8 12v8M8 12l7 2.5'/%3E%3C/svg%3E");--i-wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 13V6.5a1.5 1.5 0 013 0V11m0-5.5a1.5 1.5 0 013 0V11m0-3.5a1.5 1.5 0 013 0V14a6 6 0 01-6 6h-1a5 5 0 01-4.2-2.3L5 15.5a1.5 1.5 0 012.5-1.6l.5.6'/%3E%3C/svg%3E");--i-music:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V6l10-2v12'/%3E%3Ccircle cx='7' cy='18' r='2'/%3E%3Ccircle cx='17' cy='16' r='2'/%3E%3C/svg%3E");--i-sky:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 18a4 4 0 010-8 5 5 0 019.6-1.3A4.5 4.5 0 1117 18H7z'/%3E%3C/svg%3E");--i-rec:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4' fill='%23000'/%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3C/svg%3E");--i-home:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 11l8-7 8 7'/%3E%3Cpath d='M6 10v10h12V10'/%3E%3C/svg%3E");--i-shirt:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 4L3 7l2 4 2-1v10h10V10l2 1 2-4-5-3a3 3 0 01-6 0z'/%3E%3C/svg%3E");--i-spark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l2 6.5 6.5 2-6.5 2-2 6.5-2-6.5-6.5-2 6.5-2z'/%3E%3C/svg%3E");--i-sun:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2'/%3E%3C/svg%3E")}
+/* 유리판 바탕: 남색이 비치는 판. 낮은 화질에서는 흐림 효과를 끄고 조금 더 진하게 칠한다 */
+#where,#tools button,#btnFloor,#floorBox,#opts,#actBox button,#near,#stairBox,#destCard,#exitBox,#skyBar,#recBar,#toast{background:var(--glass);color:var(--gtext);border:1px solid var(--gline);box-shadow:0 6px 20px rgba(5,10,25,.22);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);font-family:var(--ui)}
+body.lowfx{--glass:rgba(13,22,44,.76);--blur:none;--blur2:none}
+body.lowfx :is(#info,#right,#opts,#bottom,#actBox) button{transition:none}
+/* 단추 공통: 아이콘(::before)과 짧은 글자 */
+:is(#info,#right,#opts,#bottom,#actBox,#skyBar,#recBar,#guide) button{font-family:var(--ui);font-weight:700;font-size:14px;line-height:1.2;min-height:var(--hit);padding:6px 14px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:background .15s,transform .1s}
+:is(#info,#right,#opts,#bottom,#actBox) button:active{transform:scale(.96)}
+:is(#info,#right,#opts,#bottom,#actBox,#guide) button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+:is(#btnFind,#tools button,#btnFloor,#opts .optRow button,#actBox button)::before{content:'';flex:none;width:20px;height:20px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+#btnFind{--ic:var(--i-find)}#btnMenu{--ic:var(--i-set)}#btnHide{--ic:var(--i-eye)}#btnView2,#btnView{--ic:var(--i-cam)}#btnFloor{--ic:var(--i-floor)}
+#btnChar{--ic:var(--i-shirt)}#btnGfx{--ic:var(--i-spark)}#btnTime{--ic:var(--i-sun)}#btnMusic{--ic:var(--i-music)}#btnSky{--ic:var(--i-sky)}#btnRec{--ic:var(--i-rec)}#btnHome{--ic:var(--i-home)}
+#actJump{--ic:var(--i-jump)}#actSit{--ic:var(--i-sit)}#actBow{--ic:var(--i-bow)}#actWave{--ic:var(--i-wave)}
+/* 왼쪽 위 */
+#info{position:fixed;left:var(--sl);top:var(--st);display:flex;flex-direction:column;gap:8px;align-items:flex-start;max-width:min(42vw,380px);z-index:6;pointer-events:none}
+#info>*{pointer-events:auto}
+#where{border-radius:var(--rad);padding:6px 12px;max-width:100%}
+#where small{display:block;color:var(--gsub);font-size:11px;font-weight:500;letter-spacing:.02em}
+#where b{display:flex;align-items:center;gap:6px;font-family:var(--ui);font-weight:800;font-size:17px;letter-spacing:-.01em}
+#floorNow{flex:none;background:var(--yellow);color:#1f2a37;border-radius:6px;padding:0 7px;font-size:14px}
+#place{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#menu{display:flex;gap:6px}
+#menu #btnFind{background:var(--yellow);color:#1f2a37;border:1px solid transparent;font-family:var(--ui);font-size:15px;font-weight:800;box-shadow:0 6px 20px rgba(5,10,25,.22)}
+#near{border-left:4px solid var(--yellow);border-radius:999px;padding:7px 14px;font-weight:800;font-size:15px;max-width:100%;cursor:default}
+#near.ph{cursor:pointer}#near.ph::after{content:'사진 보기';margin-left:8px;font-size:12px;background:var(--yellow);color:#1f2a37;border-radius:999px;padding:2px 9px;vertical-align:middle;white-space:nowrap}
+#guide{background:rgba(232,40,110,.9);color:#fff;border-radius:var(--rad);padding:6px 8px 6px 14px;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;font-family:var(--ui);font-weight:600;font-size:14px;box-shadow:0 6px 20px rgba(5,10,25,.22);-webkit-backdrop-filter:var(--blur2);backdrop-filter:var(--blur2);
+  position:fixed;left:50%;top:var(--st);transform:translateX(-50%);max-width:min(40vw,560px);z-index:6}
+#guide button{min-height:36px;padding:2px 12px;font-size:13px;border:1px solid rgba(255,255,255,.7);background:transparent;color:#fff}
+/* 오른쪽 위 */
+#right{position:fixed;right:var(--sr);top:var(--st);display:flex;flex-direction:column;gap:8px;align-items:flex-end;z-index:6;pointer-events:none}
+#right>*{pointer-events:auto}
+#tools{display:flex;gap:8px}
+#tools button{width:var(--hit);height:var(--hit);min-height:0;padding:0;border-radius:50%}
+#tools button::before{width:22px;height:22px}
+#tools button:is([aria-pressed=true],[aria-expanded=true]),#btnFloor[aria-expanded=true]{background:var(--yellow);color:#1f2a37;border-color:transparent}
+#mini{display:block;width:var(--mini);height:var(--mini);border:1px solid var(--gline);border-radius:var(--rad);background:#dfe8d4;cursor:pointer;box-shadow:0 6px 20px rgba(5,10,25,.25)}
+#right #btnFloor{min-height:38px;padding:4px 12px;border-radius:999px;font-size:13px}
+#btnFloor::after{content:'';width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:translateY(-2px) rotate(45deg)}
+#btnFloor[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+#floorBox{display:none;border-radius:var(--rad);padding:8px;gap:6px;width:min(268px,calc(100vw - var(--sl) - var(--sr)));grid-template-columns:repeat(5,1fr)}
+body.fopen #floorBox{display:grid}
+#floorBtns{display:contents}
+#floorBox button{min-width:0;min-height:var(--hit);padding:2px 4px;background:rgba(255,255,255,.1);border:1px solid var(--gline);color:var(--gtext)}
+#floorBox button[aria-pressed=true]{background:var(--yellow);color:#1f2a37;border-color:transparent}
+#btnOut{grid-column:1/3}#btnYard{grid-column:3/6}
+/* 설정판: 설정 단추 아래에 펼쳐진다. 길면 판 안에서 넘겨 본다 */
+#opts{display:none;position:fixed;right:var(--sr);top:calc(var(--st) + var(--hit) + 8px);width:min(332px,calc(100vw - var(--sl) - var(--sr)));max-height:calc(100vh - var(--st) - var(--hit) - var(--sb) - 16px);max-height:calc(100dvh - var(--st) - var(--hit) - var(--sb) - 16px);
+  overflow:auto;overscroll-behavior:contain;flex-direction:column;gap:10px;border-radius:18px;padding:12px;z-index:30;background:rgba(13,22,44,.93)}
+body.mopen #opts{display:flex}
+#opts>b{font-size:15px;font-weight:800}
+.optRow{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#opts .optRow button{min-width:0;justify-content:flex-start;text-align:left;font-size:13px;padding:6px 10px;background:rgba(255,255,255,.1);border:1px solid var(--gline);color:var(--gtext)}
+#btnMusic::after{content:'켜짐';margin-left:auto;font-size:12px;color:var(--yellow)}
+#btnMusic[aria-pressed=false]::after{content:'꺼짐';color:var(--gsub)}
+#btnRec{color:#ffb4aa}
+#speedSeg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;border-top:1px solid var(--gline);padding-top:8px}
+#speedSeg span{grid-column:1/-1;color:var(--gsub);font-size:12px}
+#speedSeg button{min-width:0;min-height:40px;padding:2px 4px;font-size:13px;background:transparent;border:0;color:var(--gtext)}
+#speedSeg button[aria-pressed=true]{background:var(--yellow);color:#1f2a37}
+/* 왼쪽 아래: 이동 동그라미 */
+#joy{position:fixed;left:calc(var(--sl) + 8px);bottom:calc(var(--sb) + 6px);width:var(--joy);height:var(--joy);border-radius:50%;background:rgba(13,22,44,.28);border:1.5px solid rgba(255,255,255,.55);-webkit-backdrop-filter:var(--blur2);backdrop-filter:var(--blur2);touch-action:none;z-index:5}
+#knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:var(--yellow);box-shadow:0 3px 10px rgba(0,0,0,.3);pointer-events:none}
+/* 오른쪽 아래: 캐릭터 행동. 네 단추 모두 같은 크기의 동그라미 */
+#actBox{position:fixed;right:var(--sr);bottom:var(--sb);display:grid;grid-template-columns:repeat(2,var(--act));gap:8px;z-index:5}
+#actBox button{width:var(--act);height:var(--act);min-height:0;padding:0;border-radius:50%;flex-direction:column;gap:2px;font-size:11px;line-height:1.05;word-break:keep-all;text-align:center}
+#actBox button:is(:active,[aria-pressed=true]){background:var(--yellow);color:#1e2a44;border-color:transparent}
+/* 가운데 아래: 계단, 교실 나가기, 목적지 카드 */
+#bottom{position:fixed;left:50%;bottom:var(--sb);transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;align-items:center;width:min(calc(100vw - 2*var(--joy) - 96px),520px);pointer-events:none;z-index:7}
+#bottom>*{pointer-events:auto}
+#stairBox,#destCard,#exitBox{border-radius:var(--rad);padding:8px 10px;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+:is(#stairBox,#destCard,#exitBox) b{font-family:var(--ui);font-weight:800;font-size:16px}
+#destCard>div{flex-basis:100%;text-align:center}#destCard small{color:var(--gsub)}
+#bottom button{background:rgba(255,255,255,.1);border:1px solid var(--gline);color:var(--gtext)}
+#bottom .primary,#skyBar .primary{background:var(--yellow);color:#1f2a37;border-color:transparent;font-size:14px}
+#exitBox #btnExit{font-size:16px;padding:8px 18px}
+/* 그 밖에: 잠깐 알림, 하늘에서 보기 막대, 녹화 막대 */
+#toast{position:fixed;left:var(--sl);right:var(--sr);top:38%;transform:translateY(-50%);margin:0 auto;width:fit-content;border-radius:12px;padding:10px 18px;font-weight:700;font-size:17px;background:var(--glass2);pointer-events:none;max-width:min(92vw,520px);text-align:center;z-index:45}
+#skyBar,#recBar{position:fixed;left:var(--sl);right:var(--sr);margin:0 auto;width:fit-content;z-index:40;border-radius:12px;padding:6px 10px 6px 14px;display:flex;gap:10px;align-items:center}
+#skyBar{bottom:calc(var(--sb) + 56px)}#skyBar{flex-wrap:wrap;justify-content:center}#skyBar small{font-size:12px;color:var(--gsub);flex:1 1 170px;text-align:center}
+#skyBar b,#skyBar button,#recBar b,#recBar button,#guide button{white-space:nowrap;flex:none}
+#recBar{bottom:var(--sb);color:#ff8f80}#recBar #recT{color:#fff;min-width:3em}
 #recBar button{background:rgba(255,255,255,.12);border:1px solid var(--gline);color:#fff}
-/* 메뉴 버튼으로 덜 쓰는 메뉴(보기, 하늘, 녹화, 속도, 처음으로)를 접고 편다. 컴퓨터에서도 같다 */
-#btnMenu{display:inline-flex!important;align-items:center;gap:6px;order:1}
-#btnMenu::before{content:'';width:14px;height:10px;background:linear-gradient(currentColor,currentColor) 0 0/100% 2px no-repeat,linear-gradient(currentColor,currentColor) 0 50%/100% 2px no-repeat,linear-gradient(currentColor,currentColor) 0 100%/100% 2px no-repeat}
-#btnFind{order:0}#btnHome{order:2}
-body:not(.mopen) #btnHome,body:not(.mopen) #opts{display:none}
-@media (max-width:640px){
-  #where{padding:4px 9px;box-shadow:0 4px 14px rgba(5,10,25,.22)}#where b{font-size:14px}#floorNow{font-size:12px}
-  #info button,#right button{font-size:13px;min-height:32px;padding:3px 10px}
-  #mini{width:96px;height:96px}
-  #floorBtns button,#btnOut,#btnYard{min-height:28px;font-size:13px}
-  #opts .optRow button{padding:3px 8px;font-size:12.5px}
-  #speedSeg{flex-wrap:nowrap}#speedSeg span{display:none}#speedSeg button{padding:2px 7px;font-size:12px}
-  #near{font-size:16px}
+/* 화면 상태에 따라 숨기는 것 */
+body.landing :is(#info,#right,#opts,#guide,#joy,#actBox,#bottom,#toast){visibility:hidden}
+body.hideui :is(#info,#guide,#actBox,#mini,#btnFloor,#floorBox,#opts,#btnView2,#btnMenu){display:none!important}
+body.skymode :is(#joy,#actBox,#btnFloor,#floorBox,#guide,#destCard,#stairBox,#btnHide,#btnView2){display:none!important}
+body.inroom :is(#btnFloor,#floorBox,#guide){display:none!important}
+@media (hover:hover) and (pointer:fine){#joy{opacity:.75}
+  #tools button:hover,#right #btnFloor:hover,#actBox button:hover{background:rgba(40,58,100,.78)}
+  #opts .optRow button:hover,#bottom button:not(.primary):hover,#floorBox button:not([aria-pressed=true]):hover{background:rgba(255,255,255,.2)}
 }
-#actBox{position:fixed;left:16px;bottom:164px;display:flex;gap:6px;z-index:5}
-#actBox button{font-family:var(--ui);font-size:13px;font-weight:700;padding:8px 11px;border-radius:999px;background:var(--glass);color:var(--gtext);border:1px solid var(--gline);box-shadow:0 4px 12px rgba(5,10,25,.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);cursor:pointer;touch-action:manipulation;white-space:nowrap}
-#actBox button:active,#actBox button[aria-pressed="true"]{background:var(--yellow);color:#1e2a44}
-body.skymode #actBox{display:none}
-@media (max-width:640px){#actBox{left:auto;right:12px;bottom:30px;display:grid;grid-template-columns:auto auto;gap:7px}#actBox button{font-size:13px;padding:9px 12px}}
-@media (max-height:430px){#actBox{left:150px;bottom:20px;flex-wrap:wrap;width:150px}}
-/* 그래픽 시험판 화면 손질 */
-#btnHide{position:absolute;top:48px;right:calc(100% + 8px);width:40px;height:40px;min-height:0!important;padding:0!important;border-radius:50%!important;display:grid;place-items:center;background:var(--glass);color:#fff;border:1px solid var(--gline);box-shadow:0 6px 20px rgba(5,10,25,.22)}
-#btnHide span{font-size:18px;line-height:1}
-#btnHide[aria-pressed=true]{background:var(--yellow);border-color:transparent;opacity:.8}
-body.hideui #info,body.hideui #guide,body.hideui #actBox,body.hideui #mini,body.hideui #floorBox,body.hideui #btnMusic{display:none!important}
-body.hideui #btnHide{top:0;right:0}
-body.landing #btnHide,body.skymode #btnHide{display:none}
-#exitBox #btnExit{font-size:16px;min-height:44px;padding:8px 18px}
-#exitBox b{font-size:17px}
-#info #near{font-size:16px;padding:6px 14px;border-width:3px;box-shadow:0 2px 0 rgba(0,0,0,.22);max-width:100%}
+/* 좁은 화면: 길 안내 막대를 왼쪽 위 묶음 안에 넣고, 가운데 아래 카드는 조작 단추 위로 올린다 */
+@media (max-width:1100px){
+  #guide{position:static;transform:none;max-width:100%;justify-content:flex-start;font-size:13px;padding:6px 8px 6px 10px}
+}
+@media (max-width:900px){
+  #bottom{bottom:calc(var(--sb) + var(--joy) + 20px);width:min(calc(100vw - var(--sl) - var(--sr)),520px)}
+}
+@media (max-width:640px){
+  :root{--hit:40px;--mini:96px;--joy:112px;--act:52px}
+  #info{max-width:calc(100vw - var(--sl) - var(--sr) - 126px)}
+  #where{max-width:calc(100vw - var(--sl) - var(--sr) - 3*var(--hit) - 20px);padding:5px 10px}
+  #where small{display:none}#where b{font-size:14px}#floorNow{font-size:12px}
+  #tools{gap:6px}#menu #btnFind{font-size:14px}#near{font-size:14px;padding:6px 12px}
+  #bottom button{font-size:13px;padding:4px 11px}
+  #toast{font-size:15px}
+}
+/* 가로로 눕힌 전화기: 높이가 낮으므로 가운데 아래 카드는 조작 단추 사이에 둔다 */
+@media (max-height:480px) and (min-width:560px){
+  :root{--hit:40px;--mini:88px;--joy:104px;--act:48px}
+  #where small{display:none}
+  #info{max-width:min(38vw,300px)}
+  #bottom{left:calc(var(--sl) + var(--joy) + 20px);right:calc(var(--sr) + 2*var(--act) + 20px);width:auto;transform:none;bottom:var(--sb)}
+  #opts{width:min(460px,calc(100vw - var(--sl) - var(--sr)))}.optRow{grid-template-columns:repeat(3,1fr)}
+  #floorBox{position:fixed;top:calc(var(--st) + var(--hit) + 8px);right:calc(var(--sr) + 126px)}
+  #actBox button{font-size:10px}
+}
+@media (prefers-reduced-motion:reduce){:is(#info,#right,#opts,#bottom,#actBox) button{transition:none}}
+
+/* ===== 캐릭터 고르기(처음 화면 2단계)와 꾸미기 화면 ===== */
+#avBox{position:relative;height:clamp(120px,26vh,230px);background:#f1ead6;border-radius:14px;overflow:hidden;flex:none}
+#pvCv{position:absolute;inset:0;display:block;width:100%;height:100%;outline-offset:-3px}
+#avName{position:absolute;left:10px;top:8px;font-family:var(--display);font-weight:400;font-size:20px;background:rgba(255,253,246,.85);border-radius:999px;padding:2px 12px;pointer-events:none}
+#avGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.avCard{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;min-height:0;min-width:0;border:2px solid var(--line);border-radius:14px;background:#fff;font-size:14px;font-weight:700}
+.avCard img{width:min(72px,100%);height:auto;aspect-ratio:1;object-fit:contain;pointer-events:none}
+.avCard[aria-checked=true]{border:3px solid var(--navy);background:#fff6d6;box-shadow:0 0 0 3px var(--yellow)}
+.avCard.sm{padding:3px 2px;border-radius:12px}.avCard.sm img{width:min(44px,100%)}.avCard.sm span{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#avMore{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:#4b5563}
+#avMore button{min-height:44px;font-size:16px;padding:4px 18px}
+#start .nav{position:sticky;bottom:-16px;margin-bottom:-16px;padding:8px 0 16px;background:var(--paper)}
+@media (max-height:540px) and (min-width:560px){
+  #start:not(.land) .sheet{width:min(100%,660px)}
+  #start .step[data-step="1"]:not([hidden]){display:grid;grid-template-columns:minmax(150px,32%) 1fr;gap:8px 12px}
+  #start .step[data-step="1"]>:is(h2,.nav){grid-column:1/-1}
+  #start .step[data-step="1"] #avBox{grid-row:2/4;height:auto;min-height:150px}
+  #start .step[data-step="1"] .hint{display:none}
+  #start .step[data-step="1"] h2{font-size:20px}
+  .avCard{flex-direction:row;justify-content:center;gap:6px;padding:4px 6px}.avCard img{width:44px}
+  #avMore button{min-height:38px}
+}
+#charPanel{z-index:60;padding:12px}
+.studio{width:min(100%,900px);height:min(100%,660px);padding:14px;gap:10px}
+.stMain{flex:1;min-height:0;display:grid;grid-template-columns:minmax(220px,36%) 1fr;gap:12px}
+.stLeft{display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0}
+#stView{position:relative;flex:1;min-height:150px;background:#f1ead6;border-radius:14px;overflow:hidden}
+#stName{position:absolute;left:10px;top:8px;font-family:var(--display);font-weight:400;font-size:18px;background:rgba(255,253,246,.85);border-radius:999px;padding:2px 12px;pointer-events:none}
+.stRight{display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0}
+#stChars{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;flex:none}
+#stTabs{display:flex;gap:4px;flex:none;overflow-x:auto;border-bottom:2px solid var(--line);padding:2px 2px 0}
+#stTabs button{flex:1 0 auto;min-height:40px;padding:4px 12px;border:0;border-radius:10px 10px 0 0;background:transparent;font-family:var(--display);font-size:16px}
+#stTabs button[aria-selected=true]{background:var(--navy);color:#fff}
+#stRows{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:2px}
+.studio .row{display:flex;gap:8px;align-items:flex-start}
+.studio .row>span{flex:0 0 64px;font-size:13px;font-weight:700;padding-top:9px}
+.studio .chips{display:flex;gap:6px;flex-wrap:wrap;min-width:0}
+.studio .chips button{min-height:38px;font-size:14px;padding:2px 11px;border-radius:10px;border-width:1.5px}
+.studio .chips button[aria-pressed=true]{background:var(--navy);color:#fff}
+.studio .chips button.sw{width:38px;min-width:38px;padding:0;border-radius:50%;border:2px solid rgba(0,0,0,.2)}
+.studio .chips button.sw[aria-pressed=true]{outline:3px solid var(--navy);outline-offset:2px}
+.stLeft .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;align-items:center}.stLeft .chips button{flex:none}.stLeft .chips>div{display:flex;gap:6px;flex:none}.stLeft .chips>i{flex:none;width:2px;height:24px;background:var(--line)}
+.studio footer{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.studio footer i{flex:1}
+.studio footer button{min-height:44px;font-size:15px;padding:4px 14px}
+.studio footer .primary{min-width:88px;font-size:18px}
+@media (max-width:640px){
+  #charPanel{padding:0}
+  .studio{height:100%;border-radius:0;border-width:0;box-shadow:none;padding:10px max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));gap:8px}
+  .stMain{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:8px}
+  #stView{flex:none;height:clamp(120px,24vh,250px)}
+  .studio header h2{font-size:19px}.studio header button{min-height:36px;padding:2px 12px}
+  .studio .row>span{flex-basis:54px;font-size:12px}
+  #stTabs button{flex:1 1 0;min-width:0;padding:4px 2px;font-size:15px}
+  .avCard.sm span{display:none}
+  .studio footer{flex-wrap:nowrap}.studio footer button{font-size:14px;padding:4px 9px;min-width:0;flex:0 1 auto}.studio footer .primary{flex:1 0 56px;min-width:56px}.studio footer i,#stPreset span{display:none}
+}
+@media (max-height:480px) and (min-width:560px){
+  #charPanel{padding:0}.studio{height:100%;border-radius:0;border-width:0;box-shadow:none;padding:8px max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));gap:6px}
+  .studio header h2{font-size:18px}.studio header button,.studio footer button{min-height:36px}
+  .avCard.sm span{display:none}.avCard.sm img{width:min(36px,100%)}
+  #stView{min-height:90px}
+}
 </style>
 </head>
 <body class="landing">
 <canvas id="view" aria-label="3D 학교 화면"></canvas>
 <div id="info">
   <div id="where"><small>지금 있는 곳</small><b><span id="floorNow">1층</span><span id="place">정문</span></b></div>
-  <div id="menu"><button type="button" id="btnFind" class="primary">교실 찾기</button><button type="button" id="btnHome">처음으로</button><button type="button" id="btnMenu">메뉴</button></div>
-  <div id="opts"><div class="optRow"><button type="button" id="btnView">시점: 캐릭터 보기</button><button type="button" id="btnGfx">화질: 자동</button><button type="button" id="btnTime">시간: 오전</button><button type="button" id="btnSky">하늘에서 보기</button><button type="button" id="btnRec">● 녹화</button></div>
-  <div class="seg box" id="speedSeg"><span>걷는 속도</span><button type="button" data-sp="0.55">느리게</button><button type="button" data-sp="1" aria-pressed="true">보통</button><button type="button" data-sp="1.7">빠르게</button><button type="button" data-sp="2.6">매우 빠르게</button></div></div>
+  <div id="menu"><button type="button" id="btnFind">교실 찾기</button></div>
 </div>
 <div id="right">
-  <button type="button" id="btnMusic" aria-pressed="true" aria-label="배경음악 끄기" title="배경음악 끄기"><span>♪</span></button>
-  <button type="button" id="btnHide" aria-pressed="false" aria-label="화면 단추 숨기기" title="화면 단추 숨기기"><span>👁</span></button>
+  <div id="tools"><button type="button" id="btnView2" aria-label="시점 바꾸기 (V)" title="시점 바꾸기 (V)"></button><button type="button" id="btnHide" aria-pressed="false" aria-label="화면 단추 숨기기" title="화면 단추 숨기기"></button><button type="button" id="btnMenu" aria-expanded="false" aria-controls="opts" aria-label="설정" title="설정"></button></div>
   <canvas id="mini" width="336" height="336" title="눌러서 전체 지도 보기"></canvas>
-  <div id="floorBox"><span>층 바로 가기</span><div id="floorBtns"></div><button type="button" id="btnOut">바깥</button><button type="button" id="btnYard">운동장</button></div>
+  <button type="button" id="btnFloor" aria-expanded="false" aria-controls="floorBox">층 이동</button>
+  <div id="floorBox"><div id="floorBtns"></div><button type="button" id="btnOut">바깥</button><button type="button" id="btnYard">운동장</button></div>
+</div>
+<div id="opts" role="group" aria-label="설정"><b>설정</b>
+  <div class="optRow"><button type="button" id="btnView">시점: 캐릭터 보기</button><button type="button" id="btnChar">캐릭터 꾸미기</button><button type="button" id="btnGfx">화질: 자동</button><button type="button" id="btnTime">시간: 오전</button><button type="button" id="btnMusic" aria-pressed="true" aria-label="배경음악 끄기">배경음악</button><button type="button" id="btnSky">하늘에서 보기</button><button type="button" id="btnRec">녹화</button><button type="button" id="btnHome">처음으로</button></div>
+  <div id="speedSeg"><span>걷는 속도</span><button type="button" data-sp="0.55">느리게</button><button type="button" data-sp="1" aria-pressed="true">보통</button><button type="button" data-sp="1.7">빠르게</button><button type="button" data-sp="2.6">매우 빠르게</button></div>
 </div>
 <div id="guide" hidden><span id="guideText"></span><button type="button" id="btnAutoT">자동 걷기</button><button type="button" id="btnGuideX">그만</button></div>
 <div id="skyBar" hidden><b>하늘에서 보기</b><small>끌어서 옮기고, 휠이나 두 손가락으로 확대</small><button type="button" id="btnSkyBack" class="primary">돌아가기</button></div>
@@ -269,15 +340,14 @@ body.landing #btnHide,body.skymode #btnHide{display:none}
     <button type="button" class="primary" id="btnEnter" data-go="1">입장하기 <span aria-hidden="true">→</span></button>
     <div class="chips pc"><span><kbd>W A S D</kbd>이동</span><span><kbd>마우스 끌기</kbd>둘러보기</span><span><kbd>Shift</kbd>빨리 걷기</span></div>
     <div class="chips mo"><span><kbd>노란 동그라미</kbd>이동</span><span><kbd>화면 밀기</kbd>둘러보기</span></div>
-    <p class="hint">2027학년도 배치도(안) 기준, 실제 모습과 조금 다를 수 있어요. <span id="ver">버전 20.3</span></p>
+    <p class="hint">2027학년도 배치도(안) 기준, 실제 모습과 조금 다를 수 있어요. <span id="ver">버전 21.0</span></p>
   </div>
   <div class="step" data-step="1" hidden>
     <h2>함께 걸을 친구를 골라요</h2>
-    <div id="avBox"><canvas id="avCv" width="440" height="440"></canvas><b id="avName">남학생</b></div>
-    <div class="seg" id="viewPick"><button type="button" aria-pressed="true">남학생</button><button type="button">여학생</button><button type="button">리본 토끼</button><button type="button">꿀단지 곰</button><button type="button">새싹 개구리</button><button type="button">별빛 펭귄</button></div>
-    <div id="avMore"><button type="button" id="btnDeco" aria-expanded="false">꾸미기</button><button type="button" id="btnDecoReset" hidden>기본 모습으로</button></div>
-    <div id="avDeco" hidden></div>
-    <p class="hint">걷는 동안 메뉴의 "시점" 단추나 V 키로 캐릭터 보기와 내 눈으로 보기를 바꿀 수 있어요.</p>
+    <div id="avBox"><b id="avName">남학생</b></div>
+    <div id="avGrid" role="radiogroup" aria-label="캐릭터"></div>
+    <div id="avMore"><button type="button" id="btnDeco">꾸미기</button><span>옷, 머리, 장식을 바꿀 수 있어요</span></div>
+    <p class="hint">걷는 동안 오른쪽 위의 시점 단추나 V 키로 캐릭터 보기와 내 눈으로 보기를 바꿀 수 있어요.</p>
     <div class="nav"><button type="button" data-go="0">이전</button><button type="button" class="primary" data-go="2">다음</button></div>
   </div>
   <div class="step" data-step="2" hidden>
@@ -291,6 +361,7 @@ body.landing #btnHide,body.skymode #btnHide{display:none}
     <div class="nav"><button type="button" data-go="1">이전</button><span></span></div>
   </div>
 </div></div>
+<div id="charPanel" class="panel" role="dialog" aria-modal="true" aria-label="캐릭터 꾸미기" hidden></div>
 <div id="loading">학교를 짓는 중이에요…</div>
 <div id="nogl" hidden>이 기기에서는 3D 화면을 열 수 없어요.<br>크롬이나 엣지 최신 버전으로 열어 주세요.</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -568,9 +639,9 @@ window.FLOWERS = (function () {
 })();
 
 </script>
-<script src="school-gfx-assets.js?v=20.3"></script>
-<script src="school-gfx.js?v=20.3"></script>
-<script src="classroom-door.js?v=20.3"></script>
+<script src="school-gfx-assets.js?v=21.0"></script>
+<script src="school-gfx.js?v=21.0"></script>
+<script src="classroom-door.js?v=21.0"></script>
 <script>
 const DATA={"floors":[{"rooms":[{"r":[11.0,0.0,13.5,5.0],"n":"보일러실","k":"util"},{"r":[24.5,0.0,28.0,10.0],"n":"영양사실","k":"util"},{"r":[28.0,0.0,32.5,10.0],"n":"전처리실","k":"util"},{"r":[32.5,0.0,35.5,10.0],"n":"휴게실","k":"util"},{"r":[35.5,0.0,38.0,6.5],"n":"샤워실","k":"util"},{"r":[55.0,0.0,73.5,15.5],"n":"기계실","k":"util"},{"r":[73.5,0.0,80.5,15.5],"n":"전기실","k":"util"},{"r":[38.0,3.0,42.5,15.5],"n":"출입문","k":"door"},{"r":[42.5,3.0,45.0,6.5],"n":"창고","k":"util"},{"r":[47.5,3.0,51.5,10.0],"n":"남학생 화장실","k":"wc"},{"r":[51.5,3.0,55.0,10.0],"n":"여학생 화장실","k":"wc"},{"r":[17.0,5.0,24.5,19.5],"n":"조리실","k":"util"},{"r":[35.5,6.5,38.0,10.0],"n":"화장실","k":"util"},{"r":[42.5,6.5,45.0,12.5],"n":"창고","k":"util"},{"r":[45.0,6.5,47.5,12.5],"n":"계단","k":"stair"},{"r":[11.0,10.0,17.0,19.5],"n":"세척실","k":"util"},{"r":[28.0,10.0,32.5,19.5],"n":"전처리실","k":"util"},{"r":[35.5,10.0,38.0,14.5],"n":"창고","k":"util"},{"r":[35.5,14.5,38.0,19.5],"n":"창고","k":"util"},{"r":[47.0,19.5,59.5,26.5],"n":"AI 꿈터","k":"special"},{"r":[59.5,19.5,64.0,26.5],"n":"준비실","k":"support"},{"r":[64.0,19.5,68.0,26.5],"n":"교통안전 휴게실","k":"room"},{"r":[68.0,19.5,80.5,26.5],"n":"학부모회 운영실","k":"room"},{"r":[80.5,19.5,84.5,26.5],"n":"출입문","k":"door"},{"r":[42.5,23.0,47.0,26.5],"n":"EPS","k":"util"},{"r":[12.5,19.5,38.0,46.5],"n":"급식실","k":"big"},{"r":[42.5,26.5,51.0,39.0],"n":"다목적실","k":"special"},{"r":[42.5,39.0,51.0,51.5],"n":"무용실","k":"special"},{"r":[33.5,51.5,38.0,55.0],"n":"출입문","k":"door"},{"r":[45.5,51.5,51.0,55.0],"n":"출입문","k":"door"},{"r":[0.0,55.0,2.5,58.5],"n":"창고","k":"util"},{"r":[5.0,55.0,8.5,66.5],"n":"출입문","k":"door"},{"r":[8.5,55.0,12.5,66.5],"n":"실내 창고","k":"util"},{"r":[12.5,55.0,16.5,61.0],"n":"숙직실","k":"support"},{"r":[16.5,55.0,21.0,61.0],"n":"남학생 화장실","k":"wc"},{"r":[21.0,55.0,25.0,61.0],"n":"여학생 화장실","k":"wc"},{"r":[28.5,55.0,33.5,61.0],"n":"재활용 창고","k":"util"},{"r":[33.5,55.0,38.0,61.0],"n":"택배 보관실","k":"support"},{"r":[45.5,55.0,48.0,58.5],"n":"창고","k":"util"},{"r":[0.0,58.5,2.5,63.0],"n":"창고","k":"util"},{"r":[2.5,58.5,5.0,63.0],"n":"계단","k":"stair"},{"r":[45.5,58.5,48.0,61.5],"n":"창고","k":"util"},{"r":[48.0,58.5,51.0,61.5],"n":"계단","k":"stair"},{"r":[59.5,58.5,67.0,66.5],"n":"여학생 화장실","k":"wc"},{"r":[67.0,58.5,71.5,66.5],"n":"여교사 화장실","k":"wc"},{"r":[71.5,58.5,74.0,61.5],"n":"PD","k":"util"},{"r":[74.0,58.5,78.5,66.5],"n":"남교사 화장실","k":"wc"},{"r":[78.5,58.5,84.5,66.5],"n":"남학생 화장실","k":"wc"},{"r":[12.5,61.0,16.5,66.5],"n":"시설 관리실","k":"support"},{"r":[25.0,61.0,28.5,66.5],"n":"PD","k":"util"},{"r":[28.5,61.0,34.5,66.5],"n":"EPS","k":"util"},{"r":[34.5,61.0,38.0,66.5],"n":"엘리베이터","k":"elev"},{"r":[71.5,61.5,74.0,66.5],"n":"양치실","k":"wc"},{"r":[0.0,70.5,8.5,78.0],"n":"돌봄교실3","k":"care"},{"r":[8.5,70.5,12.5,78.0],"n":"부속실","k":"support"},{"r":[12.5,70.5,16.5,78.0],"n":"부속실","k":"support"},{"r":[16.5,70.5,25.0,78.0],"n":"돌봄교실2","k":"care"},{"r":[25.0,70.5,33.5,78.0],"n":"돌봄교실1","k":"care"},{"r":[33.5,70.5,38.0,78.0],"n":"부속실","k":"support"},{"r":[38.0,70.5,42.5,78.0],"n":"출입문","k":"door"},{"r":[42.5,70.5,51.0,78.0],"n":"행정실","k":"admin"},{"r":[51.0,70.5,55.0,73.5],"n":"문서고","k":"util"},{"r":[55.0,70.5,59.5,78.0],"n":"회의실","k":"admin"},{"r":[59.5,70.5,63.5,78.0],"n":"교장실","k":"admin"},{"r":[63.5,70.5,71.5,78.0],"n":"보건실","k":"health"},{"r":[71.5,70.5,76.0,78.0],"n":"스쿨버스 대기실","k":"room"},{"r":[76.0,70.5,80.5,78.0],"n":"스쿨버스 대기실","k":"room"},{"r":[80.5,70.5,84.5,78.0],"n":"환경 미화실","k":"support"},{"r":[51.0,73.5,55.0,78.0],"n":"탕비실","k":"support"},{"r":[80.5,3.0,84.5,19.5],"n":"계단","k":"stair"},{"r":[84.5,66.5,85,70.5],"n":"출입문","k":"door"}],"fill":[[11.0,0.0,38.0,19.5]],"cor":[[0,66.5,85,70.5],[0,63,5,66.5],[16.5,61,25,66.5],[38,51.5,45.5,66.5],[45.5,61.5,51,66.5],[38,15.5,42.5,70.5],[42.5,15.5,85,20],[42.5,10,55,16.5],[59.5,8,62,16.5]]},{"rooms":[{"r":[11.0,0.0,13.5,5.0],"n":"AD","k":"util"},{"r":[13.5,0.0,17.0,5.0],"n":"기구 창고","k":"util"},{"r":[17.0,0.0,38.0,34.0],"n":"체육관","k":"big"},{"r":[80.0,0.0,82.5,16.5],"n":"계단","k":"stair"},{"r":[82.5,0.0,85.0,16.5],"n":"계단","k":"stair"},{"r":[38.0,2.0,42.5,10.0],"n":"여탈의샤워실","k":"room"},{"r":[42.5,2.0,45.0,10.0],"n":"계단","k":"stair"},{"r":[45.0,2.0,47.5,10.0],"n":"계단","k":"stair"},{"r":[47.5,2.0,51.0,10.0],"n":"남학생 화장실","k":"wc"},{"r":[51.0,2.0,54.5,10.0],"n":"여학생 화장실","k":"wc"},{"r":[54.5,2.0,59.5,16.5],"n":"늘봄 지원실","k":"care"},{"r":[59.5,2.0,64.5,8.5],"n":"여학생 탈의실","k":"room"},{"r":[72.0,2.0,80.0,16.5],"n":"위클래스","k":"big"},{"r":[13.5,5.0,17.0,10.0],"n":"준비실","k":"support"},{"r":[62.0,8.5,64.5,12.0],"n":"PD","k":"util"},{"r":[11.0,10.0,17.0,25.0],"n":"무대","k":"room"},{"r":[38.0,10.0,42.5,16.5],"n":"남탈의샤워실","k":"room"},{"r":[62.0,12.0,64.5,16.5],"n":"EPS","k":"util"},{"r":[51.0,20.0,59.5,27.0],"n":"맞춤형교육1","k":"care"},{"r":[59.5,20.0,68.0,27.0],"n":"맞춤형교육2","k":"care"},{"r":[68.0,20.0,76.5,27.0],"n":"방과후실1","k":"care"},{"r":[76.5,20.0,85.0,27.0],"n":"방과후실2","k":"care"},{"r":[8.5,25.0,11.0,34.0],"n":"계단","k":"stair"},{"r":[11.0,25.0,13.5,34.0],"n":"계단","k":"stair"},{"r":[13.5,25.0,17.0,32.0],"n":"방송실","k":"room"},{"r":[42.5,27.0,51.0,31.0],"n":"의자보관실","k":"util"},{"r":[11.0,34.0,28.5,45.5],"n":"시청각실","k":"big"},{"r":[28.5,38.5,38.0,47.0],"n":"놀이체육실2","k":"special"},{"r":[42.5,31.0,51.0,55.0],"n":"바른숲도서관","k":"big"},{"r":[28.5,47.0,38.0,55.0],"n":"놀이체육실1","k":"special"},{"r":[0.0,55.0,2.5,63.5],"n":"계단","k":"stair"},{"r":[2.5,55.0,5.0,63.5],"n":"계단","k":"stair"},{"r":[5.0,55.0,8.5,66.5],"n":"개별학생지도실","k":"room"},{"r":[8.5,55.0,12.5,66.5],"n":"인쇄실","k":"room"},{"r":[12.5,55.0,16.5,66.5],"n":"학운위 회의실","k":"room"},{"r":[16.5,55.0,21.0,61.0],"n":"남학생 화장실","k":"wc"},{"r":[21.0,55.0,25.0,61.0],"n":"여학생 화장실","k":"wc"},{"r":[28.5,55.0,38.0,61.0],"n":"1학년 연구실","k":"admin"},{"r":[45.5,55.0,48.0,61.5],"n":"계단","k":"stair"},{"r":[48.0,55.0,51.0,61.5],"n":"계단","k":"stair"},{"r":[59.5,58.5,67.5,66.5],"n":"여학생 화장실","k":"wc"},{"r":[67.5,58.5,72.0,66.5],"n":"여교사 화장실","k":"wc"},{"r":[72.0,58.5,74.5,61.5],"n":"PD","k":"util"},{"r":[74.5,58.5,78.5,66.5],"n":"남교사 화장실","k":"wc"},{"r":[78.5,58.5,85.0,66.5],"n":"남학생 화장실","k":"wc"},{"r":[25.0,61.0,28.5,66.5],"n":"PD","k":"util"},{"r":[28.5,61.0,34.5,66.5],"n":"EPS","k":"util"},{"r":[34.5,61.0,38.0,66.5],"n":"엘리베이터","k":"elev"},{"r":[72.0,61.5,74.5,66.5],"n":"양치실","k":"wc"},{"r":[0.0,70.5,12.5,78.0],"n":"교무실","k":"admin"},{"r":[12.5,70.5,16.5,74.0],"n":"전산실","k":"support"},{"r":[16.5,70.5,21.0,78.0],"n":"스튜디오","k":"room"},{"r":[21.0,70.5,25.0,78.0],"n":"방송실","k":"room"},{"r":[25.0,70.5,33.5,78.0],"n":"한마음반","k":"class"},{"r":[33.5,70.5,42.0,78.0],"n":"어울림반","k":"class"},{"r":[42.0,70.5,50.5,78.0],"n":"일반학급","k":"class"},{"r":[50.5,70.5,59.5,78.0],"n":"1-1반","k":"class"},{"r":[59.5,70.5,68.0,78.0],"n":"1-2반","k":"class"},{"r":[68.0,70.5,76.5,78.0],"n":"1-3반","k":"class"},{"r":[76.5,70.5,85.0,78.0],"n":"1-4반","k":"class"},{"r":[12.5,74.0,16.5,78.0],"n":"탕비실","k":"support"}],"fill":[[64.5,2.0,72.0,16.5],[8.5,0.0,17.0,34.0]],"cor":[[0,66.5,85,70.5],[0,63,5,66.5],[16.5,61,25,66.5],[38,51.5,45.5,66.5],[45.5,61.5,51,66.5],[38,15.5,42.5,70.5],[42.5,15.5,85,20],[42.5,10,55,16.5],[59.5,8,62,16.5],[28.5,34,38,38.5]]},{"rooms":[{"r":[13.5,0.0,17.0,10.0],"n":"공조실","k":"util"},{"r":[80.0,0.0,82.5,16.0],"n":"계단","k":"stair"},{"r":[82.5,0.0,85.0,16.0],"n":"계단","k":"stair"},{"r":[42.5,2.0,45.0,10.0],"n":"계단","k":"stair"},{"r":[45.0,2.0,47.5,10.0],"n":"계단","k":"stair"},{"r":[47.5,2.0,51.0,10.0],"n":"남학생 화장실","k":"wc"},{"r":[51.0,2.0,54.5,10.0],"n":"여학생 화장실","k":"wc"},{"r":[54.5,2.0,59.5,16.0],"n":"두드림 교실","k":"admin"},{"r":[59.5,2.0,64.5,8.0],"n":"여학생 탈의실","k":"room"},{"r":[64.5,2.0,76.0,16.0],"n":"실과실","k":"special"},{"r":[76.0,2.0,80.0,16.0],"n":"준비실","k":"support"},{"r":[62.0,8.0,64.5,12.0],"n":"PD","k":"util"},{"r":[62.0,12.0,64.5,16.0],"n":"EPS","k":"util"},{"r":[42.5,20.0,51.0,30.5],"n":"컴퓨터실","k":"room"},{"r":[51.0,20.0,59.5,27.0],"n":"일반학급","k":"class"},{"r":[59.5,20.0,68.0,27.0],"n":"일반학급","k":"class"},{"r":[68.0,20.0,76.5,27.0],"n":"일반학급","k":"class"},{"r":[76.5,20.0,85.0,27.0],"n":"일반학급","k":"class"},{"r":[13.5,25.0,17.0,32.0],"n":"공조실","k":"util"},{"r":[42.5,30.5,51.0,40.0],"n":"컴퓨터실","k":"special"},{"r":[28.5,36.5,38.0,46.0],"n":"별다방","k":"special"},{"r":[42.5,44.0,47.5,52.0],"n":"계단","k":"stair"},{"r":[28.5,46.0,38.0,49.5],"n":"준비실","k":"support"},{"r":[28.5,49.5,38.0,53.0],"n":"준비실","k":"support"},{"r":[28.5,53.0,38.0,62.0],"n":"음악실","k":"special"},{"r":[0.0,55.0,2.5,63.5],"n":"계단","k":"stair"},{"r":[2.5,55.0,5.0,63.5],"n":"계단","k":"stair"},{"r":[16.5,55.0,21.0,62.0],"n":"남학생 화장실","k":"wc"},{"r":[21.0,55.0,25.0,62.0],"n":"여학생 화장실","k":"wc"},{"r":[45.5,55.0,48.0,61.5],"n":"계단","k":"stair"},{"r":[48.0,55.0,51.0,61.5],"n":"계단","k":"stair"},{"r":[59.5,58.5,67.5,66.5],"n":"여학생 화장실","k":"wc"},{"r":[67.5,58.5,72.0,66.5],"n":"여교사 화장실","k":"wc"},{"r":[72.0,58.5,74.5,61.5],"n":"PD","k":"util"},{"r":[74.5,58.5,78.5,66.5],"n":"남교사 화장실","k":"wc"},{"r":[78.5,58.5,85.0,66.5],"n":"남학생 화장실","k":"wc"},{"r":[25.0,62.0,28.5,66.5],"n":"PD","k":"util"},{"r":[28.5,62.0,34.5,66.5],"n":"EPS","k":"util"},{"r":[34.5,62.0,38.0,66.5],"n":"엘리베이터","k":"elev"},{"r":[72.0,61.5,74.5,66.5],"n":"양치실","k":"wc"},{"r":[0.0,70.5,8.5,78.0],"n":"3-4반","k":"class"},{"r":[8.5,70.5,16.5,78.0],"n":"3-3반","k":"class"},{"r":[16.5,70.5,25.0,78.0],"n":"3-2반","k":"class"},{"r":[25.0,70.5,33.0,78.0],"n":"3-1반","k":"class"},{"r":[33.0,70.5,38.0,78.0],"n":"2·3학년 연구실","k":"admin"},{"r":[38.0,70.5,42.5,74.0],"n":"포켓쉼터","k":"open"},{"r":[42.5,70.5,50.5,78.0],"n":"2-5반","k":"class"},{"r":[50.5,70.5,59.5,78.0],"n":"2-1반","k":"class"},{"r":[59.5,70.5,68.0,78.0],"n":"2-2반","k":"class"},{"r":[68.0,70.5,76.5,78.0],"n":"2-3반","k":"class"},{"r":[76.5,70.5,85.0,78.0],"n":"2-4반","k":"class"}],"fill":[[11.0,0.0,38.0,34.0]],"cor":[[0,66.5,85,70.5],[0,63,5,66.5],[16.5,61,25,66.5],[38,51.5,45.5,66.5],[45.5,61.5,51,66.5],[38,15.5,42.5,70.5],[42.5,15.5,85,20],[42.5,10,55,16.5],[59.5,8,62,16.5]]},{"rooms":[{"r":[80.0,0.0,82.5,16.0],"n":"계단","k":"stair"},{"r":[82.5,0.0,85.0,16.0],"n":"계단","k":"stair"},{"r":[42.5,2.0,45.0,10.0],"n":"계단","k":"stair"},{"r":[45.0,2.0,47.5,10.0],"n":"계단","k":"stair"},{"r":[47.5,2.0,51.0,10.0],"n":"남학생 화장실","k":"wc"},{"r":[51.0,2.0,54.5,10.0],"n":"여학생 화장실","k":"wc"},{"r":[54.5,2.0,59.5,16.0],"n":"교사실","k":"room"},{"r":[59.5,2.0,64.5,7.5],"n":"여직원 휴게실","k":"admin"},{"r":[64.5,2.0,76.0,16.0],"n":"미술실","k":"special"},{"r":[76.0,2.0,80.0,16.0],"n":"준비실","k":"support"},{"r":[62.0,7.5,64.5,11.5],"n":"PD","k":"util"},{"r":[62.0,11.5,64.5,16.0],"n":"EPS","k":"util"},{"r":[42.5,20.0,51.0,32.0],"n":"과학실2(4·6학년)","k":"special"},{"r":[51.0,20.0,59.5,26.5],"n":"일반학급","k":"class"},{"r":[59.5,20.0,68.0,26.5],"n":"일반학급","k":"class"},{"r":[68.0,20.0,76.5,26.5],"n":"일반학급","k":"class"},{"r":[76.5,20.0,85.0,26.5],"n":"일반학급","k":"class"},{"r":[42.5,32.0,51.0,36.5],"n":"준비실","k":"support"},{"r":[28.5,36.5,38.0,45.5],"n":"동아리실1","k":"special"},{"r":[42.5,36.5,51.0,40.0],"n":"준비실","k":"support"},{"r":[42.5,40.0,51.0,52.5],"n":"과학실1(3·5학년)","k":"special"},{"r":[28.5,45.5,38.0,53.5],"n":"종이·책걸상 보관실","k":"room"},{"r":[28.5,53.5,38.0,61.0],"n":"4·5학년 자료실","k":"room"},{"r":[0.0,55.0,2.5,63.5],"n":"계단","k":"stair"},{"r":[2.5,55.0,5.0,63.5],"n":"계단","k":"stair"},{"r":[16.5,55.0,21.0,61.0],"n":"남학생 화장실","k":"wc"},{"r":[21.0,55.0,25.0,61.0],"n":"여학생 화장실","k":"wc"},{"r":[45.5,55.0,48.0,61.5],"n":"계단","k":"stair"},{"r":[48.0,55.0,51.0,61.5],"n":"계단","k":"stair"},{"r":[59.5,58.5,67.5,66.5],"n":"여학생 화장실","k":"wc"},{"r":[67.5,58.5,72.0,66.5],"n":"여교사 화장실","k":"wc"},{"r":[72.0,58.5,74.5,61.5],"n":"PD","k":"util"},{"r":[74.5,58.5,78.5,66.5],"n":"남교사 화장실","k":"wc"},{"r":[78.5,58.5,85.0,66.5],"n":"남학생 화장실","k":"wc"},{"r":[25.0,61.0,28.5,66.5],"n":"PD","k":"util"},{"r":[28.5,61.0,34.5,66.5],"n":"EPS","k":"util"},{"r":[34.5,61.0,38.0,66.5],"n":"엘리베이터","k":"elev"},{"r":[72.0,61.5,74.5,66.5],"n":"양치실","k":"wc"},{"r":[0.0,70.5,8.5,78.0],"n":"5-4반","k":"class"},{"r":[8.5,70.5,16.5,78.0],"n":"5-3반","k":"class"},{"r":[16.5,70.5,25.0,78.0],"n":"5-2반","k":"class"},{"r":[25.0,70.5,33.0,78.0],"n":"5-1반","k":"class"},{"r":[33.0,70.5,38.0,78.0],"n":"4·5학년 연구실","k":"admin"},{"r":[38.0,70.5,42.5,74.0],"n":"포켓쉼터","k":"open"},{"r":[42.5,70.5,50.5,78.0],"n":"영어실1","k":"special"},{"r":[50.5,70.5,59.5,78.0],"n":"4-1반","k":"class"},{"r":[59.5,70.5,68.0,78.0],"n":"4-2반","k":"class"},{"r":[68.0,70.5,76.5,78.0],"n":"4-3반","k":"class"},{"r":[76.5,70.5,85.0,78.0],"n":"4-4반","k":"class"}],"fill":[],"cor":[[0,66.5,85,70.5],[0,63,5,66.5],[16.5,61,25,66.5],[38,51.5,45.5,66.5],[45.5,61.5,51,66.5],[38,15.5,42.5,70.5],[42.5,15.5,85,20],[42.5,10,55,16.5],[59.5,8,62,16.5]]},{"rooms":[{"r":[80.0,0.0,82.5,16.0],"n":"계단","k":"stair"},{"r":[82.5,0.0,85.0,16.0],"n":"계단","k":"stair"},{"r":[42.5,2.0,45.0,10.0],"n":"계단","k":"stair"},{"r":[45.0,2.0,47.5,10.0],"n":"계단","k":"stair"},{"r":[47.5,2.0,51.0,10.0],"n":"남학생 화장실","k":"wc"},{"r":[51.0,2.0,54.5,10.0],"n":"여학생 화장실","k":"wc"},{"r":[54.5,2.0,59.5,16.0],"n":"교사실","k":"room"},{"r":[59.5,2.0,64.5,8.5],"n":"남직원 휴게실","k":"admin"},{"r":[62.0,8.5,64.5,12.5],"n":"PD","k":"util"},{"r":[62.0,12.5,64.5,16.0],"n":"EPS","k":"util"},{"r":[51.0,20.0,59.5,26.5],"n":"일반학급","k":"class"},{"r":[59.5,20.0,68.0,26.5],"n":"일반학급","k":"class"},{"r":[68.0,20.0,76.5,26.5],"n":"일반학급","k":"class"},{"r":[76.5,20.0,85.0,26.5],"n":"일반학급","k":"class"},{"r":[42.5,23.0,51.0,30.5],"n":"공용교육실","k":"room"},{"r":[42.5,30.5,51.0,37.5],"n":"공용교육실","k":"room"},{"r":[42.5,37.5,51.0,44.5],"n":"동아리실2","k":"special"},{"r":[42.5,44.5,51.0,51.5],"n":"6학년 자료실","k":"room"},{"r":[0.0,55.0,2.5,63.5],"n":"계단","k":"stair"},{"r":[2.5,55.0,5.0,63.5],"n":"계단","k":"stair"},{"r":[16.5,55.0,21.0,61.0],"n":"남학생 화장실","k":"wc"},{"r":[21.0,55.0,25.0,61.0],"n":"여학생 화장실","k":"wc"},{"r":[45.5,55.5,48.0,61.5],"n":"계단","k":"stair"},{"r":[48.0,55.5,51.0,61.5],"n":"계단","k":"stair"},{"r":[59.5,58.5,67.5,66.5],"n":"여학생 화장실","k":"wc"},{"r":[67.5,58.5,72.0,66.5],"n":"여교사 화장실","k":"wc"},{"r":[72.0,58.5,74.5,61.5],"n":"PD","k":"util"},{"r":[74.5,58.5,78.5,66.5],"n":"남교사 화장실","k":"wc"},{"r":[78.5,58.5,85.0,66.5],"n":"남학생 화장실","k":"wc"},{"r":[25.0,61.0,28.5,66.5],"n":"PD","k":"util"},{"r":[28.5,61.0,34.5,66.5],"n":"EPS","k":"util"},{"r":[34.5,61.0,38.0,66.5],"n":"엘리베이터","k":"elev"},{"r":[72.0,61.5,74.5,66.5],"n":"양치실","k":"wc"},{"r":[0.0,70.5,8.5,78.0],"n":"일반학급","k":"class"},{"r":[8.5,70.5,16.5,78.0],"n":"일반학급","k":"class"},{"r":[16.5,70.5,25.0,78.0],"n":"일반학급","k":"class"},{"r":[25.0,70.5,33.0,78.0],"n":"일반학급","k":"class"},{"r":[33.0,70.5,38.0,78.0],"n":"6학년 연구실","k":"admin"},{"r":[38.0,70.5,42.5,74.0],"n":"포켓쉼터","k":"open"},{"r":[42.5,70.5,50.5,78.0],"n":"영어실2","k":"special"},{"r":[50.5,70.5,59.5,78.0],"n":"6-1반","k":"class"},{"r":[59.5,70.5,68.0,78.0],"n":"6-2반","k":"class"},{"r":[68.0,70.5,76.5,78.0],"n":"6-3반","k":"class"},{"r":[76.5,70.5,85.0,78.0],"n":"6-4반","k":"class"}],"fill":[],"cor":[[0,66.5,85,70.5],[0,63,5,66.5],[16.5,61,25,66.5],[38,51.5,45.5,66.5],[45.5,61.5,51,66.5],[38,15.5,42.5,70.5],[42.5,15.5,85,20],[42.5,10,55,16.5],[59.5,8,62,16.5]]}]};
 const LOGO_URI='data:image/png;base64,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';
@@ -2251,7 +2322,7 @@ function setView(v){viewMode=v;if(v>0)avSel=v;$('btnView').textContent='시점: 
   /* 플레이어 그룹은 등(-Z 쪽)이 카메라를 향하므로 모델을 반 바퀴 돌려 붙인다. 크기는 0.76배 */
   if(v>0&&window.SchoolAvatars){avatar=window.SchoolAvatars.createSchoolAvatar(THREE,AV_IDS[v-1],avOpts(AV_IDS[v-1]));avatar.root.rotation.y=Math.PI;avatar.root.scale.setScalar(0.61);hero.add(avatar.root);castAll(avatar.root);if(ACT&&ACT.sit)avatar.act('sit',true);}
   heroShadow(!!avatar);
-  document.querySelectorAll('#viewPick button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===avSel-1)));}
+  }
 /* 캐릭터 발밑 둥근 그림자: 가운데가 진하고 가장자리로 흐려지는 원 */
 let heroSh=null;function heroShadow(on){if(!heroSh){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,4,64,64,62);gr.addColorStop(0,'rgba(0,0,0,0.5)');gr.addColorStop(0.55,'rgba(0,0,0,0.3)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);
     heroSh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));heroSh.rotation.x=-Math.PI/2;heroSh.position.y=0.035;heroSh.scale.set(0.8,0.68,1);heroSh.renderOrder=2;hero.add(heroSh);}
@@ -2377,16 +2448,13 @@ $('info').appendChild($('near'));$('btnPhoto').onclick=()=>openPhoto(dest);$('ne
 $('btnDestX').onclick=stopGuide;$('btnGuideX').onclick=stopGuide;
 $('btnHome').onclick=()=>{startStep(0);$('start').hidden=false;};
 $('btnView').onclick=()=>{setView(viewMode?0:avSel);toast(viewMode?'캐릭터를 뒤에서 보며 걸어요':'내 눈으로 보며 걸어요');};
-addEventListener('keydown',e=>{if(e.code!=='KeyV'||e.repeat||e.target.tagName==='INPUT'||!$('start').hidden||skyMode)return;$('btnView').onclick();});
-$('btnMenu').onclick=()=>{const on=document.body.classList.toggle('mopen');$('btnMenu').textContent=on?'메뉴 닫기':'메뉴';};
-['menu','floorBtns'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target.closest('button')&&e.target.id!=='btnMenu'){document.body.classList.remove('mopen');$('btnMenu').textContent='메뉴';}}));
+addEventListener('keydown',e=>{if(e.code!=='KeyV'||e.repeat||e.target.tagName==='INPUT'||!$('start').hidden||!$('charPanel').hidden||skyMode)return;$('btnView').onclick();});
 $('btnAuto').onclick=()=>{startGuide();setAuto(true);};$('btnAutoT').onclick=()=>setAuto(!autoWalk);
-document.querySelectorAll('#viewPick button').forEach((b,i)=>b.onclick=()=>{setView(i+1);pvShow();decoBuild();saveChar();});
 document.querySelectorAll('#speedSeg button').forEach(b=>b.onclick=()=>{speedMul=+b.dataset.sp;document.querySelectorAll('#speedSeg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
 for(let f=0;f<NF;f++){const b=document.createElement('button');b.type='button';b.textContent=(f+1)+'층';b.onclick=()=>jumpFloor(f);$('floorBtns').appendChild(b);
   const t=document.createElement('button');t.type='button';t.textContent=(f+1)+'층';t.onclick=()=>{bigF=f;drawBig();};$('mapTabs').appendChild(t);}
 $('btnUp').onclick=()=>changeFloor(P.f+1);$('btnDown').onclick=()=>changeFloor(P.f-1);
-$('btnSky').onclick=()=>{document.body.classList.remove('mopen');$('btnMenu').textContent='메뉴';setSky(true);};$('btnSkyBack').onclick=()=>setSky(false);
+$('btnSky').onclick=()=>{setSky(true);};$('btnSkyBack').onclick=()=>setSky(false);
 /* 화면 녹화: 3D 장면만 영상으로(버튼, 작은 지도는 들어가지 않음). 멈추면 기기에 바로 저장 */
 let rec=null;
 function recStart(){const cv=$('view');if(!cv.captureStream||!window.MediaRecorder){toast('이 기기에서는 녹화가 안 돼요');return;}
@@ -2398,9 +2466,9 @@ function recStart(){const cv=$('view');if(!cv.captureStream||!window.MediaRecord
     const fn='화성바른초_탐방_'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes())+'.'+ext;
     const plain=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);toast('영상을 저장했어요');};
     if(window.claude&&window.claude.use){window.claude.use('downloads').then(dl=>{if(!dl)return plain();b.arrayBuffer().then(buf=>dl.save({filename:fn,data:new Uint8Array(buf)})).then(()=>toast('영상을 저장했어요')).catch(()=>toast('저장을 취소했어요'));}).catch(plain);}else plain();};
-  mr.start(1000);rec={mr,t0:performance.now(),iv:setInterval(()=>{const sec=Math.floor((performance.now()-rec.t0)/1000);$('recT').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');},500)};$('recT').textContent='0:00';$('recBar').hidden=false;$('btnRec').textContent='■ 녹화 멈추기';}
-function recStop(){if(!rec)return;clearInterval(rec.iv);try{rec.mr.stop();}catch(e){}rec=null;$('recBar').hidden=true;$('btnRec').textContent='● 녹화';}
-$('btnRec').onclick=()=>{document.body.classList.remove('mopen');$('btnMenu').textContent='메뉴';if(rec)recStop();else recStart();};$('btnRecStop').onclick=recStop;
+  mr.start(1000);rec={mr,t0:performance.now(),iv:setInterval(()=>{const sec=Math.floor((performance.now()-rec.t0)/1000);$('recT').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');},500)};$('recT').textContent='0:00';$('recBar').hidden=false;$('btnRec').textContent='녹화 멈추기';}
+function recStop(){if(!rec)return;clearInterval(rec.iv);try{rec.mr.stop();}catch(e){}rec=null;$('recBar').hidden=true;$('btnRec').textContent='녹화';}
+$('btnRec').onclick=()=>{if(rec)recStop();else recStart();};$('btnRecStop').onclick=recStop;
 
 /* 배경음악: Mixkit 「Keep Smiling」(무료 음악, bgm.mp3). 입장 후 작게 시작, 끝나면 처음부터 반복.
    소리는 오디오 처리기를 거쳐 나가므로 녹화할 때 함께 담을 수 있다. 직접 만든 곡(16.3)은 app_v95.js에 보관 */
@@ -2420,40 +2488,13 @@ const BGM=(()=>{const AC=window.AudioContext||window.webkitAudioContext;let ctx=
 document.querySelectorAll('[data-start]').forEach(b=>b.addEventListener('click',()=>BGM.start()));
 $('btnMusic').onclick=()=>BGM.toggle();BGM.label();
 
-$('btnYard').onclick=()=>{document.body.classList.remove('mopen');$('btnMenu').textContent='메뉴';fade(()=>{teleport(32,100,0,0);toast('운동장이에요. 앞에 보이는 건물이 전관이에요');});};
-$('btnOut').onclick=()=>{document.body.classList.remove('mopen');$('btnMenu').textContent='메뉴';fade(()=>{teleport(63,54.7,0,Math.PI/2);toast('건물 밖 주출입구 앞이에요');});};
+$('btnYard').onclick=()=>{fade(()=>{teleport(32,100,0,0);toast('운동장이에요. 앞에 보이는 건물이 전관이에요');});};
+$('btnOut').onclick=()=>{fade(()=>{teleport(63,54.7,0,Math.PI/2);toast('건물 밖 주출입구 앞이에요');});};
 /* 처음 화면: 소개 → 캐릭터 고르기 → 탐방 고르기 */
 function startStep(n){document.querySelectorAll('#start .step').forEach(s=>s.hidden=+s.dataset.step!==n);$('start').classList.toggle('land',n===0);if(n===1)pvShow();}
 document.querySelectorAll('#start [data-go]').forEach(b=>b.onclick=()=>startStep(+b.dataset.go));
-/* 고른 캐릭터를 작은 화면에 천천히 돌려서 보여 준다 */
-const pv={r:null,sc:null,cam:null,av:null,id:-1,t:0};
-function pvShow(){const v=avSel;$('avName').textContent=AV_NAMES[AV_IDS[v-1]];
-  if(!window.SchoolAvatars)return;
-  if(!pv.r){try{pv.r=new THREE.WebGLRenderer({canvas:$('avCv'),alpha:true,antialias:true});}catch(e){return;}pv.sc=new THREE.Scene();pv.sc.add(new THREE.HemisphereLight(0xffffff,0xb9b2a2,0.95));const d=new THREE.DirectionalLight(0xffffff,0.55);d.position.set(2,4,3);pv.sc.add(d);
-    pv.cam=new THREE.PerspectiveCamera(30,1,0.1,20);pv.cam.position.set(0,1.05,3.9);pv.cam.lookAt(0,0.9,0);
-    const loop=now=>{requestAnimationFrame(loop);if($('start').hidden||$('avCv').hidden||!pv.av)return;const dt=Math.min(0.1,(now-pv.t)/1000||0);pv.t=now;pv.av.root.rotation.y=0.55*Math.sin(now/1500);if(pv.av.mood)pv.av.mood(['normal','smile','happy','normal','surprise'][Math.floor(now/2400)%5]);pv.av.update(dt,true);pv.r.render(pv.sc,pv.cam);};requestAnimationFrame(loop);}
-  const pk=v+JSON.stringify(AVO[AV_IDS[v-1]]||{});if(pv.id!==pk){if(pv.av)pv.av.dispose();pv.av=window.SchoolAvatars.createSchoolAvatar(THREE,AV_IDS[v-1],avOpts(AV_IDS[v-1]));pv.sc.add(pv.av.root);pv.id=pk;}}
-/* 캐릭터 꾸미기: 기본 캐릭터를 고른 뒤에 원할 때만 연다. 사람은 피부색, 머리, 장식, 얼굴을, 동물은 얼굴과 옷 색을 바꾼다 */
-const DECO={skin:[['밝은 살구색',0xf5c8ac],['살구색',0xefbd99],['황토색',0xd9a27a],['갈색',0xa9744f]],
-  hairStyle:[['짧은 머리','short'],['단발','bob'],['양갈래','buns'],['하나로 묶기','pony'],['긴 머리','long']],
-  hair:[['고동색',0x493c40],['밤색',0x684647],['검은색',0x2b2730],['밝은 갈색',0x9a6b47]],
-  headAcc:[['없음','none'],['모자','cap'],['리본','ribbon'],['머리띠','band']],
-  glasses:[['없음',false],['쓰기',true]],
-  look:[['기본','basic'],['큰 눈','big'],['속눈썹','lash'],['주근깨','freckle']],
-  shirt:[['하늘색',0x79afd3],['살구빛 주황',0xe99b81],['연두색',0x9bc27a],['노란색',0xf0c75e],['연보라',0xb59bd6],['분홍색',0xef8fa8],['청록색',0x57958a]],
-  bag:[['주황빛 빨강',0xda7962],['청록색',0x65a99d],['노란색',0xeeb754],['보라색',0xab90ce],['하늘빛 청록',0x70aeae]]};
-const DECO_T={skin:'피부색',hairStyle:'머리 모양',hair:'머리 색',headAcc:'머리 장식',glasses:'안경',look:'얼굴',shirt:'옷 색',bag:'가방 색'};
-const DECO_DEF={boy:{skin:0xefbd99,hairStyle:'short',hair:0x493c40,headAcc:'cap',glasses:false,look:'basic',shirt:0x79afd3,bag:0xda7962},girl:{skin:0xf5c8ac,hairStyle:'buns',hair:0x684647,headAcc:'none',glasses:false,look:'basic',shirt:0xe99b81,bag:0x65a99d}};
-function decoRows(id){if(id==='boy'||id==='girl')return ['skin','hairStyle','hair','headAcc','glasses','look','shirt','bag'];return id==='frog'?['look','shirt','bag']:['look','glasses','shirt','bag'];}
-function decoBuild(){const box=$('avDeco'),id=AV_IDS[avSel-1],cur=AVO[id]||{},def=DECO_DEF[id]||{glasses:false,look:'basic'};$('btnDecoReset').hidden=box.hidden||!AVO[id];if(box.hidden)return;box.textContent='';
-  decoRows(id).forEach(k=>{const row=document.createElement('div');row.className='row';const t=document.createElement('span');t.textContent=DECO_T[k];row.appendChild(t);
-    DECO[k].forEach(q=>{if(k==='look'&&q[1]==='freckle'&&!DECO_DEF[id])return;const b=document.createElement('button');b.type='button';const col=typeof q[1]==='number';
-      if(col){b.className='sw';b.style.background='#'+q[1].toString(16).padStart(6,'0');b.title=q[0];b.setAttribute('aria-label',DECO_T[k]+' '+q[0]);}else b.textContent=q[0];
-      b.setAttribute('aria-pressed',String((cur[k]!==undefined?cur[k]:def[k])===q[1]));
-      b.onclick=()=>{(AVO[id]=AVO[id]||{})[k]=q[1];setView(avSel);pvShow();decoBuild();saveChar();};row.appendChild(b);});
-    box.appendChild(row);});}
-$('btnDeco').onclick=()=>{const box=$('avDeco');box.hidden=!box.hidden;$('btnDeco').setAttribute('aria-expanded',String(!box.hidden));$('btnDeco').textContent=box.hidden?'꾸미기':'꾸미기 닫기';decoBuild();};
-$('btnDecoReset').onclick=()=>{delete AVO[AV_IDS[avSel-1]];setView(avSel);pvShow();decoBuild();saveChar();};
+/* 캐릭터 고르기와 꾸미기 화면은 school-ui.js 가 맡는다 */
+function pvShow(){if(window.CharUI)CharUI.startShow();}
 const STARTS={gate:[88.5,-32.3,0,Math.PI],back:[eXZ(4.5,0)[0],WZi(eXZ(4.5,0)[1]),0,Math.atan2(EN[0],EN[1]/WS(WZi(EG[1])))],yard:[40.25,88,0,0]};
 document.querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>{const s=STARTS[b.dataset.start];scene.fog.near=140;scene.fog.far=460;if(farApts)farApts.visible=true;camNear(0.1);teleport(s[0],s[1],s[2],s[3]);$('start').hidden=true;view.style.opacity=1;started=true;
   if(b.dataset.dest){const o=roomsFlat.find(o=>o.n===b.dataset.dest);if(o)setDest(o,true);}});
@@ -2572,7 +2613,7 @@ function tourStep(dt){tourT+=dt;if(tourT>=(TOUR[tourI].d||TOUR_D)){tourT=0;tourI
     if(!pt)camera.rotateY(0.3);else camera.rotateX(-0.2);return;}
   orbitCam=false;scene.fog.near=140;scene.fog.far=460;if(farApts)farApts.visible=true;camNear(0.1);
   camera.position.set(L(S.a,S.b,0),L(S.a,S.b,1),L(S.a,S.b,2));tv1.set(L(S.la,S.lb,0),L(S.la,S.lb,1),L(S.la,S.lb,2));camera.lookAt(tv1);}
-function frame(now){requestAnimationFrame(frame);const rawDt=(now-last)/1000,dt=Math.min(0.05,rawDt);last=now;resize();if(started)updFloorBtns();
+function frame(now){requestAnimationFrame(frame);if(!$('charPanel').hidden){last=now;return;}const rawDt=(now-last)/1000,dt=Math.min(0.05,rawDt);last=now;resize();if(started)updFloorBtns();
   moving=false;
   const modal=!$('start').hidden||!$('findPanel').hidden||!$('mapPanel').hidden||skyMode;
   if(!modal&&inRoom)roomMove(dt);else if(!modal){doorWalk(dt);let fw=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-jv.y,st=(keys.KeyD?1:0)-(keys.KeyA?1:0),turn=(keys.ArrowLeft||keys.KeyQ?1:0)-(keys.ArrowRight||keys.KeyE?1:0)-(Math.abs(jv.x)>0.25?jv.x:0)*0.9;
@@ -2921,9 +2962,9 @@ function mkNpc(id,scale,opts){const av=window.SchoolAvatars.createSchoolAvatar(T
   return{g,av,sp,sh,scale,x:0,y:0,z:0,f:0,yaw:0,home:0,mode:'stand',cool:1+nrand()*2,bt:0,bk:0,resp:null,jt:2+nrand()*5};}
 function npcSay(n,lines,sec){const t=bubbleTex(lines);n.sp.material.map=t;n.sp.material.needsUpdate=true;n.bw=t.userData.w/t.userData.h;n.bh=lines.length>1?0.72:0.42;n.bt=sec;}
 function npcKid(){const id=AV_IDS[Math.floor(nrand()*AV_IDS.length)],q=Math.floor(nrand()*1e6),o={shirt:NPC_SHIRT[Math.floor(nrand()*NPC_SHIRT.length)],bag:NPC_BAG[Math.floor(nrand()*NPC_BAG.length)]};
-  o.face=['normal','smile','normal','happy','smile'][q%5];o.glasses=id!=='frog'&&(q>>3)%9===0;o.look=['basic','basic','big','lash'][(q>>5)%4];
+  o.face=['normal','smile','normal','happy','smile'][q%5];o.top=['tee','tee','hoodie','gym','overall','tee'][(q>>15)%6];o.shoes=['sneaker','sneaker','indoor','boots'][(q>>17)%4];o.glasses=id!=='frog'&&(q>>3)%9===0;o.look=['basic','basic','big','lash'][(q>>5)%4];
   if(id==='boy'||id==='girl'){o.skin=[0xf5c8ac,0xefbd99,0xefbd99,0xd9a27a][(q>>7)%4];o.hair=[0x493c40,0x684647,0x2b2730,0x9a6b47][(q>>9)%4];
-    if(id==='boy'){o.headAcc=(q>>11)%5<2?'cap':'none';}else{o.hairStyle=['buns','bob','pony','long'][(q>>11)%4];o.headAcc=['none','none','ribbon','band'][(q>>13)%4];}}
+    if(id==='boy'){o.headAcc=(q>>11)%5<2?'cap':'none';}else{o.hairStyle=['buns','bob','pony','long'][(q>>11)%4];o.bottom=['pants','skirt','shorts','pants'][(q>>18)%4];o.headAcc=['none','none','ribbon','band'][(q>>13)%4];}}
   return mkNpc(id,0.54+nrand()*0.07,o);}
 function npcTurn(n,ty,dt,k){let d=ty-n.yaw;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;n.yaw+=d*Math.min(1,dt*(k||5));}
 const KID_HI=[['안녕!'],['반가워!'],['같이 놀자!'],['안녕, 친구야!']];
@@ -3005,6 +3046,7 @@ addEventListener('keydown',e=>{if(e.repeat||e.target.tagName==='INPUT'||!$('find
 window.__t.doAct=doAct;window.__t.ACT=ACT;
 
 </script>
-<script type="module">import {createSchoolAvatar,avatarNames} from "./school-avatars.js?v=20.3";window.SchoolAvatars={createSchoolAvatar,avatarNames};window.dispatchEvent(new Event("schoolavatars"));</script>
+<script src="school-ui.js?v=21.0"></script>
+<script type="module">import * as SA from "./school-avatars.js?v=21.0";window.SchoolAvatars=SA;window.dispatchEvent(new Event("schoolavatars"));</script>
 </body>
 </html>
