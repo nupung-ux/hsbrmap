@@ -181,7 +181,7 @@ function build(e){if(e.sw)return buildSwing(e);const m=mats(),rm=rmats(e._ref||1
     const p=new T.Mesh(new T.PlaneGeometry(0.24,0.09),new T.MeshBasicMaterial({map:new T.CanvasTexture(c)}));p.position.set(e.fi===0?-0.28:L+0.28,1.52,0.012);root.add(p);e._plate=p;}else e._plate=null;
   root.userData={doors,e};return root;}
 
-/* ---------- 여닫이문: 체육관(초록, 파랑 철문)과 시청각실(쿠션 패널 문). 문짝은 안쪽으로 열린다 ---------- */
+/* ---------- 여닫이문: 체육관(초록, 파랑 철문)과 시청각실(쿠션 패널 문). 실제처럼 복도 쪽으로 당겨 열린다 ---------- */
 const SW={gymG:{col:[0.37,0.68,0.31],fr:[0.93,0.89,0.74],n:2,lock:1,fl:[0.80,0.66,0.46],wl:[0.86,0.82,0.70]},gymB:{col:[0.31,0.63,0.88],fr:[0.93,0.89,0.74],n:2,fl:[0.80,0.66,0.46],wl:[0.86,0.82,0.70]},
   aud2:{col:[0.55,0.49,0.43],fr:[0.50,0.45,0.40],n:2,pad:1,fl:[0.42,0.36,0.34],wl:[0.62,0.58,0.52]},aud1:{col:[0.55,0.49,0.43],fr:[0.50,0.45,0.40],n:1,pad:1,fl:[0.42,0.36,0.34],wl:[0.62,0.58,0.52]}};
 function swingLeaf(w,hh,K,lock,ref){const G=new Geo(),c=K.col,dk=k=>[c[0]*k,c[1]*k,c[2]*k],SV=[0.80,0.81,0.83],t=0.022,grp=new T.Group();
@@ -197,7 +197,7 @@ function swingLeaf(w,hh,K,lock,ref){const G=new Geo(),c=K.col,dk=k=>[c[0]*k,c[1]
     const hx=w-0.07,zc=t+0.062;G.cyl([hx,0.78,zc],[hx,1.02,zc],0.013,0.013,8,SV,1);G.cyl([hx,1.02,zc],[hx,1.52,zc],0.017,0.017,10,[0.76,0.42,0.22]);G.cyl([hx,1.52,zc],[hx,1.76,zc],0.013,0.013,8,SV,1);[0.86,1.68].forEach(y=>G.cyl([hx,y,t],[hx,y,zc],0.009,0.009,6,SV));      // 긴 세로 손잡이(가운데는 나무)
     const gl=new T.Mesh(new T.PlaneGeometry(hx1-hx0,hy1-hy0),mats().glass);gl.position.set(w/2,(hy0+hy1)/2,0);gl.renderOrder=8;grp.add(gl);}
   [0.25,hh/2,hh-0.25].forEach(y=>G.cyl([-0.006,y-0.055,t+0.004],[-0.006,y+0.055,t+0.004],0.011,0.011,8,SV,1));                           // 경첩
-  const m=G.mesh(rmats(ref).flatIn);m.renderOrder=7.5;grp.add(m);return grp;}
+  grp.add(G.mesh(mats().flat));return grp;}
 function buildSwing(e){const m=mats(),rm=rmats(e._ref||1),K=SW[e.sw],root=new T.Group(),L=e.L,hh=e.H,F=new Geo(),IN=new Geo(),fw=0.045,z0=ZF,z1=0.105,f=K.fr;e._shoes=[];e._plate=null;
   F.box(0,0,z0,fw,hh,z1,f,0);F.box(L-fw,0,z0,L,hh,z1,f,0);F.box(fw,hh-fw,z0,L-fw,hh,z1,f,0);F.box(fw,0,z0,L-fw,0.008,z1,[0.55,0.55,0.56],0);root.add(F.mesh(m.flat));
   const lw=(L-2*fw)/K.n,leaves=[];for(let i=0;i<K.n;i++){const g=swingLeaf(lw,hh-fw-0.012,K,K.lock&&i===1,e._ref||1),right=K.n===2?i===1:false;g.position.set(right?L-fw:fw,0.008,0.072);if(right)g.scale.x=-1;root.add(g);leaves.push({g,sg:right?-1:1});}
@@ -254,8 +254,8 @@ function tick(dt){if(!S.ready||typeof P==='undefined')return;if(typeof inRoom!==
     if(want){want._ref=freeRef();const root=build(want);place(root,want);const um=umbrella(want);if(um)root.add(um);scene.add(root);S.live.set(want,{root,sh:null,lv:0,um});if(want._far)want._far.visible=false;S.t=0.03;}}
   /* 문 여닫기: 들어갈 수 있는 교실의 문 앞에 서면 손잡이 달린 짝이 옆으로 밀려 열리고, 멀어지면 닫힌다 */
   const open=typeof roomIdOf==='function';
-  S.live.forEach((L,e)=>{const can=open&&e.o&&!e.o.unused&&!!roomIdOf(e.o);L.root.userData.doors.forEach(D=>{const t=e.st+D.c,wx=e.h?t:e.fw+e.n[0]*0.75,wzz=e.h?e.fw+e.n[1]*0.75:t,dd=Math.hypot(wx-P.x,wzz-P.z),tg=(can&&dd<Math.max(1.9,D.w*0.75))?1:0;
-      if(Math.abs(tg-D.s)<0.002){D.s=tg;}else D.s+=(tg-D.s)*Math.min(1,dt*4.6);const k=D.s*D.s*(3-2*D.s);if(D.moving)D.moving.position.x=D.x0+D.dir*D.travel*k;else D.leaves.forEach(l=>{l.g.rotation.y=l.sg*1.38*k;});});});}
+  S.live.forEach((L,e)=>{const can=open&&e.o&&!e.o.unused&&!!roomIdOf(e.o);L.root.userData.doors.forEach(D=>{const t=e.st+D.c,wx=e.h?t:e.fw+e.n[0]*0.75,wzz=e.h?e.fw+e.n[1]*0.75:t,dd=Math.hypot(wx-P.x,wzz-P.z),tg=(can&&dd<(D.leaves?2.7:Math.max(1.9,D.w*0.75)))?1:0;
+      if(Math.abs(tg-D.s)<0.002){D.s=tg;}else D.s+=(tg-D.s)*Math.min(1,dt*4.6);const k=D.s*D.s*(3-2*D.s);if(D.moving)D.moving.position.x=D.x0+D.dir*D.travel*k;else D.leaves.forEach(l=>{l.g.rotation.y=-l.sg*1.42*k;});});});}
 function init(){if(S.ready)return;const all=LIST;S.only=window.CDOOR_ONLY||S.only;S.list=all.filter(e=>!S.only||(e.o&&e.o.n===S.only));
   /* 입체 문이 있는 교실은 예전의 "밝은 판이 커지는" 열림 효과를 쓰지 않는다 */
   S.list.forEach(e=>{(e.o.doorsAll||[]).forEach(d=>{d.cd=true;});});try{bakeFar();}catch(err){console.error('cdoor far',err);}S.ready=true;}
