@@ -14,7 +14,7 @@ const TIMES={
     sky:['#2a66bd','#5594dc','#94c2ec','#d3e6f2'],fog:'#d0e3ee',glow:['255,246,222','255,226,176'],cloudA:[250,248,240],cloudB:[172,186,208],cover:0.44,patch:[1.0,0.90,0.70],patchI:0.30},
   sunset:{name:'노을',sun:[-0.80,0.24,0.55],sunCol:0xffbd84,sunI:0.50,skyCol:0xe9e4f2,gndCol:0xd2b59c,hemiI:0.60,
     sky:['#3b5aa6','#7f8fd0','#e2a9a6','#ffd0a0'],fog:'#f0cfb4',glow:['255,238,200','255,170,96'],cloudA:[255,206,160],cloudB:[168,140,170],cover:0.5,patch:[1.0,0.72,0.42],patchI:0.36}};
-const S={q:'auto',lvl:2,time:'am',ready:false};
+const S={q:'low'/* 처음 온 사람의 기본 화질(직접 고른 값이 있으면 그 값을 따른다) */,lvl:2,time:'am',ready:false};
 const sunV=new T.Vector3();
 let skyM=null,skyT=null,envT=null,skyCv=null,cloudCv=null,detT=null,det2T=null;
 const glassMats=[],uGlass={value:1},uDet={value:1},uGloss={value:1};
