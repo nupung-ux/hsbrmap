@@ -60,6 +60,9 @@ export function createSchoolAvatar(THREE, id, opts) {
   root.add(rig);
   const geometry = lite ? new THREE.SphereGeometry(1, 10, 7) : new THREE.SphereGeometry(1, 20, 14);
   const materials = new Map();
+  // 안경테에 쓰는 고리 모양(안경을 쓸 때만 만든다)
+  let ringG = null;
+  const ringGeo = () => ringG || (ringG = lite ? new THREE.TorusGeometry(1, .14, 6, 14) : new THREE.TorusGeometry(1, .13, 8, 28));
 
   function joint(parent, x, y, z) {
     const group = new THREE.Group();
@@ -186,7 +189,7 @@ export function createSchoolAvatar(THREE, id, opts) {
   // 눈: 깜빡임과 표정에 맞춰 움직이도록 따로 묶는다
   const frog = id === "frog";
   const eyeY = frog ? .264 : .018;
-  const eyeZ = (frog ? .211 : id === "penguin" ? .32 : .278) + (glasses ? .016 : 0);
+  const eyeZ = frog ? .211 : id === "penguin" ? .32 : .278;
   const eyesG = joint(head, 0, eyeY, 0);
   const eyes = [], cheeks = [];
   const big = look === "big" ? 1.28 : 1;
@@ -208,13 +211,16 @@ export function createSchoolAvatar(THREE, id, opts) {
       }
     }
     if (glasses) {
-      const gz = eyeZ - .012;
-      face(ink, x, eyeY, gz, .078, .072, .008);
-      face(0xe4f1f6, x, eyeY, gz + .004, .064, .058, .008);
-      face(ink, s * .3, eyeY + .004, .14, .012, .01, .15);
+      // 안경: 눈 앞에 뜬 둥근 테(고리)와 귀로 가는 다리. 테는 얼굴 곡면을 따라 바깥쪽이 살짝 뒤로 돈다
+      const gz = eyeZ + .034;
+      const r = new THREE.Mesh(ringGeo(), materials.get(ink));
+      r.position.set(x, eyeY, gz); r.scale.set(.064, .058, .06); r.rotation.y = s * .3;
+      head.add(r);
+      const t = face(ink, s * .28, eyeY + .004, gz / 2 - .004, .009, .008, .165);
+      t.rotation.y = -s * .5;
     }
   }
-  if (glasses) face(ink, 0, eyeY + .006, eyeZ - .01, .07, .009, .008);
+  if (glasses) face(ink, 0, eyeY + .008, eyeZ + .05, .082, .008, .008);
 
   // 입: 작은 점 일곱 개를 줄지어 놓아 표정에 따라 모양을 바꾼다
   const mouth = [];
@@ -407,6 +413,7 @@ export function createSchoolAvatar(THREE, id, opts) {
     dispose() {
       if (root.parent) root.parent.remove(root);
       geometry.dispose();
+      if (ringG) ringG.dispose();
       for (const g of baked) g.dispose();
       for (const material of materials.values()) material.dispose();
     }
