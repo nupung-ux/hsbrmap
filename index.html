@@ -341,7 +341,7 @@ body.inroom :is(#btnFloor,#floorBox,#guide){display:none!important}
     <button type="button" class="primary" id="btnEnter" data-go="1">입장하기 <span aria-hidden="true">→</span></button>
     <div class="chips pc"><span><kbd>W A S D</kbd>이동</span><span><kbd>마우스 끌기</kbd>둘러보기</span><span><kbd>Shift</kbd>빨리 걷기</span></div>
     <div class="chips mo"><span><kbd>노란 동그라미</kbd>이동</span><span><kbd>화면 밀기</kbd>둘러보기</span></div>
-    <p class="hint">2027학년도 배치도(안) 기준, 실제 모습과 조금 다를 수 있어요. <span id="ver">버전 21.1</span></p>
+    <p class="hint">2027학년도 배치도(안) 기준, 실제 모습과 조금 다를 수 있어요. <span id="ver">버전 21.2</span></p>
   </div>
   <div class="step" data-step="1" hidden>
     <h2>함께 걸을 친구를 골라요</h2>
@@ -3049,7 +3049,8 @@ addEventListener('keydown',e=>{if(e.repeat||e.target.tagName==='INPUT'||!$('find
 window.__t.doAct=doAct;window.__t.ACT=ACT;
 
 </script>
-<script src="school-ui.js?v=21.1"></script>
-<script type="module">import * as SA from "./school-avatars.js?v=21.1";window.SchoolAvatars=SA;window.dispatchEvent(new Event("schoolavatars"));</script>
+<script src="school-ui.js?v=21.2"></script>
+<script src="nav.js?v=21.2"></script>
+<script type="module">import * as SA from "./school-avatars.js?v=21.2";window.SchoolAvatars=SA;window.dispatchEvent(new Event("schoolavatars"));</script>
 </body>
 </html>
