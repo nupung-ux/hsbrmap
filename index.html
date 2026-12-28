@@ -185,6 +185,13 @@ body.mopen #opts{display:flex}
 #bottom button{background:rgba(255,255,255,.1);border:1px solid var(--gline);color:var(--gtext)}
 #bottom .primary,#skyBar .primary{background:var(--yellow);color:#1f2a37;border-color:transparent;font-size:14px}
 #exitBox #btnExit{font-size:16px;padding:8px 18px}
+/* 21.3 실 이름 설명 */
+#near.nt{border-radius:16px}#near small{display:block;font-weight:600;font-size:12px;opacity:.9;margin-top:1px}
+#destCard #destNote{display:block;margin-top:4px;font-size:13.5px;font-weight:600;color:var(--gtext);text-wrap:balance}#destCard #destNote[hidden],#roomNote[hidden]{display:none}
+#exitBox #roomNote{flex-basis:100%;text-align:center;font-size:13px;font-weight:600;color:var(--gtext);opacity:.9;order:3;margin-top:-2px}
+#list button .nm{display:block;min-width:0;line-height:1.25}#list button .nm small{display:block;font-size:11.5px;font-weight:600;color:#6b7280}
+/* 사진 창이 아래 목적지 카드에 가리지 않게 */
+#photoPanel{z-index:20}
 /* 그 밖에: 잠깐 알림, 하늘에서 보기 막대, 녹화 막대 */
 #toast{position:fixed;left:var(--sl);right:var(--sr);top:38%;transform:translateY(-50%);margin:0 auto;width:fit-content;border-radius:12px;padding:10px 18px;font-weight:700;font-size:17px;background:var(--glass2);pointer-events:none;max-width:min(92vw,520px);text-align:center;z-index:45}
 #skyBar,#recBar{position:fixed;left:var(--sl);right:var(--sr);margin:0 auto;width:fit-content;z-index:40;border-radius:12px;padding:6px 10px 6px 14px;display:flex;gap:10px;align-items:center}
@@ -318,8 +325,8 @@ body.inroom :is(#btnFloor,#floorBox,#guide){display:none!important}
 <div id="bottom">
   <div id="near" hidden></div>
   <div id="stairBox" hidden><b id="stairName">계단</b><button type="button" id="btnUp" class="primary">▲ 위층으로</button><button type="button" id="btnDown" class="primary">▼ 아래층으로</button></div>
-  <div id="exitBox" hidden><b id="roomName"></b><button type="button" id="btnExit" class="primary">🚪 밖으로 나가기</button></div>
-  <div id="destCard" hidden><div><b id="destName"></b> <small id="destKind"></small></div><button type="button" id="btnGuide" class="primary">길 안내</button><button type="button" id="btnAuto">자동으로 걸어가기</button><button type="button" id="btnGo">바로 가기</button><button type="button" id="btnPhoto" hidden>사진 보기</button><button type="button" id="btnDestX">닫기</button></div>
+  <div id="exitBox" hidden><b id="roomName"></b><small id="roomNote" hidden></small><button type="button" id="btnExit" class="primary">🚪 밖으로 나가기</button></div>
+  <div id="destCard" hidden><div><b id="destName"></b> <small id="destKind"></small><small id="destNote" hidden></small></div><button type="button" id="btnGuide" class="primary">길 안내</button><button type="button" id="btnAuto">자동으로 걸어가기</button><button type="button" id="btnGo">바로 가기</button><button type="button" id="btnPhoto" hidden>사진 보기</button><button type="button" id="btnDestX">닫기</button></div>
 </div>
 <div id="toast" hidden></div>
 <div id="fade"></div>
@@ -341,7 +348,7 @@ body.inroom :is(#btnFloor,#floorBox,#guide){display:none!important}
     <button type="button" class="primary" id="btnEnter" data-go="1">입장하기 <span aria-hidden="true">→</span></button>
     <div class="chips pc"><span><kbd>W A S D</kbd>이동</span><span><kbd>마우스 끌기</kbd>둘러보기</span><span><kbd>Shift</kbd>빨리 걷기</span></div>
     <div class="chips mo"><span><kbd>노란 동그라미</kbd>이동</span><span><kbd>화면 밀기</kbd>둘러보기</span></div>
-    <p class="hint">2027학년도 배치도(안) 기준, 실제 모습과 조금 다를 수 있어요. <span id="ver">버전 21.2</span></p>
+    <p class="hint">2027학년도 배치도(안) 기준, 실제 모습과 조금 다를 수 있어요. <span id="ver">버전 21.3</span></p>
   </div>
   <div class="step" data-step="1" hidden>
     <h2>함께 걸을 친구를 골라요</h2>
@@ -651,6 +658,8 @@ const LOGO_URI='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimH
 const CS=0.5,GX0=-14,GZ0=-34,NX=300,NZ=350,FH=3.6,EYE=1.35,NF=5,LOW=-3.6;
 const KC={class:'#f6c945',special:'#43bfdc',admin:'#57c09a',health:'#f07a7a',care:'#b4d93a',big:'#dba6d8',support:'#e3d6b0',room:'#e3d6b0',wc:'#8fb4e0',stair:'#aab3c2',elev:'#aab3c2',util:'#d8d8d8'};
 const KNAME={class:'교실',special:'특별실',admin:'교무·행정',health:'보건',care:'돌봄·방과후',big:'큰 공간',support:'지원실',room:'기타',wc:'화장실'};
+const ROOM_NOTE={'별다방':{s:'별걸 다 부르는 노래방',l:"'별걸 다 부르는 노래방'이라는 뜻으로 학생들이 지은 이름이에요."}};
+function noteOf(o){return (o&&ROOM_NOTE[o.n])||null;}
 const LISTED=['class','special','admin','health','care','big','room','wc'];
 const $=id=>document.getElementById(id);
 const ci=x=>Math.round((x-GX0)/CS),cj=z=>Math.round((z-GZ0)/CS);
@@ -2383,11 +2392,11 @@ const PHOTOS={'AI 꿈터':['ai'],'과학실2(4·6학년)':['science2'],'급식�
 function photosOf(o){return o?(PHOTOS[o.n]||(o.k==='class'?['classroom1','classroom2','classroom3','classroom4']:null)):null;}
 let phList=[],phIx=0,phRoom=null,nearRoom=null;
 function showPhoto(){$('photoImg').src='photos/'+phList[phIx]+'.jpg';$('photoNav').hidden=phList.length<2;$('photoCount').textContent=(phIx+1)+' / '+phList.length;}
-function openPhoto(o){const l=photosOf(o);if(!l)return;phList=l;phIx=0;phRoom=o;$('photoTitle').textContent=(o.f!=null?(o.f+1)+'층 ':'')+o.n;$('photoImg').alt=o.n+' 실제 사진';$('photoHint').textContent=PHOTOS[o.n]?'실제 모습이에요.':'교실은 이런 모습이에요. 반마다 조금씩 달라요.';showPhoto();$('photoPanel').hidden=false;}
-function setDest(o,auto){dest=o;$('btnPhoto').hidden=!photosOf(o);$('destName').textContent=(o.f+1)+'층 '+o.n;$('destKind').textContent=KNAME[o.k]||'';$('destCard').hidden=false;closePanels();if(auto)startGuide();}
+function openPhoto(o){const l=photosOf(o);if(!l)return;phList=l;phIx=0;phRoom=o;$('photoTitle').textContent=(o.f!=null?(o.f+1)+'층 ':'')+o.n;$('photoImg').alt=o.n+' 실제 사진';$('photoHint').textContent=(noteOf(o)?noteOf(o).l+' ':'')+(PHOTOS[o.n]?'실제 모습이에요.':'교실은 이런 모습이에요. 반마다 조금씩 달라요.');showPhoto();$('photoPanel').hidden=false;}
+function setDest(o,auto){dest=o;$('btnPhoto').hidden=!photosOf(o);$('destName').textContent=(o.f+1)+'층 '+o.n;$('destKind').textContent=KNAME[o.k]||'';{const nt=noteOf(o);$('destNote').hidden=!nt;$('destNote').textContent=nt?nt.l:'';}$('destCard').hidden=false;closePanels();if(auto)startGuide();}
 function startGuide(){if(!dest)return;if(inRoom)leaveRoom(true);$('destCard').hidden=true;refreshGuide();}
 function stopGuide(){setAuto(false);dest=null;guide=null;updateGuideUI();$('destCard').hidden=true;}
-let toastT=0;function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,2600);}
+let toastT=0;function toast(t,ms){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,ms||2600);}
 
 /* ===== 지도 ===== */
 const MS=5,mapCv=[];
@@ -2438,10 +2447,10 @@ function closePanels(){$('findPanel').hidden=true;$('mapPanel').hidden=true;$('p
 function openMap(){closePanels();bigF=P.f;$('mapPanel').hidden=false;drawBig();}
 function openFind(){closePanels();$('findPanel').hidden=false;renderList('');const q=$('q');q.value='';if(!matchMedia('(pointer:coarse)').matches)q.focus();}
 function renderList(q){const ul=$('list');ul.innerHTML='';q=q.replace(/\s/g,'');
-  for(let f=0;f<NF;f++){const items=roomsFlat.filter(o=>o.f===f&&(!q||o.n.replace(/\s/g,'').includes(q)||((f+1)+'층').includes(q)));if(!items.length)continue;
+  for(let f=0;f<NF;f++){const items=roomsFlat.filter(o=>o.f===f&&(!q||o.n.replace(/\s/g,'').includes(q)||(noteOf(o)&&noteOf(o).s.replace(/\s/g,'').includes(q))||((f+1)+'층').includes(q)));if(!items.length)continue;
     const h=document.createElement('li');h.className='lh';h.textContent=(f+1)+'층';ul.appendChild(h);
     const seen={};items.sort((a,b)=>LISTED.indexOf(a.k)-LISTED.indexOf(b.k)||a.n.localeCompare(b.n,'ko')).forEach(o=>{if(seen[o.n])return;seen[o.n]=1;
-      const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.innerHTML='<i style="background:'+KC[o.k]+'"></i>';b.appendChild(document.createTextNode(o.n));b.onclick=()=>setDest(o);li.appendChild(b);ul.appendChild(li);});}
+      const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.innerHTML='<i style="background:'+KC[o.k]+'"></i>';if(noteOf(o)){const w=document.createElement('span'),sm=document.createElement('small');w.className='nm';w.appendChild(document.createTextNode(o.n));sm.textContent=noteOf(o).s;w.appendChild(sm);b.appendChild(w);}else b.appendChild(document.createTextNode(o.n));b.onclick=()=>setDest(o);li.appendChild(b);ul.appendChild(li);});}
   if(!ul.children.length){const li=document.createElement('li');li.className='lh';li.textContent='찾는 곳이 없어요. 다른 이름으로 찾아보세요.';ul.appendChild(li);}}
 $('q').addEventListener('input',e=>renderList(e.target.value));
 $('btnFind').onclick=openFind;mini.onclick=openMap;
@@ -2565,8 +2574,8 @@ function enterRoom(d){const o=d.room,id=roomIdOf(o);if(!id||inRoom||roomBusy)ret
   const j=rm.doorOf&&o.doorsAll?rm.doorOf(o.doorsAll.indexOf(d)):Math.min((o.doorsAll&&o.doorsAll.length>1&&d!==o.door)?1:0,(rm.doors||[]).length-1),sp=doorSpot(rm,j)||rm.spawn;
   if(rm.setLabel){const mm=/^(\d)-(\d+)반$/.exec(o.n);rm.setLabel(mm?mm[1]+'학년 '+mm[2]+'반':o.n);}
   roomScene.add(rm.group);roomScene.add(hero);inRoom={rm,o,from:d,j,x:sp.x,z:sp.z,y:rm.floorY?rm.floorY(sp.x,sp.z):0,deep:false,cool:0.7};P.yaw=sp.yaw;P.pitch=0;camD=0.3;openDoor.s=0;openDoor.m.visible=false;if(heroSh&&heroSh.userData.on!==undefined)heroSh.visible=heroSh.userData.on;if(!rm._soft){rm._soft=true;try{softShadows(rm);}catch(e){console.error('soft',e);}}try{populateRoom(rm,o,sp);}catch(e){console.error('room npc',e);}try{Gfx.room(rm,roomIdOf(o),o);}catch(e){console.error('gfx room',e);}
-  $('near').hidden=true;$('stairBox').hidden=true;$('destCard').hidden=true;$('exitBox').hidden=false;$('roomName').textContent=o.n+' 안';document.body.classList.add('inroom');
-  toast(o.n+' 안이에요. 문 쪽으로 걸어가면 밖으로 나가요');});}
+  $('near').hidden=true;$('stairBox').hidden=true;$('destCard').hidden=true;$('exitBox').hidden=false;$('roomName').textContent=o.n+' 안';{const nt=noteOf(o);$('roomNote').hidden=!nt;$('roomNote').textContent=nt?nt.s:'';}document.body.classList.add('inroom');
+  if(noteOf(o))toast(o.n+'은 '+noteOf(o).l,5200);else toast(o.n+' 안이에요. 문 쪽으로 걸어가면 밖으로 나가요');});}
 function leaveRoom(now,j){if(!inRoom||(roomBusy&&!now))return;const R=inRoom,fn=()=>{roomBusy=false;if(inRoom!==R)return;roomScene.remove(R.rm.group);scene.add(hero);inRoom=null;
     const A=R.o.doorsAll||[];let d=R.from;if(j!==undefined&&j!==R.j&&A.length>1)d=(R.rm.doorBack&&A[R.rm.doorBack[j]])||A.find(q=>q!==R.from)||d;
     if(!now&&d.f===P.f&&canStand(P.f,d.x,d.z)){P.x=d.x;P.z=d.z;}P.yaw=Math.atan2(-d.nx,-d.nz);P.pitch=0;doorCool=0.8;$('exitBox').hidden=true;document.body.classList.remove('inroom');};
@@ -2650,7 +2659,7 @@ function frame(now){requestAnimationFrame(frame);if(!$('charPanel').hidden){last
     let near=null,nd=2.6;doorsByFloor[P.f].forEach(d=>{const dd=Math.hypot(d.x-P.x,d.z-P.z);if(dd<nd){nd=dd;near=d;}});
     const st=near&&near.room.k==='elev';
     $('stairBox').hidden=!st;if(st){$('btnUp').disabled=P.f>=NF-1;$('btnDown').disabled=P.f<=0;$('stairName').textContent=near.room.k==='elev'?'엘리베이터':'계단';}
-    const nb=$('near');if(near&&!st){nb.hidden=false;nb.textContent='여기는 '+near.room.n;nb.style.borderColor=KC[near.room.k]||'#e3d6b0';nearRoom=photosOf(near.room)?near.room:null;nb.classList.toggle('ph',!!nearRoom);}else{nb.hidden=true;nearRoom=null;}
+    const nb=$('near');if(near&&!st){nb.hidden=false;nb.textContent='여기는 '+near.room.n;{const nt=noteOf(near.room);nb.classList.toggle('nt',!!nt);if(nt){const sm=document.createElement('small');sm.textContent=nt.s;nb.appendChild(sm);}}nb.style.borderColor=KC[near.room.k]||'#e3d6b0';nearRoom=photosOf(near.room)?near.room:null;nb.classList.toggle('ph',!!nearRoom);}else{nb.hidden=true;nearRoom=null;}
     if(guide){
       if(P.f===dest.f&&!shaftAt(P.x,P.z)&&Math.hypot(P.x-dest.door.x,P.z-dest.door.z)<1.2){const n=dest.n,d0=dest.door;if(autoWalk)P.yaw=Math.atan2(d0.nx,d0.nz);stopGuide();toast(n+'에 도착했어요!');pathPts=[];}
       else{pathPts=computePath();let n=0,acc=0.9,px=P.x,pz=P.z,py=P.y;for(let i=0;i<pathPts.length&&n<160;i++){const p=pathPts[i];acc+=Math.hypot(p[0]-px,p[1]-pz,p[2]-py);px=p[0];pz=p[1];py=p[2];if(acc<1.3)continue;acc=0;tmpM.compose(new THREE.Vector3(p[0],p[2]+0.08,WZ(p[1])),tmpQ,one);dots.setMatrixAt(n++,tmpM);}
@@ -3049,8 +3058,8 @@ addEventListener('keydown',e=>{if(e.repeat||e.target.tagName==='INPUT'||!$('find
 window.__t.doAct=doAct;window.__t.ACT=ACT;
 
 </script>
-<script src="school-ui.js?v=21.2"></script>
-<script src="nav.js?v=21.2"></script>
-<script type="module">import * as SA from "./school-avatars.js?v=21.2";window.SchoolAvatars=SA;window.dispatchEvent(new Event("schoolavatars"));</script>
+<script src="school-ui.js?v=21.3"></script>
+<script src="nav.js?v=21.3"></script>
+<script type="module">import * as SA from "./school-avatars.js?v=21.3";window.SchoolAvatars=SA;window.dispatchEvent(new Event("schoolavatars"));</script>
 </body>
 </html>
